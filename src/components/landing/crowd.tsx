@@ -7,8 +7,8 @@ import { questions } from "@/components/landing/demo-quiz";
 import { COLOR_HEX } from "@/lib/quiz-constants";
 import { cn } from "@/lib/utils";
 
-const inks = Object.values(COLOR_HEX);
-const guests = Array.from({ length: 29 }, (_, i) => ({ id: `guest-${i}`, color: inks[(i * 7 + Math.floor(i / 5)) % inks.length] }));
+export const inks = Object.values(COLOR_HEX);
+export const guests = Array.from({ length: 29 }, (_, i) => ({ id: `guest-${i}`, color: inks[(i * 7 + Math.floor(i / 5)) % inks.length] }));
 const you = { id: "you", name: "You", color: "#ffc64d" };
 // The visitor stands in the middle of the front row.
 const room = [...guests.slice(0, 5), you, ...guests.slice(5)];
@@ -33,9 +33,9 @@ export function LandingRoom() {
   const count = (pad: number) => picks.filter((p) => p === pad).length + (picked === pad ? 1 : 0);
 
   return (
-    <div className="rounded-[2rem] border-2 border-ink bg-grape-tint p-5 shadow-pop-lg sm:p-8">
+    <div className="rounded-[2rem] border-2 border-ink bg-grape-tint p-5 shadow-pop-lg sm:px-8 sm:py-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="headline text-3xl sm:text-4xl">{q.prompt}</h3>
+        <h2 className="headline text-3xl sm:text-4xl">{q.prompt}</h2>
         <p role="status" className="text-lg font-semibold text-ink-soft">
           {picked === null
             ? locked < guests.length ? "Pick one. The room is locking in." : "29 of 30 are in. Waiting for you."
@@ -45,7 +45,7 @@ export function LandingRoom() {
         </p>
       </div>
       <Stage
-        className="h-60 w-full sm:h-72"
+        className="h-60 w-full sm:h-[clamp(15rem,34svh,24rem)]"
         label="A crowd of quiz players waiting for the question"
         scene={
           picked === null
@@ -73,20 +73,18 @@ export function LandingRoom() {
             )}
             style={{ backgroundColor: inks[i] }}
           >
-            <span className="headline text-2xl sm:text-3xl">{String.fromCharCode(65 + i)}</span>
+            <span className={cn("headline text-2xl sm:inline sm:text-3xl", verdict && "hidden")}>{String.fromCharCode(65 + i)}</span>
             <span className="min-w-0 flex-1">{option}</span>
             {verdict && <span className="headline text-2xl sm:text-3xl">{count(i)}</span>}
           </button>
         ))}
       </div>
-      <div className="mt-5 flex min-h-11 flex-wrap items-center gap-4">
-        {verdict && (
-          <>
+      {verdict && (
+        <div className="mt-5 flex flex-wrap items-center gap-4">
             <p className="text-lg">{q.fact}</p>
             <Button onClick={() => { setPicked(null); setLocked(0); setRound((n) => n + 1); }}>Next question</Button>
-          </>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

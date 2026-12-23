@@ -10,8 +10,8 @@ import { NavLogout } from "@/components/site/nav-logout";
 async function NavAccount() {
   const user = await getCurrentUser();
   if (!user) return <Link href="/login" aria-label="Sign in" title="Sign in"
-    className="inline-flex size-10 items-center justify-center rounded-xl text-grape hover:bg-grape/10">
-    <LogIn className="size-5" aria-hidden="true" />
+    className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl text-sm font-semibold text-ink-soft hover:text-ink sm:px-3">
+    <LogIn className="size-5 sm:hidden" aria-hidden="true" /><span className="hidden sm:inline">Sign in</span>
   </Link>;
   return <div className="flex items-center gap-1">
     <Link href="/dashboard" aria-label={`Signed in as ${user.name || user.email || "Host"}. My quizzes`}
@@ -26,7 +26,7 @@ async function NavAccount() {
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-paper/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-5">
+      <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-auto" />
         </Link>
