@@ -281,9 +281,10 @@ export async function getProgress(code: string, token: string | null) {
       isCorrect: visible ? a.isCorrect : null,
       pointsAwarded: visible ? a.points : null,
       correctOptionId: null,
-      attackStolen: a.attackStolen,
-      attackBlocked: a.attackBlocked,
-      attackedLoss: lossByQuestion.get(a.questionId) ?? 0,
+      // Attack outcomes depend on correctness, so they stay hidden with it.
+      attackStolen: visible ? a.attackStolen : 0,
+      attackBlocked: visible ? a.attackBlocked : false,
+      attackedLoss: visible ? (lossByQuestion.get(a.questionId) ?? 0) : 0,
     };
   }
   return {
