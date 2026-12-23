@@ -20,7 +20,7 @@ jobs:
       DATABASE_URL: postgres://postgres:ci@127.0.0.1:5432/postgres
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else-000000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
@@ -60,7 +60,7 @@ jobs:
       APP_URL: http://localhost:3100
       AUTH_SECRET: ci-only-secret-not-used-anywhere-else-000000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
