@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requestPasswordReset, resetPassword, verifyEmail } from "@/lib/actions/account";
 
-const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-3 font-semibold text-ink";
+const card = "w-full max-w-md rounded-3xl bg-paper p-7 sm:p-9";
 
 export function ForgotForm() {
   const [email, setEmail] = useState("");
@@ -13,7 +13,7 @@ export function ForgotForm() {
   const [pending, start] = useTransition();
   return (
     <form
-      className="w-full max-w-sm space-y-4"
+      className={`${card} space-y-4`}
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -25,10 +25,13 @@ export function ForgotForm() {
       <h1 className="font-display text-3xl font-extrabold">Reset your password</h1>
       <label className="block font-semibold">
         Email
-        <input className={field} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <p role="status" className="text-sm font-semibold">{message}</p>
-      <Button type="submit" disabled={pending}>Send reset link</Button>
+      <div className="flex flex-wrap items-center gap-5">
+        <Button type="submit" disabled={pending}>{pending ? "Sending" : "Send reset link"}</Button>
+        <Link href="/login" className="font-semibold underline underline-offset-4">Back to sign in</Link>
+      </div>
     </form>
   );
 }
@@ -40,13 +43,14 @@ export function ResetForm({ token }: { token: string }) {
   const [pending, start] = useTransition();
   if (done)
     return (
-      <p className="font-semibold">
-        Password changed. <Link className="underline" href="/login">Sign in</Link>
-      </p>
+      <div className={card}>
+        <h1 className="font-display text-3xl font-extrabold">Password changed</h1>
+        <Button href="/login" className="mt-6">Sign in</Button>
+      </div>
     );
   return (
     <form
-      className="w-full max-w-sm space-y-4"
+      className={`${card} space-y-4`}
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -59,7 +63,7 @@ export function ResetForm({ token }: { token: string }) {
       <h1 className="font-display text-3xl font-extrabold">Choose a new password</h1>
       <label className="block font-semibold">
         New password
-        <input className={field} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input className="field" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <p role="alert" className="text-sm font-semibold">{error}</p>
       <Button type="submit" disabled={pending}>Change password</Button>
@@ -71,11 +75,15 @@ export function ResetForm({ token }: { token: string }) {
 export function VerifyForm({ token }: { token: string }) {
   const [state, setState] = useState<"idle" | "ok" | "bad">("idle");
   const [pending, start] = useTransition();
-  if (state === "ok") return <p className="font-semibold">Email confirmed.</p>;
-  if (state === "bad") return <p className="font-semibold">This link has expired or was already used.</p>;
+  if (state === "ok") return <div className={card}><h1 className="font-display text-3xl font-extrabold">Email confirmed</h1><Button href="/dashboard" className="mt-6">Go to your quizzes</Button></div>;
+  if (state === "bad") return <div className={card}><h1 className="font-display text-3xl font-extrabold">This link has expired</h1><p className="mt-2">It may already have been used. If your email is confirmed you can sign in as usual.</p><Button href="/login" className="mt-6">Sign in</Button></div>;
   return (
-    <Button type="button" disabled={pending} onClick={() => start(async () => setState((await verifyEmail(token)) ? "ok" : "bad"))}>
-      Confirm my email
-    </Button>
+    <div className={card}>
+      <h1 className="font-display text-3xl font-extrabold">Confirm your email</h1>
+      <p className="mt-2 text-ink-soft">So you can recover this account if you lose the password.</p>
+      <Button type="button" className="mt-6" disabled={pending} onClick={() => start(async () => setState((await verifyEmail(token)) ? "ok" : "bad"))}>
+        Confirm my email
+      </Button>
+    </div>
   );
 }

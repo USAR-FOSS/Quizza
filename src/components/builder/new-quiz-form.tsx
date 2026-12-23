@@ -47,11 +47,9 @@ export function NewQuizForm() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-lg rounded-3xl border-2 border-edge bg-paper p-7 shadow-pop-lg sm:p-9"
+      className="w-full max-w-lg rounded-3xl bg-paper p-7 sm:p-9"
     >
-      <span className="inline-flex items-center rounded-full border-2 border-edge bg-sun px-3 py-1 font-display text-xs font-bold text-ink">
-        New quiz
-      </span>
+      <h1 className="font-display text-3xl font-extrabold tracking-tight">New quiz</h1>
 
       <label
         htmlFor="quiz-title-input"
@@ -67,7 +65,7 @@ export function NewQuizForm() {
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Friday trivia"
         maxLength={120}
-        className="mt-2 w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-display text-xl font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+        className="field text-xl"
       />
       {error && (
         <p role="alert" className="mt-3 text-sm text-grape-dark">

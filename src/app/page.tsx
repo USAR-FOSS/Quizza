@@ -36,21 +36,23 @@ export default function Home() {
           </div>
         </RoomTheme>
 
+        <div className="sheet">
         <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
-          <h2 className="stencil max-w-3xl text-6xl sm:text-7xl">From a page of notes to a page of marks</h2>
+          <h2 className="stencil max-w-3xl text-6xl sm:text-7xl">From an idea to a page of marks</h2>
           <div className="mt-10">
             <Line />
           </div>
         </section>
 
-        <section className="bg-paper-2">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+        <section className="px-3 pb-3 sm:px-5 sm:pb-5">
+          <div className="mx-auto max-w-7xl rounded-[2rem] bg-paper-2 px-5 py-16 sm:px-14">
             <h2 className="stencil text-6xl sm:text-7xl">One question, taken apart</h2>
             <div className="mt-6">
               <Apart />
             </div>
           </div>
         </section>
+        </div>
 
         <RoomTheme theme="grape">
           <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-16 sm:px-8 lg:grid-cols-[1fr_1.3fr]">

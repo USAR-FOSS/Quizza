@@ -1,16 +1,11 @@
-import { Navbar } from "@/components/site/navbar";
-import { Footer } from "@/components/site/footer";
+import { Room } from "@/components/site/page";
 import { DemoQuiz } from "@/components/landing/demo-quiz";
 
 export const metadata = { title: "Demo · Quizza" };
 export default function DemoPage() {
   return (
-    <>
-      <Navbar />
-      <main className="flex flex-1 items-center bg-dots px-5 py-12 sm:py-16">
-        <DemoQuiz />
-      </main>
-      <Footer />
-    </>
+    <Room>
+      <DemoQuiz />
+    </Room>
   );
 }

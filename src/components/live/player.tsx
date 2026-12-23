@@ -19,6 +19,8 @@ import {
   COLOR_TEXT,
   type OptionColor,
 } from "@/lib/quiz-constants";
+import { QuizBuddy } from "@/components/ui/quiz-buddy";
+import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { LivePlayer } from "@/components/live/live-player";
 import { cn } from "@/lib/utils";
@@ -293,8 +295,11 @@ export function Player({ code }: { code: string }) {
             <Message
               key="nf"
               title="Room not found"
-              body={`No active room for code ${code}.`}
-            />
+              body={`No open room has the code ${code}. Check it with your host.`}
+            >
+              <QuizBuddy mood="thinking" className="mx-auto mt-5 w-40" />
+              <Button href="/#join-room" className="mt-5">Enter another code</Button>
+            </Message>
           )}
 
           {phase === "live-unsupported" && (
@@ -302,7 +307,7 @@ export function Player({ code }: { code: string }) {
               key="live"
               icon={<Radio className="size-8 text-ink" />}
               title="This is a live room"
-              body="Live rooms are run by a host on the presenter screen. The live player is coming next."
+              body="This quiz is running live now. Reload the page to join it."
             />
           )}
 

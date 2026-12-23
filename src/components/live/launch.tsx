@@ -78,9 +78,9 @@ export function Launch({
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-lg rounded-3xl border-2 border-edge bg-paper p-7 shadow-pop-lg"
+      className="w-full max-w-lg rounded-3xl bg-paper p-7 sm:p-9"
     >
-      <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
         {title}
       </h1>
       <p className="mt-1 text-ink-soft">
@@ -117,7 +117,7 @@ export function Launch({
               type="datetime-local"
               value={opensAt}
               onChange={(e) => setOpensAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-edge bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
+              className="field"
             />
           </label>
           <label className="block">
@@ -128,12 +128,12 @@ export function Launch({
               type="datetime-local"
               value={closesAt}
               onChange={(e) => setClosesAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-edge bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
+              className="field"
             />
           </label>
         </div>
       ) : (
-        <p className="mt-5 rounded-2xl border-2 border-dashed border-ink/20 p-4 text-center text-sm text-ink-soft">
+        <p className="mt-5 rounded-2xl bg-paper-2 p-4 text-ink-soft">
           Welcome everyone into the lobby. Players lock in privately; answers
           reveal together when each timer ends. You decide when to start the
           next round.
@@ -251,7 +251,7 @@ function Created({
     <motion.div
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="w-full max-w-lg rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg"
+      className="w-full max-w-lg rounded-3xl bg-paper p-8 text-center"
     >
       <p className="font-display text-sm font-bold text-ink-soft">
         {title}
@@ -259,7 +259,7 @@ function Created({
       <p className="mt-6 font-display text-sm font-bold text-grape">
         Join at this code
       </p>
-      <p className="mt-2 font-mono text-6xl font-extrabold tracking-wider text-ink">
+      <p className="mt-2 font-mono whitespace-nowrap text-5xl font-extrabold tracking-wider text-ink sm:text-6xl">
         {formatJoinCode(session.code)}
       </p>
 

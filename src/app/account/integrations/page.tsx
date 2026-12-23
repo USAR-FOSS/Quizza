@@ -2,10 +2,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { Integrations } from "@/components/account/integrations";
-import { Navbar } from "@/components/site/navbar";
+import { Sheet } from "@/components/site/page";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { apiTokens, webhooks } from "@/lib/db/schema";
+
+export const metadata = { title: "Integrations - quizza" };
 
 async function Inner() {
   const user = await getCurrentUser();
@@ -25,12 +27,9 @@ async function Inner() {
 
 export default function Page() {
   return (
-    <>
-      <Navbar />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
-        <h1 className="stencil border-b-4 border-ink pb-3 text-6xl sm:text-7xl">Integrations</h1>
-        <Suspense fallback={<p>Loading</p>}><Inner /></Suspense>
-      </main>
-    </>
+    <Sheet>
+        <h1 className="stencil mb-10 text-6xl sm:text-7xl">Integrations</h1>
+        <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton h-64 rounded-3xl" />}><Inner /></Suspense>
+    </Sheet>
   );
 }

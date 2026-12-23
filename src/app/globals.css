@@ -127,7 +127,7 @@ h3 {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 @keyframes loader-bounce {
@@ -162,6 +162,91 @@ h3 {
 }
 @utility shadow-pop-lg {
   box-shadow: 0 6px 0 0 var(--side, var(--color-edge));
+}
+
+/* one look for every field and every panel */
+@utility field {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  border: 2px solid color-mix(in oklab, var(--color-ink) 42%, var(--color-paper));
+  border-radius: 0.875rem;
+  background-color: var(--color-paper);
+  padding: 0.6875rem 0.875rem;
+  color: var(--color-ink);
+  font-weight: 600;
+  &::placeholder {
+    color: color-mix(in oklab, var(--color-ink) 50%, var(--color-paper));
+    font-weight: 500;
+  }
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:focus-visible {
+    border-color: var(--color-grape);
+    outline: 3px solid color-mix(in oklab, var(--color-grape) 30%, transparent);
+    outline-offset: 0;
+    border-radius: 0.875rem;
+  }
+}
+@utility panel {
+  border-radius: 1.75rem;
+  background-color: var(--color-paper-2);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+select {
+  appearance: none;
+  padding-right: 2.25rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238a7aa6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--color-grape);
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--color-paper-2);
+  padding: 0.375rem 0.75rem;
+  font-weight: 700;
+  color: var(--color-grape);
+  cursor: pointer;
+}
+
+/* the page is a purple room; working pages are white sheets laid on it */
+body:has(.sheet) {
+  background: #43247a;
+}
+.sheet {
+  border-radius: 2.5rem;
+  background: var(--color-paper);
+}
+@media (max-width: 40rem) {
+  .sheet {
+    border-radius: 1.75rem;
+  }
+}
+/* a white card inside a purple room keeps the light inks */
+.light {
+  --color-paper: #ffffff;
+  --color-paper-2: #f3eefb;
+  --color-ink: #1f1036;
+  --color-ink-soft: #574a6d;
+  --color-edge: #cfc1e6;
+  --color-grape: #5b2ea6;
+  --color-grape-dark: #43247a;
+  color: var(--color-ink);
+}
+/* nothing on the stage is cut by the edge of its box */
+.soft-edges canvas {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 /* kept as a no-op name so older markup stays flat */

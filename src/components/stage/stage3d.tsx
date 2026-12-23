@@ -181,7 +181,8 @@ export default function Stage3D({
       if (!still && next.mode === "podium") zoom = since < 2200 ? 1.35 : 0.96;
       const lift = next.mode === "crowd" ? 0.36 : 0.3; // radians above the floor
       const w = maxX - minX + 0.6;
-      const h = (maxY - minY) * Math.cos(lift) + (maxZ - minZ) * Math.sin(lift) + 0.5;
+      // Hats, jumps and the nearer rows need more room than the box says.
+      const h = ((maxY - minY) * Math.cos(lift) + (maxZ - minZ) * Math.sin(lift)) * 1.16 + 0.8;
       const half = Math.tan((camera.fov * Math.PI) / 360);
       const distance = Math.max(h / 2 / half, w / 2 / (half * camera.aspect)) * zoom + (maxZ - minZ) / 2;
       const cy = (minY + maxY) / 2;

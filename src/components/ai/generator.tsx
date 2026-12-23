@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { deleteAiSettings, generateDraft, saveAiSettings } from "@/lib/actions/ai";
 import { PROVIDERS, type Provider } from "@/lib/ai/catalog";
 
-const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 const label = "block text-sm font-bold";
+const legend = "mb-3 font-display text-xl font-extrabold";
 
 export type SavedProvider = { provider: Provider; model: string; baseUrl: string | null; keyHint: string | null };
 
@@ -33,7 +33,7 @@ function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: 
       <label className={label}>
         Provider
         <select
-          className={field}
+          className="field"
           value={provider}
           onChange={(e) => {
             const next = e.target.value as Provider;
@@ -48,18 +48,18 @@ function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: 
       </label>
       <label className={label}>
         Model
-        <input className={field} value={model} onChange={(e) => setModel(e.target.value)} required />
+        <input className="field" value={model} onChange={(e) => setModel(e.target.value)} required />
       </label>
       {provider === "compatible" && (
         <label className={label}>
           Server address
-          <input className={field} type="url" placeholder="https://example.com/v1" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} required />
+          <input className="field" type="url" placeholder="https://example.com/v1" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} required />
         </label>
       )}
       <label className={label}>
         API key
         <input
-          className={field}
+          className="field"
           type="password"
           autoComplete="off"
           value={apiKey}
@@ -68,7 +68,7 @@ function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: 
         />
       </label>
       <p className="text-sm text-ink-soft">The key is encrypted on this server and used only for your requests. Your provider bills you.</p>
-      <p role="alert" className="font-semibold">{error}</p>
+      {error && <p role="alert" className="rounded-xl border-2 border-coral bg-paper p-3 font-semibold">{error}</p>}
       <Button type="submit" disabled={pending}>{pending ? "Saving" : "Save provider"}</Button>
     </form>
   );
@@ -94,48 +94,72 @@ export function Generator({ saved }: { saved: SavedProvider | null }) {
 
   return (
     <form
-      className="space-y-4"
-      action={(form) =>
+      className="space-y-6"
+      // Not a form action: React clears those afterwards, and an error must not cost anyone their notes.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
         start(async () => {
           setError("");
           const result = await generateDraft(form);
           if (result) setError(result.error);
-        })
-      }
+        });
+      }}
     >
       <p className="font-semibold">
         {PROVIDERS[saved.provider].label}, {saved.model}{" "}
         <button type="button" className="underline" onClick={() => setEditing(true)}>Change</button>
       </p>
-      <label className={label}>
-        Topic
-        <input className={field} name="topic" maxLength={200} placeholder="The water cycle" />
-      </label>
-      <label className={label}>
-        Or paste your notes
-        <textarea className={field} name="text" rows={8} />
-      </label>
-      <label className={label}>
-        Or upload a PDF (up to 6 MB, text pages)
-        <input className={field} type="file" name="pdf" accept="application/pdf" />
-      </label>
+      <fieldset className="space-y-4">
+        <legend className={legend}>What it is about</legend>
+        <label className={label}>
+          Topic
+          <input className="field" name="topic" maxLength={200} placeholder="The water cycle" />
+        </label>
+        <label className={label}>
+          Description
+          <textarea className="field" name="description" rows={3} maxLength={2000} placeholder="Class 7, second lesson. Cover evaporation and rain, skip the chemistry. Two trick questions at the end." />
+        </label>
+      </fieldset>
+      <fieldset className="space-y-4">
+        <legend className={legend}>What to draw from <span className="font-semibold text-ink-soft">(optional)</span></legend>
+        <label className={label}>
+          Notes
+          <textarea className="field" name="text" rows={6} placeholder="Paste a lesson, a transcript, meeting notes" />
+        </label>
+        <label className={label}>
+          References, one per line
+          <textarea className="field" name="references" rows={3} maxLength={4000} aria-describedby="references-help" placeholder={"https://en.wikipedia.org/wiki/Water_cycle\nNCERT Science class 7, chapter 16"} />
+        </label>
+        <p id="references-help" className="-mt-2 text-sm text-ink-soft">
+          Up to 5 links to public pages or PDFs are opened and read from the top. A book or chapter is passed on by name, so check those questions yourself.
+        </p>
+        <label className={label}>
+          PDF, up to 6 MB
+          <input className="field" type="file" name="pdf" accept="application/pdf" />
+        </label>
+      </fieldset>
       <div className="flex gap-3">
         <label className={`${label} flex-1`}>
           Questions
-          <input className={field} type="number" name="count" min={3} max={20} defaultValue={8} required />
+          <input className="field" type="number" name="count" min={3} max={20} defaultValue={8} required />
         </label>
         <label className={`${label} flex-1`}>
           Difficulty
-          <select className={field} name="difficulty" defaultValue="medium">
+          <select className="field" name="difficulty" defaultValue="medium">
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
         </label>
       </div>
-      <p role="alert" className="font-semibold">{error}</p>
-      <Button type="submit" disabled={pending}>{pending ? "Writing questions" : "Make a draft"}</Button>
-      <p className="text-sm text-ink-soft">The result is a private draft. Check every answer before you present it.</p>
+      {error && <p role="alert" className="rounded-xl border-2 border-coral bg-paper p-3 font-semibold">{error}</p>}
+      <div className="flex flex-wrap items-center gap-4">
+        <Button type="submit" size="lg" disabled={pending}>{pending ? "Writing questions" : "Make a draft"}</Button>
+        <p role="status" className="min-w-52 flex-1 text-sm text-ink-soft">
+          {pending ? "Reading your sources and writing. This can take a minute or two." : "Nothing is published. Check every answer before you present it."}
+        </p>
+      </div>
     </form>
   );
 }

@@ -64,7 +64,7 @@ const sheet = (
 );
 
 const stops = [
-  [notes, "Notes", "Write the questions yourself, or paste a page and let your own AI key draft them. Each draft keeps the line it came from."],
+  [notes, "Idea", "Write the questions yourself, or give your own AI key a topic, notes, a PDF or links. Drafts from a source keep the line they came from."],
   [cards, "Quiz", "Pick an answer from four, type it, vote, rate, or fill a word cloud. Nothing goes out until you publish."],
   [code, "Code", "Open a room and read out six digits. Or set a closing time and let people finish at home."],
   [phones, "Phones", "Players type the code and a nickname. No account, no app."],

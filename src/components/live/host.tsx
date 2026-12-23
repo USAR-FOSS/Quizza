@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { QuestionMedia } from "@/components/ui/question-media";
 import { recoverHostToken } from "@/lib/actions/host";
 import { QuizCover, RoomTheme } from "./room-theme";
+import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { RoundClock } from "./round-clock";
 import { WordCloud } from "@/components/ui/word-cloud";
 import { QRCode } from "@/components/ui/qr-code";
@@ -269,7 +270,7 @@ export function Host({ code }: { code: string }) {
                 <p className="stencil shrink-0 text-right text-5xl tabular-nums sm:text-7xl">
                   {snap.answeredCount}
                   <span className="text-ink-soft">/{snap.participantCount}</span>
-                  <span className="block font-sans text-base font-bold normal-case text-ink-soft">
+                  <span className="mt-3 block font-sans text-base font-bold normal-case leading-tight text-ink-soft">
                     answered, question {q.index + 1} of {q.total}
                   </span>
                 </p>
@@ -648,16 +649,17 @@ function useHostCues(snap: (HostSnapshot & { clockOffsetMs?: number }) | null, c
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-paper-2 px-5">
+    <RoomTheme theme="grape" className="flex min-h-screen items-center justify-center px-5 pt-20">
       {children}
-    </div>
+    </RoomTheme>
   );
 }
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg">
-      {children}
+    <div className="relative w-full max-w-md">
+      <QuizBuddy mood="thinking" className="absolute bottom-[calc(100%-2.6rem)] left-1/2 w-40 -translate-x-1/2" />
+      <div className="light relative rounded-3xl bg-paper p-8 text-center">{children}</div>
     </div>
   );
 }

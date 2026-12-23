@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useVerdict } from "@/components/stage/stage";
 import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
@@ -109,7 +110,9 @@ export function LivePlayer({ code }: { code: string }) {
   if (notFound) {
     return (
       <Screen>
-        <Panel title="Room not found" body={`No room for code ${code}.`} />
+        <Panel title="Room not found" body={`No open room has the code ${code}. Check it with your host.`}>
+          <Button href="/#join-room" className="mt-5">Enter another code</Button>
+        </Panel>
       </Screen>
     );
   }

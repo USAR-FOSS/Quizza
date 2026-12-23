@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { LoadingState } from "@/components/ui/loading-state";
 import { getQuizForEdit } from "@/lib/actions/quiz";
 import { getCurrentUser } from "@/lib/auth";
-import { Navbar } from "@/components/site/navbar";
+import { Room } from "@/components/site/page";
 import { Launch } from "@/components/live/launch";
 
 export const metadata = { title: "Launch - quizza" };
@@ -34,13 +34,10 @@ export default function PresentPage({
   params: Promise<{ quizId: string }>;
 }) {
   return (
-    <>
-      <Navbar />
-      <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-dots px-5 py-12">
+    <Room peek="happy">
         <Suspense fallback={<LoadingState label="Warming up your room…" />}>
           <Resolver params={params} />
         </Suspense>
-      </main>
-    </>
+    </Room>
   );
 }

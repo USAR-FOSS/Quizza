@@ -283,7 +283,7 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper-2">
       {/* top bar */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b-2 border-ink/10 bg-paper/90 px-4 backdrop-blur-md">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 bg-paper/95 px-4 backdrop-blur-md">
         <Link
           href="/dashboard"
           className="hidden shrink-0 lg:block"

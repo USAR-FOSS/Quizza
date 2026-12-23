@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { loginAction, registerAction } from "@/lib/actions/auth";
 import { GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { QuizBuddy } from "@/components/ui/quiz-buddy";
 
 const ERROR_TEXT: Record<string, string> = {
   oidc_unavailable: "FOSSClub sign-in is not configured on this instance.",
@@ -62,19 +62,13 @@ export function AuthForm({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-7 shadow-pop-lg"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="w-full max-w-md rounded-3xl bg-paper p-7 sm:p-9"
     >
-      <div className="mb-6 flex items-center gap-3">
-        <QuizBuddy className="w-20 shrink-0" />
-        <div>
-          <p className="eyebrow text-grape">Host account</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight">
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </h1>
-        </div>
-      </div>
+      <h1 className="mb-5 font-display text-3xl font-extrabold tracking-tight">
+        {mode === "signin" ? "Sign in to host" : "Create a host account"}
+      </h1>
       <div className="flex rounded-2xl border-2 border-edge bg-paper-2 p-1">
         {(["signin", "register"] as const).map((m) => (
           <button
@@ -100,7 +94,7 @@ export function AuthForm({
             onChange={(e) => setName(e.target.value)}
             placeholder="Name (optional)"
             maxLength={80}
-            className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+            className="field"
           />
         )}
         <input
@@ -113,7 +107,7 @@ export function AuthForm({
           placeholder="Email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="field"
         />
         <input
           type="password"
@@ -130,7 +124,7 @@ export function AuthForm({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="field"
         />
 
         <div
@@ -158,7 +152,7 @@ export function AuthForm({
               ? "Sign in"
               : "Create account"}
         </button>
-        <a href="/account/forgot" className="block text-center text-sm font-semibold underline">Forgot your password?</a>
+        <Link href="/account/forgot" className="block pt-2 text-center text-sm font-semibold underline">Forgot your password?</Link>
       </form>
 
       {oidcAvailable && (
@@ -178,7 +172,7 @@ export function AuthForm({
         </>
       )}
       <p className="mt-5 text-center text-xs leading-relaxed text-ink-soft">
-        Here to play? Most quizzes just need a room code and a nickname.
+        Here to play? <Link href="/#join-room" className="font-semibold underline">Enter a room code</Link>. No account needed.
       </p>
     </motion.div>
   );

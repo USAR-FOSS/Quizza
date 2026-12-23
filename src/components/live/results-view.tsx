@@ -17,6 +17,8 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { api, ApiClientError, type Results, type ParticipantReview } from "@/lib/api-client";
+import { RoomTheme } from "@/components/live/room-theme";
+import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/site/logo";
 import { formatJoinCode } from "@/lib/codes";
@@ -144,20 +146,21 @@ export function ResultsView({ code }: { code: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper-2">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b-2 border-ink/10 bg-paper/90 px-5 backdrop-blur-md">
+    <>
+      <RoomTheme theme="grape" className="sticky top-0 z-30">
+      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
         <Link href="/">
           <Logo className="h-7" />
         </Link>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-sm font-bold text-ink-soft">
+          <span className="hidden whitespace-nowrap font-mono text-sm font-bold text-ink-soft sm:block">
             {formatJoinCode(code)}
           </span>
           {hostToken && (
             <button
               disabled={exporting}
               onClick={() => void download("csv")}
-              className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+              className="flex h-10 items-center gap-1.5 rounded-xl bg-paper-2 px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
             >
               <Download className="size-4" />
               CSV
@@ -168,15 +171,17 @@ export function ResultsView({ code }: { code: string }) {
               setRefreshing(true);
               load();
             }}
-            className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="flex h-10 items-center gap-1.5 rounded-xl bg-paper-2 px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
             Refresh
           </button>
         </div>
       </header>
+      </RoomTheme>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8">
+      <div className="sheet page-enter mb-3 flex-1">
+      <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-12 sm:px-8">
         {error && (
           <p
             role="alert"
@@ -188,13 +193,16 @@ export function ResultsView({ code }: { code: string }) {
         {status === "loading" ? (
           <LoadingState label="Loading results…" />
         ) : status === "notfound" ? (
-          <p className="py-20 text-center text-ink-soft">
-            No results for code {code}.
-          </p>
+          <div className="flex flex-col items-center py-16 text-center">
+            <QuizBuddy mood="thinking" className="w-44" />
+            <h1 className="stencil mt-6 text-5xl">No results here</h1>
+            <p className="mt-3 text-ink-soft">There is no finished or open quiz with the code {code}.</p>
+            <Button href="/#join-room" className="mt-6">Enter another code</Button>
+          </div>
         ) : results ? (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+              <h1 className="stencil text-6xl sm:text-7xl">
                 Results
               </h1>
               <span className="font-display text-sm font-bold text-ink-soft">
@@ -230,10 +238,10 @@ export function ResultsView({ code }: { code: string }) {
               ].map(({ Icon, value, label }) => (
                 <div
                   key={label}
-                  className="rounded-2xl border border-ink/15 bg-paper p-4"
+                  className="rounded-3xl bg-paper-2 p-4 sm:p-5"
                 >
                   <Icon className="size-5 text-grape" />
-                  <p className="mt-2 font-display text-2xl font-extrabold">
+                  <p className="mt-2 stencil text-4xl sm:text-5xl">
                     {value}
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">{label}</p>
@@ -252,7 +260,7 @@ export function ResultsView({ code }: { code: string }) {
             )}
 
             {/* leaderboard */}
-            <section className="mt-5 rounded-3xl border-2 border-edge bg-paper p-4 shadow-pop">
+            <section className="panel mt-6">
               <h2 className="px-1 font-display text-sm font-bold text-ink-soft">
                 Leaderboard
               </h2>
@@ -275,7 +283,7 @@ export function ResultsView({ code }: { code: string }) {
                       key={e.participantId}
                       type="button"
                       onClick={() => setSelectedParticipantId(e.participantId)}
-                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-edge bg-paper-2 p-2.5 text-left transition-transform hover:-translate-y-0.5 active:translate-y-[2px]"
+                      className="group flex w-full items-center gap-3 rounded-2xl bg-paper p-3 text-left transition-transform hover:-translate-y-0.5 active:translate-y-[2px]"
                       title={`View ${e.nickname}’s scorecard`}
                     >
                       <span className="w-6 text-center font-display font-extrabold text-ink-soft">
@@ -305,18 +313,19 @@ export function ResultsView({ code }: { code: string }) {
               {results.questionStats.map((q, i) => (
                 <div
                   key={q.questionId}
-                  className="rounded-3xl border-2 border-edge bg-paper p-5 shadow-pop"
+                  className="panel"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-lg font-bold text-ink">
                       {i + 1}. {q.prompt || "Untitled question"}
                     </h3>
-                    {q.explanation && <p className="text-sm text-ink-soft">{q.explanation}</p>}
                     <span className="shrink-0 text-sm font-bold text-ink-soft">
                       {q.responses}{" "}
                       {q.responses === 1 ? "response" : "responses"}
                     </span>
                   </div>
+
+                  {q.explanation && <p className="mt-1 whitespace-pre-line text-sm text-ink-soft">{q.explanation}</p>}
 
                   {q.options.length > 0 && (
                     <div className="mt-3 space-y-2">
@@ -565,6 +574,7 @@ export function ResultsView({ code }: { code: string }) {
           </>
         ) : null}
       </main>
-    </div>
+      </div>
+    </>
   );
 }

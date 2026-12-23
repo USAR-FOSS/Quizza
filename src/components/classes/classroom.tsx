@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { assignQuiz, createClass, deleteClass, gradeAnswer, joinClass, leaveClass, setLearner } from "@/lib/actions/classes";
 
-const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 type Result = { ok: true } | { error: string };
 
 function useAction() {
@@ -34,9 +34,9 @@ export function ClassForm({ kind }: { kind: "create" | "join" }) {
         run(() => (kind === "create" ? createClass(value) : joinClass(value)), kind === "create" ? "Class created." : "You joined the class.");
       }}
     >
-      <label className="min-w-52 flex-1 font-semibold">{label}<input className={field} required value={value} onChange={(e) => setValue(e.target.value)} /></label>
+      <label className="min-w-52 flex-1 font-semibold">{label}<input className="field" required value={value} onChange={(e) => setValue(e.target.value)} /></label>
       <Button type="submit" disabled={pending}>{kind === "create" ? "Create class" : "Join class"}</Button>
-      <p role="status" className="w-full text-sm font-semibold">{message}</p>
+      {message && <p role="status" className="w-full text-sm font-semibold">{message}</p>}
     </form>
   );
 }
@@ -65,7 +65,7 @@ export function LearnerRow({ classId, learner }: { classId: string; learner: { i
       <b className="min-w-40 flex-1">{learner.name}</b>
       <label className="text-sm font-semibold">
         Extra time %
-        <input type="number" min={0} max={200} className="ml-2 w-20 rounded-lg border-2 border-edge px-2 py-1" value={extra}
+        <input type="number" min={0} max={200} className="field ml-2 mt-0 inline-block w-20 px-2 py-1" value={extra}
           onChange={(e) => setExtra(Number(e.target.value))} onBlur={() => run(() => setLearner(classId, learner.id, extra), "Saved")} />
       </label>
       <button type="button" className="text-sm font-semibold underline" onClick={() => run(() => setLearner(classId, learner.id, null))}>Remove</button>
@@ -79,7 +79,7 @@ export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { i
   const [due, setDue] = useState("");
   const [lateDays, setLateDays] = useState(0);
   const { message, pending, run } = useAction();
-  if (!quizzes.length) return <p>Build a quiz first, then assign it here.</p>;
+  if (!quizzes.length) return <p><Link href="/create" className="font-semibold underline">Build a quiz</Link> first, then assign it here.</p>;
   return (
     <form
       className="flex flex-wrap items-end gap-3"
@@ -88,11 +88,11 @@ export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { i
         run(() => assignQuiz({ classId, quizId, lateDays, dueAt: new Date(due).toISOString() }), "Assigned.");
       }}
     >
-      <label className="min-w-52 flex-1 font-semibold">Quiz<select className={field} value={quizId} onChange={(e) => setQuizId(e.target.value)}>{quizzes.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select></label>
-      <label className="font-semibold">Due<input type="datetime-local" required className={field} value={due} onChange={(e) => setDue(e.target.value)} /></label>
-      <label className="font-semibold">Accept late for (days)<input type="number" min={0} max={30} className={field} value={lateDays} onChange={(e) => setLateDays(Number(e.target.value))} /></label>
+      <label className="min-w-52 flex-1 font-semibold">Quiz<select className="field" value={quizId} onChange={(e) => setQuizId(e.target.value)}>{quizzes.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select></label>
+      <label className="font-semibold">Due<input type="datetime-local" required className="field" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+      <label className="font-semibold">Accept late for (days)<input type="number" min={0} max={30} className="field" value={lateDays} onChange={(e) => setLateDays(Number(e.target.value))} /></label>
       <Button type="submit" disabled={pending}>Assign</Button>
-      <p role="status" className="w-full text-sm font-semibold">{message}</p>
+      {message && <p role="status" className="w-full text-sm font-semibold">{message}</p>}
     </form>
   );
 }
@@ -116,8 +116,8 @@ export function GradeForm({ answerId, points, max, feedback, rubric }: { answerI
         </label>
       ))}
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm font-semibold">Points of {max}<input type="number" min={0} max={max} className="ml-2 w-24 rounded-lg border-2 border-edge px-2 py-1" value={value} onChange={(e) => setValue(Number(e.target.value))} /></label>
-        <label className="min-w-52 flex-1 text-sm font-semibold">Feedback<input maxLength={500} className="ml-2 w-3/4 rounded-lg border-2 border-edge px-2 py-1" value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <label className="text-sm font-semibold">Points of {max}<input type="number" min={0} max={max} className="field w-28" value={value} onChange={(e) => setValue(Number(e.target.value))} /></label>
+        <label className="min-w-52 flex-1 text-sm font-semibold">Feedback<input maxLength={500} className="field" value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <Button type="submit" disabled={pending}>Save mark</Button>
         <span role="status" className="text-sm">{message}</span>
       </div>

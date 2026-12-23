@@ -81,7 +81,7 @@ export function AdminOverviewClient() {
 
   return (
     <div className="min-h-screen bg-paper-2">
-      <header className="flex h-16 items-center justify-between border-b-2 border-ink/10 bg-paper px-6">
+      <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 bg-paper px-5 py-2 sm:px-6">
         <div className="flex items-center gap-4">
           <Link href="/">
             <Logo className="h-7" />

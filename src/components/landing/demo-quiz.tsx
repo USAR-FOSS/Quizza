@@ -43,7 +43,7 @@ export function DemoQuiz() {
     <div className="page-enter mx-auto w-full max-w-2xl">
       <div className="mb-7 flex items-center justify-between">
         <span className="eyebrow text-grape">Demo</span>
-        <span className="rounded-full border border-ink/15 bg-lime/50 px-3 py-1 font-mono text-sm font-bold">
+        <span className="rounded-full bg-lime px-3 py-1 font-mono text-sm font-bold text-[#1f1036]">
           {score.toLocaleString()} pts
         </span>
       </div>
@@ -53,7 +53,7 @@ export function DemoQuiz() {
           className="page-enter rounded-3xl border-2 border-edge bg-paper p-6 shadow-pop-lg sm:p-9"
         >
           <div className="flex items-center justify-between text-xs font-bold text-ink-soft">
-            <span>NO ACCOUNT NEEDED</span>
+            <span>No account needed</span>
             <span>
               {index + 1} / {questions.length}
             </span>
@@ -79,7 +79,7 @@ export function DemoQuiz() {
                 disabled={picked !== null}
                 onClick={() => pick(i)}
                 className={cn(
-                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-edge px-4 py-4 text-left font-display text-lg font-bold transition-transform enabled:hover:-translate-y-1",
+                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-edge px-4 py-4 text-left font-display text-lg font-bold text-[#1f1036] transition-transform enabled:hover:-translate-y-1",
                   colors[i],
                   picked !== null &&
                     i === q.correct &&
@@ -87,7 +87,7 @@ export function DemoQuiz() {
                   picked !== null && i !== q.correct && "opacity-50",
                 )}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper text-xs">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white text-xs">
                   {picked !== null && i === q.correct ? (
                     <Check className="size-4" />
                   ) : (

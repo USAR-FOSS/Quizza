@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { createApiToken, createWebhook, deleteWebhook, revokeApiToken } from "@/lib/actions/integrations";
 
-const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 
 type Token = { id: string; name: string; scopes: string[]; expires: string; lastUsed: string | null };
 type Hook = { id: string; url: string; lastStatus: string | null };
@@ -29,11 +28,11 @@ export function Integrations({ tokens, hooks }: { tokens: Token[]; hooks: Hook[]
   const [pending, start] = useTransition();
 
   return (
-    <div className="space-y-12">
-      <p role="alert" className="font-semibold">{error}</p>
-      <section aria-labelledby="tokens">
+    <div className="space-y-6">
+      {error && <p role="alert" className="font-semibold">{error}</p>}
+      <section className="panel" aria-labelledby="tokens">
         <h2 id="tokens" className="font-display text-2xl font-extrabold">API tokens</h2>
-        <p className="text-ink-soft">For scripts that import or export your quizzes.</p>
+        <p className="text-ink-soft">For scripts that import or export your quizzes. <a href="/docs" className="font-semibold text-grape underline">Read the API reference</a></p>
         <form
           className="mt-4 flex flex-wrap items-end gap-3"
           onSubmit={(e) => {
@@ -45,7 +44,7 @@ export function Integrations({ tokens, hooks }: { tokens: Token[]; hooks: Hook[]
             });
           }}
         >
-          <label className="min-w-52 flex-1 font-semibold">Name<input className={field} required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="min-w-52 flex-1 font-semibold">Name<input className="field" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} /></label>
           <label className="flex items-center gap-2 py-2.5 font-semibold"><input type="checkbox" checked={write} onChange={(e) => setWrite(e.target.checked)} />Can create quizzes</label>
           <Button type="submit" disabled={pending}>Create token (90 days)</Button>
         </form>
@@ -59,7 +58,7 @@ export function Integrations({ tokens, hooks }: { tokens: Token[]; hooks: Hook[]
           ))}
         </ul>
       </section>
-      <section aria-labelledby="hooks">
+      <section className="panel" aria-labelledby="hooks">
         <h2 id="hooks" className="font-display text-2xl font-extrabold">Webhooks</h2>
         <p className="text-ink-soft">Signed events when your rooms are created, started, revealed and ended.</p>
         <form
@@ -73,7 +72,7 @@ export function Integrations({ tokens, hooks }: { tokens: Token[]; hooks: Hook[]
             });
           }}
         >
-          <label className="min-w-64 flex-1 font-semibold">Endpoint URL<input className={field} type="url" required placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} /></label>
+          <label className="min-w-64 flex-1 font-semibold">Endpoint URL<input className="field" type="url" required placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} /></label>
           <Button type="submit" disabled={pending}>Add endpoint</Button>
         </form>
         <Once label="Signing secret." value={secret} />

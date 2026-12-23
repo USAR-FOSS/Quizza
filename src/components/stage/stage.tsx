@@ -44,7 +44,7 @@ export function Stage({
 }) {
   const still = useReducedMotionPref();
   return (
-    <div className={`relative ${className ?? ""}`}>
+    <div className={`soft-edges relative ${className ?? ""}`}>
       <Stage3D scene={scene} label={label} still={still} onKick={onKick} />
     </div>
   );
