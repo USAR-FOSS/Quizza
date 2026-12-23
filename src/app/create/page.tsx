@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
@@ -11,7 +12,12 @@ export const metadata = { title: "Create a quiz - quizza" };
 async function Gate() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  return <NewQuizForm />;
+  return (
+    <div className="flex w-full max-w-xl flex-col items-center gap-4">
+      <NewQuizForm />
+      <Link href="/create/generate" className="font-bold underline">Or draft the questions with your own AI key</Link>
+    </div>
+  );
 }
 
 export default function CreatePage() {

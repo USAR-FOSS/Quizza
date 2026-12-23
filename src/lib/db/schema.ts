@@ -484,3 +484,14 @@ export const audienceVotes = pgTable(
   },
   (t) => [primaryKey({ columns: [t.questionId, t.participantId] })],
 );
+
+/* the owner's own model provider; the key is sealed and never sent back */
+export const aiSettings = pgTable("ai_settings", {
+  ownerId: uuid("owner_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  provider: text("provider").notNull(),
+  model: text("model").notNull(),
+  baseUrl: text("base_url"),
+  sealedKey: text("sealed_key"),
+  keyHint: text("key_hint"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
