@@ -252,6 +252,18 @@ export const api = {
       body: JSON.stringify({ action }),
     }),
 
+  kickParticipant: (code: string, hostToken: string, participantId: string) =>
+    request<{ ok: true; kickedParticipantId: string }>(
+      `/sessions/${code}/participants/${participantId}`,
+      {
+        method: "DELETE",
+        headers: {
+          authorization: `Bearer ${hostToken}`,
+          "x-host-token": hostToken,
+        },
+      },
+    ),
+
   /** URL for an EventSource connection. Host or player auth goes in the query,
    * since EventSource cannot send headers. */
   streamUrl: (code: string, auth: { host?: string; player?: string }) => {
