@@ -38,13 +38,13 @@ export function ImportQuiz() {
 
   return (
     <div className="space-y-2">
-      <label className="block font-semibold">
+      <label className="inline-flex h-12 cursor-pointer items-center rounded-xl border-2 border-ink bg-paper px-4 font-display font-bold focus-within:outline-3 focus-within:outline-grape">
         Import a quiz file
         <input
           type="file"
           accept=".json,application/json"
           disabled={busy}
-          className="mt-1 block text-sm"
+          className="sr-only"
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
@@ -70,7 +70,7 @@ export function ImportQuiz() {
           </button>
         </p>
       )}
-      <p role="alert" className="text-sm font-semibold">{error}</p>
+      {error && <p role="alert" className="text-sm font-semibold">{error}</p>}
     </div>
   );
 }

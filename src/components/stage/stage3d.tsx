@@ -261,11 +261,11 @@ export default function Stage3D({
           attach(cast.hands, hands, side * 0.56, up ? 0.18 : -0.12, 0, side * (up ? -0.8 : 0.5));
           cast.hands.setColorAt(hands++, color.set(0x201c35));
         }
-        const hat = (a.variant >> 4) % 5; // two in five go bare-headed
+        const hat = (a.variant >>> 4) % 5; // two in five go bare-headed
         if (hat < 3) {
           const i = hats[hat]++;
           attach(cast.hats[hat], i, hat === 2 ? -0.18 : -0.12, hat === 2 ? 0.56 : 0.48, 0, hat === 0 ? 0.18 : 0);
-          cast.hats[hat].setColorAt(i, color.set(HATS[(a.variant >> 8) % HATS.length]));
+          cast.hats[hat].setColorAt(i, color.set(HATS[(a.variant >>> 8) % HATS.length]));
         }
         n++;
       }

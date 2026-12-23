@@ -10,10 +10,8 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { ImportQuiz } from "@/components/dashboard/import-quiz";
 import { QuizLibrary } from "@/components/dashboard/quiz-library";
-import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { EndSession } from "@/components/dashboard/end-session";
 import { formatJoinCode } from "@/lib/codes";
-import { UserMenu } from "@/components/site/user-menu";
 
 export const metadata = { title: "Your quiz corner · Quizza" };
 
@@ -45,43 +43,32 @@ async function Inner() {
   const active = (s: (typeof recentSessions)[number]) => s.active;
   return (
     <>
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-xs text-ink-soft">
-          Signed in as {user.email || user.name}
-        </p>
-        <UserMenu
-          name={user.name || user.email || "Host"}
-          color="grape"
-          isAdmin={isUserAdmin(user)}
-        />
-      </div>
-      <section className="relative overflow-hidden rounded-[2rem] border border-ink/15 bg-[#e9e2f7] px-6 py-8 sm:p-9">
-        <div className="relative z-10 max-w-lg">
-          <p className="eyebrow text-grape">Dashboard</p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">
-            Your quizzes
-          </h1>
-          {oidcEnabled() && !user.subject && (
-            <a href="/api/v1/auth/oidc/start?link=1" className="mt-2 inline-block text-sm font-semibold underline">
-              Link your FOSSClub sign-in
-            </a>
-          )}
-          <p className="mt-3 max-w-sm text-ink-soft">
-            Create, manage, and launch your quizzes.
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b-4 border-ink pb-4">
+        <div>
+          <h1 className="stencil text-6xl sm:text-8xl">Your quizzes</h1>
+          <p className="mt-2 font-semibold text-ink-soft">
+            {rows.length} {rows.length === 1 ? "quiz" : "quizzes"}, {rows.reduce((total, q) => total + q.questions.length, 0)} questions,{" "}
+            {recentSessions.filter(active).length} rooms open now
           </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <ImportQuiz />
           <Link
             href="/create"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Plus className="size-4" />
             New quiz
           </Link>
         </div>
-        <QuizBuddy className="absolute -bottom-3 right-3 hidden w-52 rotate-6 lg:block" />
-      </section>
-      <p className="mt-5 font-semibold text-ink-soft">
-        Quizzes: {rows.length}. Questions: {rows.reduce((total, q) => total + q.questions.length, 0)}. Active
-        in recent runs: {recentSessions.filter(active).length}.
+      </header>
+      <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
+        <Link href="/classes" className="underline">Classes and assignments</Link>
+        <a href="/account/integrations" className="underline">API tokens and webhooks</a>
+        {isUserAdmin(user) && <Link href="/admin" className="underline">Admin</Link>}
+        {oidcEnabled() && !user.subject && (
+          <a href="/api/v1/auth/oidc/start?link=1" className="underline">Link your FOSSClub sign-in</a>
+        )}
       </p>
       <QuizLibrary
         quizzes={rows.map((q) => ({
@@ -95,11 +82,6 @@ async function Inner() {
           updatedAt: q.updatedAt.toISOString(),
         }))}
       />
-      <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
-        <ImportQuiz />
-        <Link href="/classes" className="font-semibold underline">Classes and assignments</Link>
-        <a href="/account/integrations" className="font-semibold underline">API tokens and webhooks</a>
-      </div>
       {recentSessions.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Recently played</h2>
@@ -177,18 +159,10 @@ export default function DashboardPage() {
 
 function DashboardSkeleton() {
   return (
-    <div role="status" aria-label="Loading your quiz collection">
-      <div className="skeleton h-64 rounded-[2rem]" />
-      <div className="mt-6 grid grid-cols-3 gap-5">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="skeleton h-32 rounded-2xl" />
-        ))}
-      </div>
-      <div className="mt-10 grid gap-5 sm:grid-cols-3">
-        {[0, 1, 2].map((i) => (
-          <div key={i} className="skeleton h-64 rounded-3xl" />
-        ))}
-      </div>
+    <div role="status" aria-label="Loading your quiz collection" className="space-y-4">
+      <div className="skeleton h-28 rounded-2xl" />
+      <div className="skeleton h-32 rounded-2xl" />
+      <div className="skeleton h-32 rounded-2xl" />
     </div>
   );
 }
