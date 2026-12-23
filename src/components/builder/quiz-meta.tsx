@@ -29,7 +29,7 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
         <button
           type="button"
           onClick={() => setOpen(open === "icon" ? null : "icon")}
-          className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-paper-2 transition-transform hover:-translate-y-0.5"
+          className="flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-white transition-transform hover:-translate-y-0.5"
           aria-label="Change cover icon"
         >
           <CoverIcon className="size-5 text-ink" />
@@ -77,11 +77,11 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
         <button
           type="button"
           onClick={() => setOpen(open === "theme" ? null : "theme")}
-          className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink bg-paper-2 px-2.5 transition-transform hover:-translate-y-0.5"
+          className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-edge bg-white px-2.5 transition-transform hover:-translate-y-0.5"
           aria-label="Change theme"
         >
           <span
-            className="size-4 rounded-full border-2 border-ink"
+            className="size-4 rounded-full border-2 border-edge"
               style={{ backgroundColor: activeTheme.swatch }}
           />
           <ChevronDown className="size-4 text-ink-soft" />
@@ -103,7 +103,7 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
                   )}
                 >
                   <span
-                    className="size-4 rounded-full border-2 border-ink"
+                    className="size-4 rounded-full border-2 border-edge"
               style={{ backgroundColor: t.swatch }}
                   />
                   {t.label}
@@ -127,7 +127,7 @@ function Popover({
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} aria-hidden />
-      <div className="absolute left-1/2 top-12 z-50 -translate-x-1/2 rounded-2xl border-2 border-ink bg-paper p-2 shadow-pop-lg">
+      <div className="absolute left-1/2 top-12 z-50 -translate-x-1/2 rounded-2xl border-2 border-edge bg-paper p-2 shadow-pop-lg">
         {children}
       </div>
     </>

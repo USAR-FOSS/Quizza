@@ -78,9 +78,9 @@ export function Launch({
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
+      className="w-full max-w-lg rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9"
     >
-      <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
+      <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
         {title}
       </h1>
       <p className="mt-1 text-ink-soft">
@@ -117,7 +117,7 @@ export function Launch({
               type="datetime-local"
               value={opensAt}
               onChange={(e) => setOpensAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
+              className="field"
             />
           </label>
           <label className="block">
@@ -128,12 +128,15 @@ export function Launch({
               type="datetime-local"
               value={closesAt}
               onChange={(e) => setClosesAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
+              className="field"
             />
           </label>
+          <p className="text-sm text-ink-soft sm:col-span-2" suppressHydrationWarning>
+            Times are in your time zone, {Intl.DateTimeFormat().resolvedOptions().timeZone.replaceAll("_", " ")}.
+          </p>
         </div>
       ) : (
-        <p className="mt-5 rounded-2xl border-2 border-dashed border-ink/20 p-4 text-center text-sm text-ink-soft">
+        <p className="mt-5 rounded-2xl bg-paper-2 p-4 text-ink-soft">
           Welcome everyone into the lobby. Players lock in privately; answers
           reveal together when each timer ends. You decide when to start the
           next round.
@@ -154,14 +157,14 @@ export function Launch({
       <div className="mt-6 flex gap-3">
         <Link
           href={`/build/${quizId}`}
-          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-edge bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
         >
           Back to editor
         </Link>
         <button
           onClick={create}
           disabled={busy || noQuestions}
-          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {busy
             ? "Opening…"
@@ -196,7 +199,7 @@ function ModeCard({
         active ? "border-ink bg-paper shadow-pop" : "border-ink/20 bg-paper-2",
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-paper">
+      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-grape text-white">
         {icon}
       </span>
       <span className="mt-2 block font-display font-bold text-ink">
@@ -251,7 +254,7 @@ function Created({
     <motion.div
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop-lg"
+      className="w-full max-w-lg rounded-3xl bg-paper p-8 text-center"
     >
       <p className="font-display text-sm font-bold text-ink-soft">
         {title}
@@ -259,7 +262,7 @@ function Created({
       <p className="mt-6 font-display text-sm font-bold text-grape">
         Join at this code
       </p>
-      <p className="mt-2 font-mono text-6xl font-extrabold tracking-wider text-ink">
+      <p className="mt-2 font-mono whitespace-nowrap text-5xl font-extrabold tracking-wider text-ink sm:text-6xl">
         {formatJoinCode(session.code)}
       </p>
 
@@ -267,10 +270,10 @@ function Created({
         type="button"
         onClick={copy}
         aria-label={copied ? "Join link copied" : "Copy join link"}
-        className="mx-auto mt-6 flex items-center gap-2 rounded-xl border-2 border-ink bg-paper-2 px-4 py-2 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
+        className="mx-auto mt-6 flex items-center gap-2 rounded-xl border-2 border-edge bg-paper-2 px-4 py-2 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
       >
         {copied ? (
-          <Check className="size-4 text-mint" />
+          <Check className="size-4 text-[#0c5f48]" />
         ) : (
           <Copy className="size-4" />
         )}
@@ -326,13 +329,13 @@ function Created({
       <div className="mt-7 flex gap-3">
         <Link
           href={`/play/${session.code}`}
-          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-edge bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
         >
           Open player
         </Link>
         <Link
           href={`/results/${session.code}`}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
         >
           <BarChart3 className="size-4" />
           Results

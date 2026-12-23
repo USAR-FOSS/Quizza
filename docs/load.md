@@ -18,8 +18,16 @@ three rounds. Latencies in milliseconds as p50 / p95 / p99.
 A second 1,000-player run after the redesign: answer 47 / 165 / 225, question 137 / 169 / 171,
 reveal 62 / 134 / 135, 0 errors, 193 MB, 688 MB peak.
 
-The 50-player run was done with an earlier version of the script and only its join, answer and
-first-question numbers were valid, so it is left out.
+### 50 players
+
+Three runs, 2026-12-23, one room on a fresh server each time the script seeds it, same machine and
+script, after migration 0021. 150 answers per run, no errors, about 1 MB of stream data.
+
+| Run | Answer request | Question reaches phones | Reveal reaches phones | Server memory peak |
+|---|---|---|---|---|
+| 1 | 18 / 81 / 95 | 21 / 29 / 29 | 28 / 42 / 42 | 219 MB |
+| 2 | 25 / 92 / 109 | 39 / 40 / 41 | 37 / 41 / 41 | 196 MB |
+| 3 | 23 / 69 / 113 | 32 / 38 / 38 | 39 / 40 / 40 | 240 MB |
 
 ## Bottleneck found and fixed
 Every phone received the whole leaderboard at every reveal. Phones now get the top ten and their

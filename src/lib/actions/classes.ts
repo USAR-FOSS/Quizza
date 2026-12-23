@@ -5,9 +5,9 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { answers, classes, enrollments, participants, questions, quizzes, sessions } from "@/lib/db/schema";
+import { answers, classes, enrollments, participants, quizzes, sessions } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { requireClass } from "@/lib/gradebook";
+import { askedQuestions, requireClass } from "@/lib/gradebook";
 import { ipFromHeaders } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { createSession } from "@/lib/sessions";
@@ -26,9 +26,22 @@ export async function createClass(name: string): Promise<Result> {
   const owner = await userId();
   const parsed = z.string().trim().min(1).max(80).safeParse(name);
   if (!parsed.success) return { error: "Give the class a name." };
-  await db.insert(classes).values({ ownerId: owner, name: parsed.data, joinCode: randomBytes(5).toString("hex").toUpperCase() });
+  await db.insert(classes).values({ ownerId: owner, name: parsed.data, ...newCode() });
   revalidatePath("/classes");
   return { ok: true };
+}
+
+const CODE_DAYS = 30;
+const newCode = () => ({
+  joinCode: randomBytes(5).toString("hex").toUpperCase(),
+  codeExpiresAt: new Date(Date.now() + CODE_DAYS * 86_400_000),
+});
+
+/** A new code; the old one stops working at once. Enrolled learners stay. */
+export async function rotateClassCode(classId: string): Promise<void> {
+  await requireClass(await userId(), classId);
+  await db.update(classes).set(newCode()).where(eq(classes.id, classId));
+  revalidatePath(`/classes/${classId}`);
 }
 
 export async function joinClass(code: string): Promise<Result> {
@@ -37,6 +50,8 @@ export async function joinClass(code: string): Promise<Result> {
     return { error: "Too many attempts. Wait a minute." };
   const [found] = await db.select().from(classes).where(eq(classes.joinCode, String(code).trim().toUpperCase().slice(0, 20)));
   if (!found) return { error: "No class has that code." };
+  if (found?.codeExpiresAt && found.codeExpiresAt.getTime() <= Date.now())
+    return { error: "That code has expired. Ask your teacher for a new one." };
   await db.insert(enrollments).values({ classId: found.id, userId: learner }).onConflictDoNothing();
   revalidatePath("/classes");
   return { ok: true };
@@ -94,16 +109,22 @@ export async function gradeAnswer(input: unknown): Promise<Result> {
   const parsed = z.object({ answerId: id, points: z.number().int().min(0), feedback: z.string().trim().max(500) }).safeParse(input);
   if (!parsed.success) return { error: "Enter a whole number of points." };
   const { answerId, points, feedback } = parsed.data;
+  const [target] = await db
+    .select({ questionId: answers.questionId, quizId: sessions.quizId, quizSnapshot: sessions.quizSnapshot })
+    .from(answers)
+    .innerJoin(sessions, eq(sessions.id, answers.sessionId))
+    .innerJoin(quizzes, eq(quizzes.id, sessions.quizId))
+    .where(and(eq(answers.id, answerId), eq(quizzes.ownerId, owner)));
+  const question = target && (await askedQuestions(target)).get(target.questionId);
+  if (question?.type !== "open_text") return { error: "Answer not found." };
+  if (points > question.points) return { error: `This question is worth ${question.points} points.` };
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ old: answers.points, max: questions.points, participantId: answers.participantId })
+      .select({ old: answers.points, participantId: answers.participantId })
       .from(answers)
-      .innerJoin(questions, eq(questions.id, answers.questionId))
-      .innerJoin(quizzes, eq(quizzes.id, questions.quizId))
-      .where(and(eq(answers.id, answerId), eq(quizzes.ownerId, owner), eq(questions.type, "open_text")))
-      .for("update", { of: answers });
+      .where(eq(answers.id, answerId))
+      .for("update");
     if (!row) return { error: "Answer not found." };
-    if (points > row.max) return { error: `This question is worth ${row.max} points.` };
     await tx.update(answers).set({ points, feedback: feedback || null, gradedAt: new Date() }).where(eq(answers.id, answerId));
     await tx.update(participants).set({ score: sql`${participants.score} + ${points - row.old}` }).where(eq(participants.id, row.participantId));
     return { ok: true as const };

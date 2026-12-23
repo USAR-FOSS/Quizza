@@ -166,6 +166,8 @@ A single run of a quiz, either live or scheduled.
 | closes_at | timestamptz | yes | | Scheduled window end. |
 | created_at | timestamptz | no | `now()` | |
 | ended_at | timestamptz | yes | | Set when the run ends. |
+| paused_at | timestamptz | yes | | Set while the host holds a live round. |
+| removed_ids | jsonb | no | `[]` | Account and device ids the host removed; they cannot rejoin this run. |
 
 Indexes: `sessions_quiz_idx (quiz_id)`, `sessions_code_created_idx (code, created_at DESC)`; partial unique
 `sessions_code_active_key (code) WHERE status <> 'ended'` so a code is unique
@@ -201,9 +203,9 @@ run modes; records accuracy and timing identically.
 |--------|------|------|---------|-------|
 | id | uuid | no | `gen_random_uuid()` | PK |
 | session_id | uuid | no | | FK `sessions.id` ON DELETE CASCADE |
-| question_id | uuid | no | | FK `questions.id` ON DELETE CASCADE |
+| question_id | uuid | no | | Question asked. No foreign key, so history survives later edits. |
 | participant_id | uuid | no | | FK `participants.id` ON DELETE CASCADE |
-| option_id | uuid | yes | | FK `options.id` ON DELETE SET NULL. Option-based answers. |
+| option_id | uuid | yes | | Option chosen. No foreign key, for the same reason. |
 | text_value | text | yes | | word_cloud and open_text answers. |
 | number_value | integer | yes | | scale answers. |
 | is_correct | boolean | no | `false` | Server-computed. |
@@ -215,6 +217,11 @@ Indexes: `answers_question_idx (question_id)`, `answers_session_idx (session_id)
 `answers_session_question_idx (session_id, question_id)`;
 unique `answers_unique_response (question_id, participant_id)` enforcing one
 answer per participant per question.
+
+`classes.code_expires_at` (timestamptz, null) is when the join code stops working.
+
+`reveal_jobs` holds one row per round deadline when `REVEAL_SCHEDULER=postgres`: the session (cascades),
+question, round start and `due_at`. Rows are deleted once handled (decision 0040).
 
 ## JSONB sub-schemas
 

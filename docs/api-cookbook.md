@@ -112,6 +112,16 @@ VALUES (
   NOW() - INTERVAL '1 hour',
   NOW() + INTERVAL '23 hours'
 ) ON CONFLICT (id) DO UPDATE SET status = 'active', opens_at = NOW() - INTERVAL '1 hour', closes_at = NOW() + INTERVAL '23 hours';
+
+-- 6. A participant who has already joined, for the token used below
+INSERT INTO participants (id, session_id, nickname, client_token, avatar_color)
+VALUES (
+  '55555555-5555-4555-8555-555555555555',
+  '44444444-4444-4444-8444-444444444444',
+  'Ada Lovelace',
+  'mock_client_token_fedcba9876543210',
+  'sky'
+) ON CONFLICT (id) DO NOTHING;
 ```
 
 ### Cleanup script
@@ -162,9 +172,7 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201" \
   "quiz": {
     "title": "API Cookbook Scheduled Demo",
     "coverIcon": "terminal",
-    "theme": "grape",
-    "coverImage": null,
-    "iconImage": null
+    "theme": "grape"
   }
 }
 ```
@@ -202,12 +210,14 @@ to submit answers and view progress.
 
 #### Request
 
+The fixture participant already exists. This adds a second one.
+
 ```bash
 curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/participants" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "nickname": "Ada Lovelace",
+    "nickname": "Grace Hopper",
     "avatarColor": "sky"
   }'
 ```
@@ -216,12 +226,12 @@ curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/participants" \
 
 ```json
 {
-  "id": "55555555-5555-4555-8555-555555555555",
-  "nickname": "Ada Lovelace",
+  "id": "66666666-6666-4666-8666-666666666666",
+  "nickname": "Grace Hopper",
   "teamName": null,
   "avatarColor": "sky",
   "avatarUrl": null,
-  "clientToken": "mock_client_token_fedcba9876543210"
+  "clientToken": "a-new-random-token"
 }
 ```
 
@@ -296,8 +306,9 @@ Scheduled sessions allow self-paced completion within an open window.
 
 #### Step 3A: List scheduled questions
 
-Fetches all questions in the quiz. Notice that `isCorrect` is stripped from every
-option to prevent answer harvesting.
+Lists the questions in the participant's order. Until the player has opened a question (step 3B)
+its entry is a stub with only `id`, `position`, `timeLimitSec`, `points` and `type`, so prompts cannot be
+read ahead of their timers. `isCorrect` is never sent.
 
 ```bash
 curl -s -X GET "http://localhost:3000/api/v1/sessions/948201/questions" \
@@ -307,40 +318,20 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201/questions" \
 
 ##### Success response (`200 OK`)
 
+Before the first view:
+
 ```json
 {
   "answered": [],
   "usedPowerups": [],
   "questions": [
-    {
-      "id": "22222222-2222-4222-8222-222222222222",
-      "position": 0,
-      "type": "multiple_choice",
-      "prompt": "Which header passes the participant credential?",
-      "mediaUrl": null,
-      "timeLimitSec": 30,
-      "points": 1000,
-      "settings": {
-        "speedBonus": true
-      },
-      "options": [
-        {
-          "id": "33333333-3333-4333-8333-333333333331",
-          "position": 0,
-          "label": "x-client-token",
-          "color": "candy-berry"
-        },
-        {
-          "id": "33333333-3333-4333-8333-333333333332",
-          "position": 1,
-          "label": "Authorization: Bearer",
-          "color": "candy-citrus"
-        }
-      ]
-    }
+    { "id": "22222222-2222-4222-8222-222222222222", "position": 0, "timeLimitSec": 30, "points": 1000, "type": "multiple_choice" }
   ]
 }
 ```
+
+A question the player has already opened or answered comes in full (prompt, media, settings,
+options), in the same shape as the `question` field below.
 
 ##### Error responses
 
@@ -382,7 +373,21 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201/questions/22222222-
 ```json
 {
   "viewToken": "mock_view_token_eyJzZXNzaW9uSWQiOiI0NDQ0NDQ0NC00NDQ0LTQ0NDQtODQ0NC00NDQ0NDQ0NDQ0NDQifQ.mock_signature",
-  "startedAt": "2026-11-14T06:15:00.000Z"
+  "startedAt": "2026-11-14T06:15:00.000Z",
+  "question": {
+    "id": "22222222-2222-4222-8222-222222222222",
+    "position": 0,
+    "type": "multiple_choice",
+    "prompt": "Which header passes the participant credential?",
+    "mediaUrl": null,
+    "timeLimitSec": 30,
+    "points": 1000,
+    "settings": { "speedBonus": true },
+    "options": [
+      { "id": "33333333-3333-4333-8333-333333333331", "position": 0, "label": "x-client-token", "color": "candy-berry" },
+      { "id": "33333333-3333-4333-8333-333333333332", "position": 1, "label": "Authorization: Bearer", "color": "candy-citrus" }
+    ]
+  }
 }
 ```
 
@@ -426,7 +431,7 @@ curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/answers" \
     "questionId": "22222222-2222-4222-8222-222222222222",
     "clientToken": "mock_client_token_fedcba9876543210",
     "optionId": "33333333-3333-4333-8333-333333333331",
-    "viewToken": "mock_view_token_eyJzZXNzaW9uSWQiOiI0NDQ0NDQ0NC00NDQ0LTQ0NDQtODQ0NC00NDQ0NDQ0NDQ0NDQifQ.mock_signature"
+    "viewToken": "PASTE_THE_VIEW_TOKEN_FROM_STEP_3B"
   }'
 ```
 
@@ -547,6 +552,8 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201/results" \
     {
       "questionId": "22222222-2222-4222-8222-222222222222",
       "prompt": "Which header passes the participant credential?",
+      "accepted": [],
+      "explanation": null,
       "mediaUrl": null,
       "type": "multiple_choice",
       "responses": 1,
@@ -611,8 +618,8 @@ Content-Type: text/csv; charset=utf-8
 Content-Disposition: attachment; filename="quizza-948201.csv"
 Cache-Control: private, no-store
 
-nickname,team,score,question,answer,correct,response_ms,points
-Ada Lovelace,,980,Which header passes the participant credential?,x-client-token,yes,600,980
+nickname,team,score,question,answer,correct,response_ms,points,powerup
+Ada Lovelace,,980,Which header passes the participant credential?,x-client-token,yes,600,980,
 ```
 
 #### Error responses
@@ -682,51 +689,17 @@ All `/api/v1` JSON endpoints return errors using a standardized schema:
 
 ## Current host-auth model and limitations
 
-Understanding how Quizza authenticates hosts is critical for architects and developers:
+- A session's host token is all or nothing: controls, reveal, results and CSV export. There is no
+  read-only presenter token.
+- The host token is stored in plain text so the quiz owner can recover it from another browser.
+- Creating and controlling sessions needs a signed-in browser or that host token. The scoped API
+  tokens below cover quiz export and import only.
+- Host controls are `start`, `reveal`, `next`, `end`, `extend`, `stop_timer`, `pause` and
+  `resume` on `POST /api/v1/sessions/{code}/control`.
+- Results and review reads are limited to 6,000 a minute per address.
 
-1. **Monolithic bearer tokens**:
-   - When a session is created, the system generates a 32-character high-entropy
-     token (`sessions.hostToken`).
-   - This single token is all-or-nothing: whoever holds it has full administrative
-     power, including advancing questions, triggering reveals, ending the room,
-     reading results, and downloading the full CSV export.
-   - It cannot be scoped (for example, you cannot create a read-only presenter token
-     for an auditorium screen that prevents session termination or data export).
-
-2. **Plaintext database storage**:
-   - `sessions.host_token` is currently stored in plaintext in PostgreSQL to allow
-     token recovery by the authenticated quiz owner.
-   - Mitigations rely entirely on database access controls and network isolation.
-
-3. **Session creation tied to user browser cookies**:
-   - The session creation endpoint (`POST /api/v1/sessions`) validates the user
-     through `getCurrentUser()`, which reads the `quizza_session` HTTP-only cookie.
-   - There are currently no machine-to-machine API keys or personal access tokens (PATs)
-     for creating sessions from unattended command-line scripts or CI/CD pipelines
-     without first simulating an interactive cookie session.
-
----
-
-## Roadmap: future scoped credentials
-
-Work is planned to address current host credential limitations. The future design
-will separate presenter, administrative, and export capabilities:
-
-- **Capability-scoped tokens**:
-  - `sessions:control` for starting, pausing, and advancing rounds.
-  - `sessions:present` for read-only projection screens (SSE stream and answer ticks).
-  - `sessions:export` for auditing and CSV data extraction.
-- **Hashed token storage**:
-  - Storing only salted hashes (such as SHA-256) of host and export tokens in the database.
-- **Machine API keys and Personal Access Tokens (PATs)**:
-  - First-class API keys allowing programmatic quiz creation, session scheduling,
-    and webhook subscription outside interactive browser sessions.
-
-For related architectural notes and open items, consult:
-- [Threat model: trust boundaries and credential storage](threat-model.md#1-scope-and-assets)
-- [Design decisions: ADR 0011 (API surface and OpenAPI)](decisions.md#0011---api-surface-and-documentation-rest-plus-openapi)
-- [Design decisions: ADR 0014 (Host authentication)](decisions.md#0014---host-authentication-oidc-and-emailpassword)
-- [Current implementation and remaining gaps](gaps.md#infrastructure-and-integrity-limits)
+Scopes, rotation and webhooks are described in [integrations](integrations.md). Narrower host
+tokens are not built.
 
 ## Owner API with a token
 

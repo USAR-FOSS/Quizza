@@ -132,15 +132,19 @@ export const QuestionPublic = z.object({
   options: z.array(OptionPublic),
 });
 
+export const QuestionStub = QuestionPublic.pick({ id: true, position: true, type: true, timeLimitSec: true, points: true });
+
 export const QuestionList = z.object({
   answered: z.array(z.string().uuid()),
   usedPowerups: z.array(z.enum(["double", "shield", "safety_net", "attack"])),
-  questions: z.array(QuestionPublic),
+  // full once the player has started that question's timer, a stub before
+  questions: z.array(z.union([QuestionPublic, QuestionStub])),
 });
 
 export const ViewToken = z.object({
   viewToken: z.string(),
   startedAt: z.string(),
+  question: QuestionPublic,
 });
 export const AnswerResult = z.object({
   accepted: z.literal(true),
@@ -198,7 +202,7 @@ export const Results = z.object({
 });
 
 export const ControlBody = z
-  .object({ action: z.enum(["start", "reveal", "next", "end", "extend", "stop_timer"]) })
+  .object({ action: z.enum(["start", "reveal", "next", "end", "extend", "stop_timer", "pause", "resume"]) })
   .describe("Host control action for a live session");
 
 export const Ok = z.object({ ok: z.literal(true) });

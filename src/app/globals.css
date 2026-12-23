@@ -1,37 +1,45 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- *  quizza design system: a floor of printed blocks.
- *  Flat food-coloured inks, one stencil poster face, chunky edges
- *  that read as the side of a block.
+ *  quizza design system: soft paper, candy colour, ink outlines and
+ *  hard ink shadows. A shadow means you can press it or it is the one
+ *  thing on the page; everything else is an outline or a flat tint.
  * ------------------------------------------------------------------ */
 
 @theme {
   /* surfaces */
-  --color-paper: #fbfcfc;
-  --color-paper-2: #e9eeec;
-  --color-ink: #16130f;
-  --color-ink-soft: #4d4a44;
-  --color-line: #d5dcd9;
+  --color-paper: #faf9f6;
+  --color-paper-2: #f0eee9;
+  --color-ink: #201c35;
+  --color-ink-soft: #595468;
+  --color-line: #ddd8e3;
+  /* outline of a block */
+  --color-edge: var(--color-ink);
 
-  /* inks. "grape" is the accent slot a room theme overrides */
-  --color-grape: #8f2d14;
-  --color-grape-dark: #6f220e;
-  --color-coral: #e4572e;
-  --color-lime: #b7d334;
-  --color-sun: #f2b705;
-  --color-sky: #4fa3e3;
-  --color-mint: #2fb37c;
+  /* candy. "grape" is the accent slot a room theme overrides */
+  --color-grape: #6746d9;
+  --color-grape-dark: #5131b7;
+  --color-coral: #ff8fae;
+  --color-lime: #d5f48a;
+  --color-sun: #ffc64d;
+  --color-sky: #7fd0fb;
+  --color-mint: #63dfb9;
+
+  /* the same candy, thinned for large areas */
+  --color-grape-tint: #e7e0fc;
+  --color-coral-tint: #ffe1e8;
+  --color-lime-tint: #eaf4d0;
+  --color-sun-tint: #ffeecb;
+  --color-sky-tint: #dff1fd;
 
   /* semantic */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
 
   /* type */
-  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poster), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
-  --font-stencil: var(--font-poster), var(--font-body), sans-serif;
 
   /* motion */
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
@@ -75,8 +83,8 @@ html {
   scroll-padding-top: 6rem;
 }
 ::selection {
-  background: var(--color-sun);
-  color: var(--color-ink);
+  background: #dcd0ff;
+  color: #201c35;
 }
 button:not(:disabled),
 summary {
@@ -92,6 +100,12 @@ select {
     background-color 150ms,
     border-color 150ms,
     box-shadow 150ms;
+}
+/* a field needs a stronger outline than a card */
+input,
+textarea,
+select {
+  border-color: color-mix(in oklab, var(--color-ink) 55%, var(--color-paper));
 }
 textarea,
 input,
@@ -119,7 +133,7 @@ h3 {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 @keyframes loader-bounce {
@@ -138,7 +152,7 @@ h3 {
   animation: loader-bounce 1.2s ease-in-out infinite;
 }
 .skeleton {
-  background: linear-gradient(100deg, #e1e7e5 30%, #eef2f1 50%, #e1e7e5 70%);
+  background: linear-gradient(100deg, #e8e5ed 30%, #f6f3f8 50%, #e8e5ed 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -148,25 +162,94 @@ h3 {
   }
 }
 
-/* the visible side face of a block */
+/* hard ink shadow */
 @utility shadow-pop {
-  box-shadow: 0 4px 0 0 var(--color-ink);
+  box-shadow: 4px 4px 0 0 var(--color-edge);
 }
 @utility shadow-pop-lg {
-  box-shadow: 0 8px 0 0 var(--color-ink);
+  box-shadow: 7px 7px 0 0 var(--color-edge);
 }
 
-/* kept as a no-op name so older markup stays flat */
+/* one look for every field and every panel */
+@utility field {
+  display: block;
+  width: 100%;
+  margin-top: 0.375rem;
+  border: 2px solid color-mix(in oklab, var(--color-ink) 55%, white);
+  border-radius: 0.875rem;
+  background-color: #fff;
+  padding: 0.6875rem 0.875rem;
+  color: var(--color-ink);
+  font-weight: 600;
+  &::placeholder {
+    color: color-mix(in oklab, var(--color-ink) 50%, var(--color-paper));
+    font-weight: 500;
+  }
+  &:hover {
+    border-color: var(--color-ink);
+  }
+  &:focus-visible {
+    border-color: var(--color-grape);
+    outline: 3px solid color-mix(in oklab, var(--color-grape) 30%, transparent);
+    outline-offset: 0;
+    border-radius: 0.875rem;
+  }
+}
+@utility panel {
+  border: 2px solid var(--color-edge);
+  border-radius: 1.5rem;
+  background-color: #fff;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+select {
+  appearance: none;
+  padding-right: 2.25rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23201c35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--color-grape);
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: var(--color-paper-2);
+  padding: 0.375rem 0.75rem;
+  font-weight: 700;
+  color: var(--color-grape);
+  cursor: pointer;
+}
+
+/* nothing on the stage is cut by the edge of its box */
+.soft-edges canvas {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+/* faint dots behind a page with one card on it */
 @utility bg-dots {
-  background-image: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.hero-grid {
+  background-image: linear-gradient(#201c350a 1px, transparent 1px), linear-gradient(90deg, #201c350a 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to right, transparent, #000), linear-gradient(#000 60%, transparent);
+  mask-composite: intersect;
 }
 
-/* poster text: the words are the picture */
-@utility stencil {
-  font-family: var(--font-stencil);
+/* headings: chunky and tight */
+@utility headline {
+  font-family: var(--font-display);
   font-weight: 800;
-  line-height: 0.92;
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -204,3 +287,4 @@ h3 {
   outline-offset: 2px;
   border-radius: 6px;
 }
+

@@ -27,7 +27,7 @@ export function QuestionMedia({ url }: { url?: string | null }) {
         />
       ) : kind === "audio" ? (
         <div className="flex flex-col items-center justify-center p-6 text-center">
-          <div className="mb-3 flex size-14 items-center justify-center rounded-2xl border-2 border-ink bg-sun/40 shadow-pop">
+          <div className="mb-3 flex size-14 items-center justify-center rounded-2xl border-2 border-edge bg-sun/40 shadow-pop">
             <Volume2 className="size-7 text-ink" />
           </div>
           <p className="font-display text-base font-extrabold text-ink">

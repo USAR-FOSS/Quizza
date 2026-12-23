@@ -33,7 +33,8 @@ jobs:
       - run: pnpm test
       - run: pnpm db:migrate
       - run: node scripts/integration/migration-retry.mjs
-      - run: DB_TESTS=1 pnpm vitest run src/lib/webhook-events
+      - run: DB_TESTS=1 pnpm vitest run integration
+      - run: pnpm audit --prod
       - run: pnpm build
   e2e:
     runs-on: ubuntu-latest

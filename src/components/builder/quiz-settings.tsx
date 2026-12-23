@@ -169,7 +169,7 @@ export function QuizSettingsPanel({
 
       <button
         onClick={onClose}
-        className="mt-7 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        className="mt-7 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none"
       >
         Done
       </button>
@@ -262,7 +262,7 @@ function TeamSettings({ settings, onChange }: {
       placeholder="One name per line, or separate with commas" rows={2} maxLength={500000}
       className="mt-2 w-full rounded-xl border-2 border-ink/20 bg-paper px-3 py-2 text-sm focus:border-grape focus:outline-none" />
     <button type="button" onClick={addTeams} disabled={!draft.trim() || names.length >= MAX_TEAM_NAMES}
-      className="mt-2 rounded-xl border-2 border-ink bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add teams</button>
+      className="mt-2 rounded-xl border-2 border-edge bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add teams</button>
     <label htmlFor="team-csv" className="mt-4 block text-xs font-bold tracking-wider text-ink-soft">Import CSV</label>
     <input id="team-csv" type="file" accept=".csv,text/csv" disabled={importing || names.length >= MAX_TEAM_NAMES}
       onChange={(event) => {
@@ -270,7 +270,7 @@ function TeamSettings({ settings, onChange }: {
         event.target.value = "";
       }} className="mt-2 block w-full text-sm file:mr-3 file:rounded-xl file:border-2 file:border-ink file:bg-paper file:px-3 file:py-2 file:font-bold disabled:opacity-40" />
     <p className="mt-1 text-xs text-ink-soft">One team per row, or a team/name column. Up to {MAX_TEAM_NAMES.toLocaleString()} teams total.</p>
-    {error && <p role="alert" className="mt-2 text-sm text-coral">{error}</p>}
+    {error && <p role="alert" className="mt-2 text-sm text-[#a3234c]">{error}</p>}
     </>}
     {names.length > 0 && <div className="mt-4">
       <label htmlFor="team-filter" className="text-xs font-bold tracking-wider text-ink-soft">Teams ({names.length.toLocaleString()})</label>
@@ -282,7 +282,7 @@ function TeamSettings({ settings, onChange }: {
             teamNames: names.filter((item) => item !== name),
             teamRoster: roster.filter((member) => member.teamName !== name),
           })}
-            aria-label={`Remove ${name}`} className="text-ink-soft hover:text-coral">×</button>
+            aria-label={`Remove ${name}`} className="text-ink-soft hover:text-[#a3234c]">×</button>
         </span>)}</div>
       {names.length > visible.length && <p className="mt-1 text-xs text-ink-soft">Search to see more teams.</p>}
     </div>}
@@ -292,7 +292,7 @@ function TeamSettings({ settings, onChange }: {
         onClick={() => { onChange({ teamSize: size }); setError(""); }}
         className={cn("min-h-11 rounded-xl border-2 font-display font-bold transition-colors", (settings.teamSize ?? 1) === size ? "border-ink bg-lime shadow-pop" : "border-ink/15 bg-paper hover:border-ink")}>{size}</button>)}</div>
     <p className="mt-2 text-xs text-ink-soft">Each player uses one team attempt when joining. Leaving does not reset it.</p>
-    {!names.length && <p className="mt-3 text-sm text-coral">Add at least one team before launching.</p>}
+    {!names.length && <p className="mt-3 text-sm text-[#a3234c]">Add at least one team before launching.</p>}
 
     <div className="mt-5 border-t border-ink/15 pt-5">
       <Toggle label="Check team members by email" on={settings.teamEmailVerification ?? false}
@@ -312,8 +312,8 @@ function TeamSettings({ settings, onChange }: {
             try {
               if (addMembers(parseTeamRosterCsv(`Team Names,Emails\n${memberRows}`))) setMemberRows("");
             } catch (cause) { setError(cause instanceof Error ? cause.message : "Check each team and email row."); }
-          }} className="rounded-xl border-2 border-ink bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add members</button>
-        {error && <p role="alert" className="text-sm text-coral">{error}</p>}
+          }} className="rounded-xl border-2 border-edge bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add members</button>
+        {error && <p role="alert" className="text-sm text-[#a3234c]">{error}</p>}
         <div><label htmlFor="team-roster-csv" className="text-xs font-bold tracking-wider text-ink-soft">Import member CSV</label>
           <input id="team-roster-csv" type="file" accept=".csv,text/csv" disabled={importing || roster.length >= MAX_TEAM_MEMBERS}
             onChange={(event) => { void importRosterCsv(event.target.files?.[0]); event.target.value = ""; }}
@@ -326,7 +326,7 @@ function TeamSettings({ settings, onChange }: {
             <div key={member.email} className="flex items-center justify-between gap-2 border-b border-ink/10 py-1 text-xs">
               <span className="min-w-0 truncate"><strong>{member.teamName}</strong> · {member.email}</span>
               <button type="button" onClick={() => onChange({ teamRoster: roster.filter((row) => row.email !== member.email) })}
-                aria-label={`Remove ${member.email}`} className="shrink-0 text-ink-soft hover:text-coral">×</button>
+                aria-label={`Remove ${member.email}`} className="shrink-0 text-ink-soft hover:text-[#a3234c]">×</button>
             </div>)}</div>
           {roster.length > visibleMembers.length && <p className="mt-1 text-xs text-ink-soft">Search to see more members.</p>}</div>
       </div>}
@@ -348,12 +348,12 @@ function Toggle({
       onClick={() => onChange(!on)}
       role="switch"
       aria-checked={on}
-      className="flex w-full items-center justify-between rounded-2xl border-2 border-ink/20 bg-paper-2 p-3 text-left transition-colors hover:border-ink/40"
+      className="flex w-full items-center justify-between rounded-2xl border-2 border-ink/20 bg-white p-3 text-left transition-colors hover:border-ink/40"
     >
       <span className="font-display font-bold text-ink">{label}</span>
       <span
         className={cn(
-          "flex h-6 w-10 shrink-0 items-center rounded-full border-2 border-ink p-0.5 transition-colors",
+          "flex h-6 w-10 shrink-0 items-center rounded-full border-2 border-edge p-0.5 transition-colors",
           on ? "bg-grape" : "bg-paper",
         )}
       >
@@ -396,12 +396,12 @@ function Group({
               "flex w-full items-start gap-3 rounded-2xl border-2 p-3 text-left transition-transform hover:-translate-y-0.5",
               value === o.value
                 ? "border-ink bg-paper shadow-pop"
-                : "border-ink/20 bg-paper-2",
+                : "border-ink/20 bg-white",
             )}
           >
             <span
               className={cn(
-                "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-ink",
+                "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border-2 border-edge",
                 value === o.value ? "bg-grape" : "bg-paper",
               )}
             >

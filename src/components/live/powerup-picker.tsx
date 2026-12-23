@@ -85,7 +85,7 @@ export function PowerupPicker({
               className={cn("flex w-full items-center gap-2 rounded-xl border px-2 py-1.5 text-left text-sm font-semibold", targetId === target.id ? "border-grape bg-grape/10" : "border-transparent hover:bg-paper")}
             ><Avatar name={target.nickname} color={target.avatarColor} src={target.avatarUrl} size="sm" />{target.nickname}</button>)}
             {!targets.length && !targetError && <p className="p-2 text-xs text-ink-soft">No matching players yet.</p>}
-            {targetError && <p role="alert" className="p-2 text-xs text-coral">{targetError}</p>}
+            {targetError && <p role="alert" className="p-2 text-xs text-[#a3234c]">{targetError}</p>}
           </div>
         </div>
       )}

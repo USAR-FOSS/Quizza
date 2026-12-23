@@ -46,8 +46,8 @@ export function AudienceQna({ code, hostToken, clientToken }: { code: string; ho
       <summary className="cursor-pointer font-bold">Questions from the room</summary>
       {!hostToken && (
         <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void send({ ask: text }).then(() => setText("")); }}>
-          <input aria-label="Ask the host a question" className="min-w-0 flex-1 rounded-xl border-2 border-ink bg-paper px-3 py-2 text-ink" minLength={3} maxLength={200} required value={text} onChange={(e) => setText(e.target.value)} />
-          <button className="rounded-xl border-2 border-ink px-4 font-bold">Ask</button>
+          <input aria-label="Ask the host a question" className="min-w-0 flex-1 rounded-xl border-2 border-edge bg-paper px-3 py-2 text-ink" minLength={3} maxLength={200} required value={text} onChange={(e) => setText(e.target.value)} />
+          <button className="rounded-xl border-2 border-edge px-4 font-bold">Ask</button>
         </form>
       )}
       <p role="alert" className="text-sm font-semibold">{error}</p>
@@ -57,7 +57,7 @@ export function AudienceQna({ code, hostToken, clientToken }: { code: string; ho
             {hostToken ? (
               <b className="w-8 tabular-nums">{q.votes}</b>
             ) : (
-              <button type="button" aria-pressed={q.voted} disabled={q.status === "pending"} onClick={() => send({ vote: q.id })} className="rounded-lg border-2 border-ink px-2 font-bold tabular-nums aria-pressed:bg-ink aria-pressed:text-paper disabled:opacity-40" aria-label={`Vote for: ${q.text}`}>
+              <button type="button" aria-pressed={q.voted} disabled={q.status === "pending"} onClick={() => send({ vote: q.id })} className="rounded-lg border-2 border-edge px-2 font-bold tabular-nums aria-pressed:bg-ink aria-pressed:text-paper disabled:opacity-40" aria-label={`Vote for: ${q.text}`}>
                 {q.votes}
               </button>
             )}

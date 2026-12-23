@@ -33,7 +33,7 @@ export function QuestionSidebar({
 
   return (
     <aside className="w-full shrink-0 lg:w-72">
-      <div className="rounded-3xl border-2 border-ink bg-paper p-3 shadow-pop">
+      <div className="rounded-3xl border-2 border-edge bg-paper p-3 shadow-pop">
         <div className="flex items-center justify-between px-2 py-1">
           <h2 className="font-display text-sm font-bold text-ink-soft">
             Questions
@@ -84,7 +84,7 @@ export function QuestionSidebar({
               whileDrag={{ scale: 1.03 }}
             >
               <GripVertical className="size-4 shrink-0 cursor-grab text-ink-soft/50 active:cursor-grabbing" />
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-paper font-display text-xs font-extrabold text-ink">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg border-2 border-edge bg-paper font-display text-xs font-extrabold text-ink">
                 {i + 1}
               </span>
               {(() => {
@@ -117,7 +117,7 @@ export function QuestionSidebar({
                   e.stopPropagation();
                   onDelete(q.id);
                 }}
-                className="shrink-0 rounded-lg p-1 text-ink-soft transition-opacity hover:bg-coral/15 hover:text-coral lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100"
+                className="shrink-0 rounded-lg p-1 text-ink-soft transition-opacity hover:bg-coral/15 hover:text-[#a3234c] lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100"
                 aria-label="Delete question"
               >
                 <Trash2 className="size-4" />

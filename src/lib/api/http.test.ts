@@ -227,3 +227,14 @@ describe("shared API HTTP error handling", () => {
     });
   });
 });
+
+describe("values Postgres refuses", () => {
+  it.each(["22P02", "22021"])("answers %s with a 400, not a 500", async (code) => {
+    const route = handle(async () => {
+      throw new Error("Failed query", { cause: Object.assign(new Error("bad"), { code }) });
+    });
+    const res = await route(new NextRequest("http://q.test/x"), {});
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("invalid_input");
+  });
+});

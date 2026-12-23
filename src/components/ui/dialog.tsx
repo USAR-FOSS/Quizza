@@ -35,7 +35,7 @@ export function Dialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border-2 border-ink bg-paper p-0 text-ink shadow-pop-lg backdrop:bg-ink/50 backdrop:backdrop-blur-sm"
+      className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto overscroll-contain rounded-3xl border-2 border-edge bg-paper p-0 text-ink shadow-pop-lg backdrop:bg-ink/50 backdrop:backdrop-blur-sm"
     >
       <div className="p-5 sm:p-7">
         <header className="mb-5 flex items-center justify-between gap-3">

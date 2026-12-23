@@ -25,7 +25,7 @@ import { CAPACITY, makeCast } from "./cast";
 import { NameTag, TAG_LIMIT, Still } from "./still";
 
 type Body = { x: number; y: number; z: number; vy: number; wait: number };
-const HATS = ["#ffc23d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
+const HATS = ["#ffc64d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
 const CONFETTI = 260;
 // Each phase mounts its own stage, so where everyone stood is kept here: they walk on, not drop in again.
 const stood = new Map<string, Body>();
@@ -74,13 +74,13 @@ export default function Stage3D({
 
     const world = new ThreeScene();
     const camera = new PerspectiveCamera(26, 1, 0.5, 600);
-    const sky = new HemisphereLight(0xffffff, 0x3a2a55, 1.5);
-    const sun = new DirectionalLight(0xfff3e0, 2.1);
+    const sky = new HemisphereLight(0xffffff, 0xb9aed6, 2.4);
+    const sun = new DirectionalLight(0xfffaf0, 2.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0005;
     const spot = new SpotLight(0xfff6dd, 0, 0, Math.PI / 9, 0.45, 0);
-    const floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.32 }));
+    const floor = new Mesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.2 }));
     floor.receiveShadow = true;
     world.add(sky, sun, sun.target, spot, spot.target, floor);
 
@@ -181,7 +181,8 @@ export default function Stage3D({
       if (!still && next.mode === "podium") zoom = since < 2200 ? 1.35 : 0.96;
       const lift = next.mode === "crowd" ? 0.36 : 0.3; // radians above the floor
       const w = maxX - minX + 0.6;
-      const h = (maxY - minY) * Math.cos(lift) + (maxZ - minZ) * Math.sin(lift) + 0.5;
+      // Hats, jumps and the nearer rows need more room than the box says.
+      const h = ((maxY - minY) * Math.cos(lift) + (maxZ - minZ) * Math.sin(lift)) * 1.16 + 0.8;
       const half = Math.tan((camera.fov * Math.PI) / 360);
       const distance = Math.max(h / 2 / half, w / 2 / (half * camera.aspect)) * zoom + (maxZ - minZ) / 2;
       const cy = (minY + maxY) / 2;
@@ -205,8 +206,8 @@ export default function Stage3D({
       aim(now, still ? 1 : 1 - Math.exp(-dt * 2.5) || 1);
 
       // Lights down for the drum roll, a spot on the answer after it.
-      sky.intensity += ((suspense ? 0.55 : 1.5) - sky.intensity) * ease;
-      sun.intensity += ((suspense ? 0.6 : 2.1) - sun.intensity) * ease;
+      sky.intensity += ((suspense ? 0.9 : 2.4) - sky.intensity) * ease;
+      sun.intensity += ((suspense ? 0.7 : 2.2) - sun.intensity) * ease;
       const lit = verdict && next.mode === "bins" ? target.pads[next.correct!] : next.mode === "podium" ? target.pads.find((p) => p.label === "1") : undefined;
       spot.intensity += ((lit ? 2.4 : 0) - spot.intensity) * ease;
       if (lit) {

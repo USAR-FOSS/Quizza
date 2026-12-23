@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useVerdict } from "@/components/stage/stage";
 import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
@@ -109,7 +110,9 @@ export function LivePlayer({ code }: { code: string }) {
   if (notFound) {
     return (
       <Screen>
-        <Panel title="Room not found" body={`No room for code ${code}.`} />
+        <Panel title="Room not found" body={`No open room has the code ${code}. Check it with your host.`}>
+          <Button href="/#join-room" className="mt-5">Enter another code</Button>
+        </Panel>
       </Screen>
     );
   }
@@ -123,8 +126,8 @@ export function LivePlayer({ code }: { code: string }) {
   if (signinRequired) {
     return (
       <Screen>
-        <div className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop-lg">
-          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-ink bg-paper-2">
+        <div className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg">
+          <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-white">
             <LogIn className="size-8 text-ink" />
           </div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -137,7 +140,7 @@ export function LivePlayer({ code }: { code: string }) {
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <LogIn className="size-5" />
             Sign in
@@ -158,7 +161,7 @@ export function LivePlayer({ code }: { code: string }) {
 
 function Connected({ code, me }: { code: string; me: Identity }) {
   const url = api.streamUrl(code, { player: me.clientToken });
-  const { data: snap, connection } = useEventStream<PlayerSnapshot>(url);
+  const { data: snap, connection, kicked } = useEventStream<PlayerSnapshot>(url);
   const [answeredFor, setAnsweredFor] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, AnswerResult>>({});
   const [finalResults, setFinalResults] = useState<Results | null>(null);
@@ -288,6 +291,21 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     played.current = q.id;
     sound.cue(verdict ? "right" : "wrong");
   });
+
+  if (kicked) {
+    return (
+      <Screen>
+        <Panel title="The host removed you from this room." body="">
+          <Link
+            href="/"
+            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+          >
+            Go to the home page
+          </Link>
+        </Panel>
+      </Screen>
+    );
+  }
 
   if (!snap) {
     return (
@@ -431,7 +449,10 @@ function QuestionLive({
   me: Identity;
 }) {
   const q = snap.question!;
-  const [remaining, setRemaining] = useState(q.timeLimitSec);
+  const [ticking, setRemaining] = useState(q.timeLimitSec);
+  const paused = q.pausedRemainingSec != null;
+  const remaining = q.pausedRemainingSec ?? ticking;
+  const closed = paused || remaining <= 0;
   const [text, setText] = useState("");
   const [selection, setSelection] = useState<{
     optionId?: string;
@@ -487,10 +508,10 @@ function QuestionLive({
         </span>
         <span className="flex items-center gap-1">
           <Clock className="size-4" />
-          {Math.ceil(remaining)}s
+          {paused ? "Paused" : `${Math.ceil(remaining)}s`}
         </span>
       </div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full border-2 border-ink bg-paper-2">
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full border-2 border-edge bg-white">
         <div
           className={cn(
             "h-full transition-[width] duration-200",
@@ -502,7 +523,7 @@ function QuestionLive({
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-label="Quiz progress" aria-valuenow={q.index + 1} aria-valuemin={0} aria-valuemax={q.total}>
         <div className="h-full rounded-full bg-mint transition-[width]" style={{ width: `${((q.index + 1) / q.total) * 100}%` }} />
       </div>
-      <h1 className="stencil mt-6 text-4xl sm:text-5xl">
+      <h1 className="headline mt-6 text-4xl sm:text-5xl">
         {q.prompt}
       </h1>
       <QuestionMedia url={q.mediaUrl} />
@@ -515,19 +536,19 @@ function QuestionLive({
             uses={uses}
             available={snap.quiz.powerupTypes ?? []}
             onChange={setPowerup}
-            disabled={remaining <= 0}
+            disabled={closed}
             code={code}
             clientToken={me.clientToken}
             targetId={targetId}
             onTargetChange={setTargetId}
           />
         )}
-      {choiceError && <p role="alert" className="mt-2 text-sm font-semibold text-coral">{choiceError}</p>}
+      {choiceError && <p role="alert" className="mt-2 text-sm font-semibold text-[#a3234c]">{choiceError}</p>}
 
       {answered ? (
         <div
           role="status"
-          className="mt-6 rounded-3xl border-2 border-ink bg-sun/15 p-5 text-center text-ink"
+          className="mt-6 rounded-3xl border-2 border-edge bg-sun/15 p-5 text-center text-ink"
         >
           <QuizBuddy className="mx-auto w-32" mood="locked" />
           <h2 className="font-display text-2xl font-extrabold">
@@ -540,14 +561,14 @@ function QuestionLive({
             </p>
           )}
           <p className="mt-2 text-sm text-ink-soft">
-            {remaining > 0
+            {paused ? "Locked in. The host paused the round." : remaining > 0
               ? `Locked in. The whole room reveals in ${Math.ceil(remaining)}s.`
               : "Time’s up. Opening everyone’s answers…"}
           </p>
         </div>
       ) : (
         <fieldset
-          disabled={remaining <= 0}
+          disabled={closed}
           className="mt-6 disabled:opacity-50"
         >
           {q.options.length > 0 ? (
@@ -558,7 +579,7 @@ function QuestionLive({
                   onClick={() => setSelection({ optionId: o.id })}
                   aria-pressed={selection?.optionId === o.id}
                   className={cn(
-                    "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-ink px-4 py-3 text-left text-xl font-bold shadow-pop transition-transform duration-100 active:translate-y-1 active:shadow-none",
+                    "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-edge px-4 py-3 text-left text-xl font-bold shadow-pop transition-transform duration-100 active:translate-y-1 active:shadow-none",
                     COLOR_BG[(o.color as OptionColor) ?? "grape"] ?? "bg-grape",
                     COLOR_TEXT[(o.color as OptionColor) ?? "grape"] ??
                       "text-white",
@@ -566,7 +587,7 @@ function QuestionLive({
                       "translate-y-1 shadow-none outline-4 outline-offset-2 outline-ink",
                   )}
                 >
-                  <span className="stencil text-4xl">{String.fromCharCode(65 + i)}</span>
+                  <span className="headline text-4xl">{String.fromCharCode(65 + i)}</span>
                   {o.label}
                 </button>
               ))}
@@ -585,7 +606,7 @@ function QuestionLive({
                   onClick={() => setSelection({ numberValue: n })}
                   aria-pressed={selection?.numberValue === n}
                   className={cn(
-                    "flex size-14 items-center justify-center rounded-2xl border-2 border-ink bg-paper-2 font-display text-xl font-extrabold text-ink shadow-pop transition-transform hover:-translate-y-0.5",
+                    "flex size-14 items-center justify-center rounded-2xl border-2 border-edge bg-white font-display text-xl font-extrabold text-ink shadow-pop transition-transform hover:-translate-y-0.5",
                     selection?.numberValue === n && "scale-105 bg-lime ring-2 ring-grape transition-all duration-150",
                   )}
                 >
@@ -606,12 +627,12 @@ function QuestionLive({
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Type your answer"
                 maxLength={280}
-                className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+                className="w-full rounded-2xl border-2 border-edge bg-white px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!text.trim()}
-                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop disabled:opacity-50"
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop disabled:opacity-50"
               >
                 Lock in my answer
               </button>
@@ -620,9 +641,9 @@ function QuestionLive({
           {(q.options.length > 0 || q.type === "scale") && (
             <div className="mt-6 rounded-2xl bg-paper/95 p-3 text-center">
               <button
-                disabled={!selection || remaining <= 0}
+                disabled={!selection || closed}
                 onClick={() => selection && lock(selection)}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink font-display text-lg font-bold text-paper shadow-pop disabled:opacity-40"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-ink font-display text-lg font-bold text-paper shadow-pop disabled:opacity-40"
               >
                 <Check className="size-5" />
                 Lock in my answer
@@ -666,7 +687,7 @@ function RevealLive({
 
   if (correctId !== null && !shown)
     return (
-      <p role="status" className="stencil py-24 text-center text-5xl">
+      <p role="status" className="headline py-24 text-center text-5xl">
         Eyes on the big screen
       </p>
     );
@@ -681,17 +702,17 @@ function RevealLive({
         <div
           role="status"
           className={cn(
-            "mb-5 rounded-2xl border-2 border-[#16130f] px-4 py-8 text-center text-[#16130f] shadow-pop-lg",
-            right ? "bg-[#cbec52]" : "bg-[#ff8a66]",
+            "mb-5 rounded-2xl border-2 border-[#201c35] px-4 py-8 text-center text-[#201c35] shadow-pop-lg",
+            right ? "bg-[#d5f48a]" : "bg-[#ff8fae]",
           )}
         >
-          <p className="stencil text-6xl">{right ? "Got it" : "Not this one"}</p>
+          <p className="headline text-6xl">{right ? "Got it" : "Not this one"}</p>
           {right && result?.revealed && <p className="mt-2 text-2xl font-bold">+{result.pointsAwarded}</p>}
           {right && run > 1 && <p className="mt-1 text-lg font-bold">{run} in a row</p>}
         </div>
       )}
       {snap.reveal?.explanation && (
-        <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
+        <p className="mb-4 rounded-2xl border-2 border-edge bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
       )}
 
       {result && (result.attackStolen || result.attackBlocked || result.attackedLoss) ? (
@@ -740,13 +761,13 @@ function RevealLive({
                 <div className="flex items-center justify-between text-sm font-semibold text-ink">
                   <span className="flex items-center gap-1.5">
                     {isCorrect && (
-                      <Check className="size-4 text-mint" strokeWidth={3} />
+                      <Check className="size-4 text-[#0c5f48]" strokeWidth={3} />
                     )}
                     {o.label}
                   </span>
                   <span className="text-ink-soft">{pct}%</span>
                 </div>
-                <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-paper-2">
+                <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-edge bg-white">
                   <div
                     className={cn("h-full", isCorrect ? "bg-mint" : "bg-grape")}
                     style={{ width: `${pct}%` }}
@@ -799,9 +820,9 @@ function FinalBoard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-5 text-center shadow-pop-lg sm:p-8"
+      className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-5 text-center shadow-pop-lg sm:p-8"
     >
-      <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-ink bg-sun">
+      <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-sun">
         <Trophy className="size-8 text-ink" />
       </div>
       <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink">
@@ -818,7 +839,7 @@ function FinalBoard({
           <div
             key={e.participantId}
             className={cn(
-              "flex items-center gap-3 rounded-2xl border-2 border-ink p-2.5",
+              "flex items-center gap-3 rounded-2xl border-2 border-edge p-2.5",
               e.participantId === meId ? "bg-grape/10" : "bg-paper-2",
             )}
           >
@@ -895,7 +916,7 @@ function JoinForm({
       onSubmit={go}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
+      className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-7 shadow-pop-lg"
     >
       <QuizCover quiz={session.quiz} />
       <p className="mb-2 text-xs font-bold text-grape">
@@ -915,7 +936,7 @@ function JoinForm({
           onChange={(e) => setNickname(e.target.value)}
           placeholder="Your nickname"
           maxLength={40}
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-edge bg-white px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -946,12 +967,12 @@ function JoinForm({
         <label htmlFor="live-team-email" className="mb-2 block text-sm font-bold text-ink">Email listed for your team</label>
         <input id="live-team-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.org" maxLength={160}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-edge bg-white px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       </div>}
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop disabled:opacity-50"
       >
         {busy ? "Making room for you…" : "Join the room"}
       </button>
@@ -989,7 +1010,7 @@ function Panel({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-5 text-center shadow-pop-lg sm:p-8"
+      className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-5 text-center shadow-pop-lg sm:p-8"
     >
       <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
         {title}

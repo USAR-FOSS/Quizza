@@ -150,3 +150,22 @@ The PRD calls out cheat prevention as desirable. Vectors and responses:
 3. Session snapshots and immutable archival identifiers.
 4. Site-wide CSP and bounded JSON request bodies.
 5. Host-action audit log and moderation controls.
+
+## Content security policy
+
+Set for every route in `next.config.ts`, and enforced. `e2e/screens.e2e.ts` runs the pages,
+uploads, question media, API reference and the sign-in redirect twice, first with the policy sent
+as report-only and then enforced, and fails on any violation in either. Run it in report-only mode
+first when changing the policy.
+
+| Needs | Source allowed |
+| --- | --- |
+| Fonts, styles | own origin (inline styles allowed) |
+| Scripts | own origin and inline (Next bootstraps inline without a nonce) |
+| Question media | own uploads and https |
+| API reference at /docs | also jsdelivr and fonts.scalar.com |
+| OIDC | a top-level redirect, not restricted by the policy |
+
+Inline scripts are the remaining broad allowance. A nonce would need every page rendered per
+request.
+\n

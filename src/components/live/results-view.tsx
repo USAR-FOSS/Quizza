@@ -17,6 +17,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { api, ApiClientError, type Results, type ParticipantReview } from "@/lib/api-client";
+import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/site/logo";
 import { formatJoinCode } from "@/lib/codes";
@@ -27,6 +28,8 @@ import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { WordCloud } from "@/components/ui/word-cloud";
 import { Dialog } from "@/components/ui/dialog";
 
+const PER_PAGE = 25;
+
 export function ResultsView({ code }: { code: string }) {
   const [results, setResults] = useState<Results | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "notfound" | "error">(
@@ -36,6 +39,7 @@ export function ResultsView({ code }: { code: string }) {
   const [hostToken, setHostToken] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [page, setPage] = useState(0);
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null);
   const [scorecard, setScorecard] = useState<ParticipantReview | null>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
@@ -144,20 +148,21 @@ export function ResultsView({ code }: { code: string }) {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper-2">
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b-2 border-ink/10 bg-paper/90 px-5 backdrop-blur-md">
+    <>
+      <div className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
+      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
         <Link href="/">
           <Logo className="h-7" />
         </Link>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-sm font-bold text-ink-soft">
+          <span className="hidden whitespace-nowrap font-mono text-sm font-bold text-ink-soft sm:block">
             {formatJoinCode(code)}
           </span>
           {hostToken && (
             <button
               disabled={exporting}
               onClick={() => void download("csv")}
-              className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+              className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
             >
               <Download className="size-4" />
               CSV
@@ -168,15 +173,17 @@ export function ResultsView({ code }: { code: string }) {
               setRefreshing(true);
               load();
             }}
-            className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
             Refresh
           </button>
         </div>
       </header>
+      </div>
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8">
+      <div className="page-enter flex-1">
+      <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-12 wrap-anywhere sm:px-8">
         {error && (
           <p
             role="alert"
@@ -188,13 +195,16 @@ export function ResultsView({ code }: { code: string }) {
         {status === "loading" ? (
           <LoadingState label="Loading results…" />
         ) : status === "notfound" ? (
-          <p className="py-20 text-center text-ink-soft">
-            No results for code {code}.
-          </p>
+          <div className="flex flex-col items-center py-16 text-center">
+            <QuizBuddy mood="thinking" className="w-44" />
+            <h1 className="headline mt-6 text-5xl">No results here</h1>
+            <p className="mt-3 text-ink-soft">There is no finished or open quiz with the code {code}.</p>
+            <Button href="/#join-room" className="mt-6">Enter another code</Button>
+          </div>
         ) : results ? (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
+              <h1 className="headline text-6xl sm:text-7xl">
                 Results
               </h1>
               <span className="font-display text-sm font-bold text-ink-soft">
@@ -230,10 +240,10 @@ export function ResultsView({ code }: { code: string }) {
               ].map(({ Icon, value, label }) => (
                 <div
                   key={label}
-                  className="rounded-2xl border border-ink/15 bg-paper p-4"
+                  className="rounded-3xl bg-paper-2 p-4 sm:p-5"
                 >
                   <Icon className="size-5 text-grape" />
-                  <p className="mt-2 font-display text-2xl font-extrabold">
+                  <p className="mt-2 headline text-4xl sm:text-5xl">
                     {value}
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">{label}</p>
@@ -252,7 +262,7 @@ export function ResultsView({ code }: { code: string }) {
             )}
 
             {/* leaderboard */}
-            <section className="mt-5 rounded-3xl border-2 border-ink bg-paper p-4 shadow-pop">
+            <section className="panel mt-6">
               <h2 className="px-1 font-display text-sm font-bold text-ink-soft">
                 Leaderboard
               </h2>
@@ -270,12 +280,12 @@ export function ResultsView({ code }: { code: string }) {
                 </div>
               ) : (
                 <div className="mt-2 space-y-2">
-                  {results.leaderboard.map((e) => (
+                  {results.leaderboard.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((e) => (
                     <button
                       key={e.participantId}
                       type="button"
                       onClick={() => setSelectedParticipantId(e.participantId)}
-                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-ink bg-paper-2 p-2.5 text-left transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px]"
+                      className="group flex w-full items-center gap-3 rounded-2xl bg-paper p-3 text-left transition-transform hover:-translate-y-0.5 active:translate-y-[2px]"
                       title={`View ${e.nickname}’s scorecard`}
                     >
                       <span className="w-6 text-center font-display font-extrabold text-ink-soft">
@@ -298,6 +308,13 @@ export function ResultsView({ code }: { code: string }) {
                   ))}
                 </div>
               )}
+              {results.leaderboard.length > PER_PAGE && (
+                <nav aria-label="Leaderboard pages" className="mt-3 flex items-center justify-between gap-3 text-sm font-bold">
+                  <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+                  <span role="status">Page {page + 1} of {Math.ceil(results.leaderboard.length / PER_PAGE)}</span>
+                  <Button variant="outline" disabled={(page + 1) * PER_PAGE >= results.leaderboard.length} onClick={() => setPage(page + 1)}>Next</Button>
+                </nav>
+              )}
             </section>
 
             {/* per-question stats */}
@@ -305,18 +322,19 @@ export function ResultsView({ code }: { code: string }) {
               {results.questionStats.map((q, i) => (
                 <div
                   key={q.questionId}
-                  className="rounded-3xl border-2 border-ink bg-paper p-5 shadow-pop"
+                  className="panel"
                 >
                   <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-lg font-bold text-ink">
+                    <h3 className="min-w-0 font-display text-lg font-bold text-ink">
                       {i + 1}. {q.prompt || "Untitled question"}
                     </h3>
-                    {q.explanation && <p className="text-sm text-ink-soft">{q.explanation}</p>}
                     <span className="shrink-0 text-sm font-bold text-ink-soft">
                       {q.responses}{" "}
                       {q.responses === 1 ? "response" : "responses"}
                     </span>
                   </div>
+
+                  {q.explanation && <p className="mt-1 whitespace-pre-line text-sm text-ink-soft">{q.explanation}</p>}
 
                   {q.options.length > 0 && (
                     <div className="mt-3 space-y-2">
@@ -331,7 +349,7 @@ export function ResultsView({ code }: { code: string }) {
                               <span className="flex items-center gap-1.5">
                                 {o.isCorrect && (
                                   <Check
-                                    className="size-4 text-mint"
+                                    className="size-4 text-[#0c5f48]"
                                     strokeWidth={3}
                                   />
                                 )}
@@ -341,7 +359,7 @@ export function ResultsView({ code }: { code: string }) {
                                 {o.count} ({pct}%)
                               </span>
                             </div>
-                            <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-paper-2">
+                            <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-edge bg-paper-2">
                               <div
                                 className={cn(
                                   "h-full",
@@ -392,7 +410,7 @@ export function ResultsView({ code }: { code: string }) {
                       {q.textValues.map((t, j) => (
                         <span
                           key={j}
-                          className="rounded-lg border-2 border-ink bg-paper-2 px-2.5 py-1 text-sm font-semibold text-ink"
+                          className="rounded-lg border-2 border-edge bg-paper-2 px-2.5 py-1 text-sm font-semibold text-ink"
                         >
                           {t}
                         </span>
@@ -418,7 +436,7 @@ export function ResultsView({ code }: { code: string }) {
                   </div>
                 ) : scorecardError ? (
                   <div className="rounded-2xl border-2 border-coral bg-coral/10 p-5 text-center">
-                    <p className="font-display font-bold text-coral">
+                    <p className="font-display font-bold text-[#a3234c]">
                       {scorecardError}
                     </p>
                     <p className="mt-1 text-xs text-ink-soft">
@@ -428,7 +446,7 @@ export function ResultsView({ code }: { code: string }) {
                 ) : scorecard ? (
                   <div className="space-y-6">
                     {/* Participant Summary Header */}
-                    <div className="flex items-center justify-between rounded-2xl border-2 border-ink bg-paper-2 p-4">
+                    <div className="flex items-center justify-between rounded-2xl border-2 border-edge bg-paper-2 p-4">
                       <div className="flex items-center gap-3">
                         <Avatar
                           src={scorecard.participant.avatarUrl}
@@ -437,7 +455,7 @@ export function ResultsView({ code }: { code: string }) {
                           size="md"
                         />
                         <div>
-                          <h3 className="font-display text-lg font-bold text-ink">
+                          <h3 className="min-w-0 font-display text-lg font-bold text-ink">
                             {scorecard.participant.nickname}
                           </h3>
                           {scorecard.participant.teamName && (
@@ -460,7 +478,7 @@ export function ResultsView({ code }: { code: string }) {
                     {/* Quick Stats Grid */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div className="rounded-xl border border-ink/15 bg-paper p-3 text-center">
-                        <Target className="mx-auto size-4 text-mint" />
+                        <Target className="mx-auto size-4 text-[#0c5f48]" />
                         <p className="mt-1 font-display text-lg font-extrabold text-ink">
                           {scorecard.summary.accuracyPct}%
                         </p>
@@ -507,26 +525,29 @@ export function ResultsView({ code }: { code: string }) {
                             </span>
                             <div className="flex shrink-0 items-center gap-2">
                               {q.isCorrect === true && (
-                                <span className="rounded-lg bg-mint/20 px-2 py-0.5 font-display text-xs font-bold text-mint-dark">
+                                <span className="rounded-lg bg-mint/20 px-2 py-0.5 font-display text-xs font-bold text-ink">
                                   +{q.pointsAwarded} pts
                                 </span>
                               )}
                               {q.isCorrect === false && (
-                                <span className="rounded-lg bg-coral/20 px-2 py-0.5 font-display text-xs font-bold text-coral">
+                                <span className="rounded-lg bg-coral/40 px-2 py-0.5 font-display text-xs font-bold text-ink">
                                   0 pts
                                 </span>
                               )}
                             </div>
                           </div>
 
+                          {q.feedback && (
+                            <p className="mt-2.5 rounded-lg bg-sun-tint px-3 py-2 text-sm"><b>Note from the marker:</b> {q.feedback}</p>
+                          )}
                           <div className="mt-2.5 space-y-1 text-xs">
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-ink-soft">Answer:</span>
                               <span
                                 className={cn(
                                   "font-bold",
-                                  q.isCorrect === true && "text-mint-dark",
-                                  q.isCorrect === false && "text-coral",
+                                  q.isCorrect === true && "text-[#0c5f48]-dark",
+                                  q.isCorrect === false && "text-[#a3234c]",
                                   q.isCorrect == null && "text-ink",
                                 )}
                               >
@@ -536,7 +557,7 @@ export function ResultsView({ code }: { code: string }) {
                             {q.isCorrect === false && q.correctAnswer && (
                               <div className="flex items-center gap-2">
                                 <span className="font-semibold text-ink-soft">Correct:</span>
-                                <span className="font-bold text-mint-dark">
+                                <span className="font-bold text-[#0c5f48]-dark">
                                   {q.correctAnswer}
                                 </span>
                               </div>
@@ -565,6 +586,7 @@ export function ResultsView({ code }: { code: string }) {
           </>
         ) : null}
       </main>
-    </div>
+      </div>
+    </>
   );
 }

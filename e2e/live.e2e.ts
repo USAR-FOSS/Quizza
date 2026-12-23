@@ -38,8 +38,19 @@ test("a live room with two phones, reactions and a question", async ({ browser }
   await asha.getByRole("button", { name: /100 C/ }).click();
   await asha.getByRole("button", { name: /Lock in my answer/ }).click();
   await shot(asha, "locked-phone-360");
+  // A phone that drops and comes back keeps its seat, its question and its answer.
+  await asha.reload();
+  await expect(asha.getByText("Locked in")).toBeVisible();
+  await ravi.reload();
+  await expect(ravi.getByRole("button", { name: /Lock in my answer/ })).toBeVisible();
   await ravi.getByRole("button", { name: /90 C/ }).click();
   await shot(page, "question-host-1440");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(ravi.getByText("Paused", { exact: true })).toBeVisible();
+  await expect(ravi.getByRole("button", { name: /Lock in my answer/ })).toBeDisabled();
+  await shot(page, "paused-host-1440");
+  await page.getByRole("button", { name: "Resume" }).click();
+  await expect(ravi.getByRole("button", { name: /Lock in my answer/ })).toBeEnabled();
   await ravi.getByRole("button", { name: /Lock in my answer/ }).click();
 
   await page.getByRole("button", { name: "End timer now" }).click();

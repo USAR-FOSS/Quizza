@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { hashPassword } from "@/lib/auth";
+import { createSessionCookie, getCurrentUser, hashPassword, verifyPassword } from "@/lib/auth";
 import { issueAccountToken, redeemAccountToken } from "@/lib/account-tokens";
 import { ipFromHeaders } from "@/lib/client-ip";
 import { mailEnabled, sendMail } from "@/lib/mail";
@@ -32,7 +32,7 @@ export async function requestPasswordReset(input: unknown): Promise<Result> {
       email,
       "Reset your Quizza password",
       `Set a new password within 30 minutes:\n${appUrl()}/account/reset?token=${token}\n\nIf you did not ask for this, ignore this message.`,
-    ).catch((error) => console.error("[mail] reset failed", error));
+    ).catch((error) => console.error("[mail] reset failed", (error as { code?: string }).code ?? "unknown"));
   }
   return { ok: true };
 }
@@ -61,4 +61,17 @@ export async function verifyEmail(token: string): Promise<boolean> {
   if (!userId) return false;
   await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, userId));
   return true;
+}
+
+/** Removes the FOSSClub link. Needs the password, which is then the only way in. */
+export async function unlinkSignIn(password: unknown): Promise<Result> {
+  const user = await getCurrentUser();
+  if (!user?.subject) return { error: "No linked sign-in." };
+  if (!user.passwordHash) return { error: "Set a password first, or you could not sign in again." };
+  if (!(await rateLimit(`unlink:${user.id}`, 5, 60_000)).ok) return { error: "Too many attempts. Wait a minute." };
+  if (typeof password !== "string" || !(await verifyPassword(password, user.passwordHash))) return { error: "Wrong password." };
+  // Bumping the version signs out every other device.
+  await db.update(users).set({ subject: null, sessionVersion: user.sessionVersion + 1 }).where(eq(users.id, user.id));
+  await createSessionCookie(user.id, user.sessionVersion + 1);
+  return { ok: true };
 }

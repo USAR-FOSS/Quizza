@@ -73,12 +73,16 @@ export async function askAudienceQuestion(code: string, viewer: Viewer, text: st
   if (!participantId) throw new HttpError(403, "forbidden", "Players ask questions");
   if (session.status === "ended") throw new HttpError(409, "session_ended", "This session has ended");
   if (!isClean(text)) throw new HttpError(422, "rejected", "Please rephrase that");
-  const [{ n }] = await db
-    .select({ n: count() })
-    .from(audienceQuestions)
-    .where(and(eq(audienceQuestions.participantId, participantId), inArray(audienceQuestions.status, ["pending", "approved"])));
-  if (n >= 3) throw new HttpError(429, "too_many", "Wait until one of your questions is answered");
-  await db.insert(audienceQuestions).values({ sessionId: session.id, participantId, text });
+  await db.transaction(async (tx) => {
+    // One player's parallel requests queue here, so the limit holds.
+    await tx.select({ id: participants.id }).from(participants).where(eq(participants.id, participantId)).for("no key update");
+    const [{ n }] = await tx
+      .select({ n: count() })
+      .from(audienceQuestions)
+      .where(and(eq(audienceQuestions.participantId, participantId), inArray(audienceQuestions.status, ["pending", "approved"])));
+    if (n >= 3) throw new HttpError(429, "too_many", "Wait until one of your questions is answered");
+    await tx.insert(audienceQuestions).values({ sessionId: session.id, participantId, text });
+  });
 }
 
 export async function toggleVote(code: string, viewer: Viewer, questionId: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { participants, quizzes, sessions, users } from "@/lib/db/schema";
 import { publishState } from "@/lib/realtime/snapshot";
@@ -118,13 +118,15 @@ export async function terminateSessionAsAdmin(sessionId: string) {
     throw new HttpError(404, "session_not_found", "Session not found");
   }
 
-  await db
+  const ended = await db
     .update(sessions)
     .set({
       status: "ended",
       endedAt: new Date(),
     })
-    .where(eq(sessions.id, sessionId));
+    .where(and(eq(sessions.id, sessionId), ne(sessions.status, "ended")))
+    .returning({ id: sessions.id });
+  if (!ended.length) return { ok: true as const, terminatedSessionId: sessionId };
 
   if (s.mode === "live") {
     await publishState(s.id).catch(() => {});

@@ -6,14 +6,13 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { quizzes, sessions } from "@/lib/db/schema";
 import { getCurrentUser, isUserAdmin, oidcEnabled } from "@/lib/auth";
-import { Navbar } from "@/components/site/navbar";
-import { Footer } from "@/components/site/footer";
+import { Sheet } from "@/components/site/page";
 import { ImportQuiz } from "@/components/dashboard/import-quiz";
 import { QuizLibrary } from "@/components/dashboard/quiz-library";
 import { EndSession } from "@/components/dashboard/end-session";
 import { formatJoinCode } from "@/lib/codes";
 
-export const metadata = { title: "Your quiz corner · Quizza" };
+export const metadata = { title: "Your quizzes - quizza" };
 
 async function Inner() {
   const user = await getCurrentUser();
@@ -43,9 +42,9 @@ async function Inner() {
   const active = (s: (typeof recentSessions)[number]) => s.active;
   return (
     <>
-      <header className="flex flex-wrap items-end justify-between gap-4 border-b-4 border-ink pb-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="stencil text-6xl sm:text-8xl">Your quizzes</h1>
+          <h1 className="headline text-6xl sm:text-8xl">Your quizzes</h1>
           <p className="mt-2 font-semibold text-ink-soft">
             {rows.length} {rows.length === 1 ? "quiz" : "quizzes"}, {rows.reduce((total, q) => total + q.questions.length, 0)} questions,{" "}
             {recentSessions.filter(active).length} rooms open now
@@ -55,21 +54,21 @@ async function Inner() {
           <ImportQuiz />
           <Link
             href="/create"
-            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-edge bg-grape px-5 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Plus className="size-4" />
             New quiz
           </Link>
         </div>
       </header>
-      <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold">
-        <Link href="/classes" className="underline">Classes and assignments</Link>
-        <a href="/account/integrations" className="underline">API tokens and webhooks</a>
-        {isUserAdmin(user) && <Link href="/admin" className="underline">Admin</Link>}
+      <nav aria-label="Your account" className="mt-6 flex flex-wrap gap-2 text-sm font-semibold [&>a]:rounded-full [&>a]:bg-paper-2 [&>a]:px-4 [&>a]:py-2 [&>a]:transition-colors [&>a:hover]:bg-line">
+        <Link href="/classes" >Classes and assignments</Link>
+        <a href="/account/integrations" >API tokens and webhooks</a>
+        {isUserAdmin(user) && <Link href="/admin" >Admin</Link>}
         {oidcEnabled() && !user.subject && (
-          <a href="/api/v1/auth/oidc/start?link=1" className="underline">Link your FOSSClub sign-in</a>
+          <a href="/api/v1/auth/oidc/start?link=1" >Link your FOSSClub sign-in</a>
         )}
-      </p>
+      </nav>
       <QuizLibrary
         quizzes={rows.map((q) => ({
           id: q.id,
@@ -88,7 +87,7 @@ async function Inner() {
           <p className="mt-1 text-sm text-ink-soft">
             Pick up an active room, revisit the results, or download your data.
           </p>
-          <div className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/15 bg-paper">
+          <div className="mt-5 divide-y-2 divide-line overflow-hidden rounded-3xl bg-paper-2">
             {recentSessions.map((s) => (
               <div
                 key={s.id}
@@ -145,15 +144,11 @@ async function Inner() {
 
 export default function DashboardPage() {
   return (
-    <>
-      <Navbar />
-      <main className="page-enter mx-auto w-full max-w-6xl flex-1 px-5 py-9 sm:px-8">
+    <Sheet className="max-w-6xl">
         <Suspense fallback={<DashboardSkeleton />}>
           <Inner />
         </Suspense>
-      </main>
-      <Footer />
-    </>
+    </Sheet>
   );
 }
 

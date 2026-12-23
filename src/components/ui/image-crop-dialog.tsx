@@ -59,6 +59,13 @@ export function ImageCropDialog({
     ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
   }, [image, aspect, zoom, panX, panY]);
 
+  const reset = () => {
+    setAspect(initialAspect);
+    setZoom(1);
+    setPanX(0);
+    setPanY(0);
+  };
+
   const handleApply = () => {
     if (!canvasRef.current) return;
     canvasRef.current.toBlob(
@@ -77,7 +84,7 @@ export function ImageCropDialog({
   return (
     <Dialog title="Crop and adjust image" onClose={onCancel}>
       <div className="space-y-5">
-        <div className="flex justify-center overflow-hidden rounded-2xl border-2 border-ink bg-paper-2 p-2 shadow-pop">
+        <div className="flex justify-center overflow-hidden rounded-2xl border-2 border-edge bg-paper-2 p-2 shadow-pop">
           <canvas
             ref={canvasRef}
             className="max-h-72 w-auto max-w-full rounded-xl object-contain shadow-sm"
@@ -98,7 +105,7 @@ export function ImageCropDialog({
                 aria-pressed={aspect === r}
                 className={`rounded-xl border-2 px-3 py-1.5 font-display text-xs font-bold transition-transform ${
                   aspect === r
-                    ? "border-ink bg-grape text-paper shadow-pop"
+                    ? "border-ink bg-grape text-white shadow-pop"
                     : "border-ink/20 bg-paper text-ink hover:border-ink"
                 }`}
               >
@@ -118,6 +125,7 @@ export function ImageCropDialog({
           </div>
           <input
             type="range"
+            aria-label="Zoom"
             min={1}
             max={3}
             step={0.1}
@@ -135,6 +143,7 @@ export function ImageCropDialog({
             </label>
             <input
               type="range"
+              aria-label="Pan horizontal"
               min={-150}
               max={150}
               value={panX}
@@ -148,6 +157,7 @@ export function ImageCropDialog({
             </label>
             <input
               type="range"
+              aria-label="Pan vertical"
               min={-150}
               max={150}
               value={panY}
@@ -158,18 +168,21 @@ export function ImageCropDialog({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-3">
+        <div className="flex flex-wrap justify-end gap-3 pt-3">
+          <button type="button" onClick={reset} className="mr-auto text-sm font-bold underline underline-offset-4">
+            Reset
+          </button>
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-4 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-4 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <X className="size-4" /> Cancel
           </button>
           <button
             type="button"
             onClick={handleApply}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-grape px-5 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Check className="size-4" /> Apply crop & upload
           </button>

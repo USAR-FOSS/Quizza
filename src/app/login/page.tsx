@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { LoadingState } from "@/components/ui/loading-state";
-import { Navbar } from "@/components/site/navbar";
+import { Room } from "@/components/site/page";
 import { AuthForm } from "@/components/auth/auth-form";
 import { getCurrentUser, oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
 
@@ -33,13 +33,10 @@ export default function LoginPage({
   searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   return (
-    <>
-      <Navbar />
-      <main className="relative flex flex-1 items-center justify-center overflow-hidden bg-dots px-5 py-12">
+    <Room peek="wave">
         <Suspense fallback={<LoadingState label="Making yourself at home…" />}>
           <Inner searchParams={searchParams} />
         </Suspense>
-      </main>
-    </>
+    </Room>
   );
 }

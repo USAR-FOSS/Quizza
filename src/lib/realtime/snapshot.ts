@@ -26,8 +26,6 @@ import type {
   RevealTally,
 } from "./events";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { quizSnapshot: _quizSnapshot, ...sessionColumns } = getTableColumns(sessions);
 const clockGlobal = globalThis as typeof globalThis & {
   quizzaClocks?: Map<
     string,
@@ -59,7 +57,7 @@ export async function buildSnapshots(
   sessionId: string,
 ): Promise<{ player: PlayerSnapshot; host: HostSnapshot }> {
   const [s] = await db
-    .select(sessionColumns)
+    .select(getTableColumns(sessions))
     .from(sessions)
     .where(eq(sessions.id, sessionId))
     .limit(1);
@@ -79,7 +77,8 @@ export async function buildSnapshots(
     };
   }
 
-  const quiz = await db.query.quizzes.findFirst({
+  // The launch-time copy, so a later edit of the quiz never rewrites this room.
+  const quiz = s.quizSnapshot ?? (await db.query.quizzes.findFirst({
     where: eq(quizzes.id, s.quizId),
     with: {
       questions: {
@@ -87,7 +86,7 @@ export async function buildSnapshots(
         with: { options: { orderBy: asc(options.position) } },
       },
     },
-  });
+  }));
   const settings = (quiz?.settings as QuizSettings) ?? {};
   const qs = settings.shuffleQuestions
     ? seededShuffle(quiz?.questions ?? [], `live:${s.id}`)
@@ -99,6 +98,7 @@ export async function buildSnapshots(
     s.mode === "live" &&
     s.status === "active" &&
     !s.revealed &&
+    !s.pausedAt &&
     timedQuestion &&
     s.questionStartedAt &&
     (!usesRedisRealtime() || !process.env.QSTASH_TOKEN || process.env.REVEAL_SCHEDULER === "local")
@@ -190,6 +190,9 @@ export async function buildSnapshots(
       settings: publicSettings(current.settings),
       timeLimitSec: current.timeLimitSec + s.extensionSec,
       startedAt: s.questionStartedAt ? s.questionStartedAt.toISOString() : null,
+      pausedRemainingSec: s.pausedAt && s.questionStartedAt
+        ? Math.max(0, current.timeLimitSec + s.extensionSec - (s.pausedAt.getTime() - s.questionStartedAt.getTime()) / 1000)
+        : null,
       index: currentIndex,
       total: qs.length,
       options: displayOptions.map((o, i) => ({

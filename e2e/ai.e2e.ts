@@ -37,22 +37,31 @@ test("drafts from pasted notes and from an uploaded PDF", async ({ browser, brow
   await page.getByLabel("Server address").fill(`http://127.0.0.1:${(model.address() as AddressInfo).port}/v1`);
   await page.getByRole("button", { name: "Save provider" }).click();
 
-  await page.getByLabel("Or paste your notes").fill(NOTE);
+  await page.getByLabel("Topic").fill("Water");
+  await page.getByLabel("Description").fill("For class 7, skip the formulas");
+  await page.getByLabel("Notes").fill(NOTE);
+  // A link into the server's own network is refused, and the form keeps what was typed.
+  await page.getByLabel(/References/).fill("http://127.0.0.1:9/secret");
+  await page.getByRole("button", { name: "Make a draft" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "that address is not allowed" })).toBeVisible();
+  await expect(page.getByLabel("Notes")).toHaveValue(NOTE);
+  await page.getByLabel(/References/).fill("Class 7 science, chapter 4");
   await page.getByLabel("Questions").fill("3");
   await page.getByRole("button", { name: "Make a draft" }).click();
   await page.waitForURL("**/build/**");
   await expect(page.getByText("At sea level, water boils").first()).toBeVisible();
+  for (const part of [NOTE, "For class 7, skip the formulas", "Class 7 science, chapter 4"]) expect(seen.at(-1)).toContain(part);
 
   // A real PDF, written by a real PDF producer.
   await page.goto("/create/generate");
-  await page.getByLabel(/upload a PDF/).setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: readFileSync("e2e/fixtures/notes.pdf") });
+  await page.getByLabel(/PDF, up to/).setInputFiles({ name: "notes.pdf", mimeType: "application/pdf", buffer: readFileSync("e2e/fixtures/notes.pdf") });
   await page.getByLabel("Questions").fill("3");
   await page.getByRole("button", { name: "Make a draft" }).click();
   await page.waitForURL("**/build/**");
   expect(seen.at(-1), `${browserName}: PDF text reached the model`).toContain("mitochondria");
 
   await page.goto("/create/generate");
-  await page.getByLabel(/upload a PDF/).setInputFiles({ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await page.getByLabel(/PDF, up to/).setInputFiles({ name: "x.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
   await page.getByRole("button", { name: "Make a draft" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "That file is not a PDF." })).toBeVisible();
 

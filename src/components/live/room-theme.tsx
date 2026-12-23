@@ -20,11 +20,12 @@ export function RoomTheme({
         {
           "--color-grape": room.accent,
           "--color-grape-dark": room.accent,
-          "--color-paper": room.ground,
-          "--color-paper-2": room.raised,
+          "--color-paper": room.raised,
+          "--color-paper-2": `color-mix(in oklab, ${room.ground} 40%, ${room.raised})`,
           "--color-ink": room.ink,
           "--color-ink-soft": room.soft,
-          background: room.ground,
+          "--color-edge": room.ink,
+          backgroundColor: room.ground,
           color: room.ink,
         } as CSSProperties
       }
@@ -63,7 +64,7 @@ export function QuizCover({
           referrerPolicy="no-referrer"
         />
       ) : null}
-      <div className="absolute bottom-0 left-0 flex size-11 items-center justify-center overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-pop">
+      <div className="absolute bottom-0 left-0 flex size-11 items-center justify-center overflow-hidden rounded-xl border-2 border-edge bg-paper shadow-pop">
         {quiz.iconImage && isMediaUrl(quiz.iconImage) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

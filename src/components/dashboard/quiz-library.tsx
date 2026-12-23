@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Copy, Loader2, Pencil, Play, Search, ArrowRight } from "lucide-react";
+import { Copy, Loader2, Pencil, Play, Search } from "lucide-react";
 import { coverIcon } from "@/components/ui/quiz-icons";
+import { Button } from "@/components/ui/button";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { DeleteQuiz } from "@/components/dashboard/delete-quiz";
 import { duplicateQuiz } from "@/lib/actions/quiz";
@@ -50,9 +51,9 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="stencil text-4xl">On the shelf</h2>
+        <h2 className="headline text-4xl">On the shelf</h2>
         <div className="flex w-full gap-2 sm:w-auto">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink/20 bg-paper px-3 py-2">
+          <label className="field mt-0 flex min-w-0 flex-1 items-center gap-2 py-2 focus-within:border-grape">
             <Search className="size-4 shrink-0 text-ink-soft" />
             <input
               type="search"
@@ -67,7 +68,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             aria-label="Sort quizzes"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="rounded-xl border border-ink/20 bg-paper px-3 text-sm"
+            className="field mt-0 w-auto shrink-0 py-2 text-sm"
           >
             <option value="recent">Recent first</option>
             <option value="name">A → Z</option>
@@ -80,26 +81,23 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
         </p>
       )}
       {!filtered.length ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-ink/25 bg-paper p-10 text-center">
-          <QuizBuddy className="mx-auto w-32" />
+        <div className="mt-6 rounded-3xl bg-paper-2 p-10 text-center">
+          <QuizBuddy className="mx-auto w-44" />
           <h3 className="mt-3 font-display text-xl font-bold">
             {quizzes.length
               ? "No matching quizzes."
-              : "Your next great quiz starts here."}
+              : "Nothing on the shelf yet."}
           </h3>
           <p className="mt-2 text-sm text-ink-soft">
             {quizzes.length
               ? "Try searching for a different title."
-              : "An icebreaker, a friendly rivalry, a campus classic. What will you make?"}
+              : "Write your own questions, or let your AI key draft them from a topic, notes or links."}
           </p>
           {!quizzes.length && (
-            <Link
-              href="/create"
-              className="mt-5 inline-flex items-center gap-2 font-bold text-grape"
-            >
-              Create your first quiz
-              <ArrowRight className="size-4" />
-            </Link>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Button href="/create">Write a quiz</Button>
+              <Button href="/create/generate" variant="outline">Draft one with AI</Button>
+            </div>
           )}
         </div>
       ) : (
@@ -111,33 +109,33 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             return (
               <li
                 key={q.id}
-                className="flex flex-col overflow-hidden rounded-2xl border-2 border-ink shadow-pop sm:flex-row"
+                className="flex flex-col overflow-hidden rounded-3xl border-2 border-edge sm:flex-row"
                 style={{ backgroundColor: room.ground, color: room.ink }}
               >
                 <Link href={`/build/${q.id}`} className="flex min-w-0 flex-1 items-center gap-4 p-5">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-xl border-2 border-ink object-cover" />
+                    <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-xl border-2 border-edge object-cover" />
                   ) : (
                     <Icon className="size-14 shrink-0" />
                   )}
                   <span className="min-w-0">
-                    <span className="stencil block truncate text-4xl sm:text-5xl">{q.title}</span>
+                    <span className="headline block truncate text-4xl sm:text-5xl">{q.title}</span>
                     <span className="block text-sm font-bold" style={{ color: room.soft }}>
                       {q.questionCount} {q.questionCount === 1 ? "question" : "questions"}, updated{" "}
                       {new Date(q.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
                     </span>
                   </span>
                 </Link>
-                <div className="flex flex-wrap items-center gap-2 bg-paper p-4 text-ink sm:w-80 sm:border-l-2 sm:border-ink">
+                <div className="flex flex-wrap items-center gap-2 m-1.5 rounded-[1.25rem] bg-paper p-4 text-ink sm:w-80">
                   <Link
                     href={`/present/${q.id}`}
-                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-grape text-sm font-bold text-paper"
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge bg-grape text-sm font-bold text-white"
                   >
                     <Play className="size-4" />
                     Launch
                   </Link>
-                  <Link href={`/build/${q.id}`} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink text-sm font-bold">
+                  <Link href={`/build/${q.id}`} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge text-sm font-bold">
                     <Pencil className="size-4" />
                     Edit
                   </Link>

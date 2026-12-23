@@ -283,7 +283,7 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper-2">
       {/* top bar */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b-2 border-ink/10 bg-paper/90 px-4 backdrop-blur-md">
+      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 bg-paper/95 px-4 backdrop-blur-md">
         <Link
           href="/dashboard"
           className="hidden shrink-0 lg:block"
@@ -310,14 +310,14 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
               if (await flush()) router.push(`/preview/${quiz.id}`);
             }}
             aria-label="Preview as a participant"
-            className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink shadow-pop"
+            className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-paper text-ink shadow-pop"
           >
             <Eye className="size-4" />
           </Link>
           <button
             onClick={() => setSettingsOpen(true)}
             aria-label="Quiz settings"
-            className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="inline-flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-paper text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none"
           >
             <Settings2 className="size-4" />
           </button>
@@ -327,7 +327,7 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
               event.preventDefault();
               if (await flush()) router.push(`/present/${quiz.id}`);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-4 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-edge bg-grape px-4 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none"
           >
             <Play className="size-4 fill-current" />
             Launch
@@ -422,7 +422,7 @@ function SaveBadge({ state }: { state: SaveState }) {
         </>
       ) : (
         <>
-          <Check className="size-4 text-mint" />
+          <Check className="size-4 text-[#0c5f48]" />
           Saved
         </>
       )}
@@ -433,7 +433,7 @@ function SaveBadge({ state }: { state: SaveState }) {
 function EmptyState() {
   return (
     <div className="flex h-full min-h-[50vh] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-ink/20 p-10 text-center">
-      <div className="flex size-16 items-center justify-center rounded-2xl border-2 border-ink bg-paper animate-float">
+      <div className="flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-paper animate-float">
         <ListPlus className="size-7 text-ink" />
       </div>
       <h2 className="mt-4 font-display text-xl font-bold text-ink">

@@ -139,6 +139,23 @@ New production environment variables are documented in `.env.example` and
 migration was required for the earlier realtime-only change; this
 later powerup update requires migrations 0005 and 0006.
 
+## Pause, removal and history (migrations 0018 to 0020)
+
+Run `pnpm db:migrate` before starting the new version. It adds indexes, drops the two foreign
+keys from `answers` to questions and options, and adds `sessions.paused_at` and
+`sessions.removed_ids`. Removed players can no longer rejoin that run. Linking a FOSSClub
+sign-in to an account now requires a sign-in from the last ten minutes. The gradebook CSV gained
+a `learner_id` column and session ids in its headings.
+
+## Class code expiry (migration 0021)
+
+New and replaced class codes work for 30 days. Existing codes keep working until replaced.
+
+## Postgres reveal scheduler (migration 0022)
+
+Adds the empty `reveal_jobs` table. Nothing changes unless `REVEAL_SCHEDULER=postgres` is set. Switch
+it while no live question is running.
+
 ## Validation
 
 The automated suite covers scoring, visibility policy, shuffle, signed tokens,

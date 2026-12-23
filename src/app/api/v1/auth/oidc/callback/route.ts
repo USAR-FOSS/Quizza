@@ -97,6 +97,8 @@ export async function GET(req: NextRequest) {
       jar.delete("oidc_link");
       const current = await getCurrentUser();
       if (!current || current.id !== linkUserId || current.subject) return fail(req, "oidc_link");
+      // The provider says when the person last proved themselves; an old session there is not enough.
+      if (typeof claims.auth_time === "number" && Date.now() / 1000 - claims.auth_time > 600) return fail(req, "oidc_link");
       const [taken] = await db.select().from(users).where(eq(users.subject, sub)).limit(1);
       if (taken) return fail(req, "oidc_account_conflict");
       await db.update(users).set({ subject: sub }).where(eq(users.id, current.id));

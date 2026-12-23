@@ -98,6 +98,12 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         joined: boolean;
         eventId: string;
       }> = [];
+      const abort = () => {
+        cleanup();
+        try {
+          controller.close();
+        } catch {}
+      };
       unsubscribe = await subscribe(session.id, role, (event, eventId) => {
         if (event.kind === "state") {
           const state = role === "host" ? event.host : event.player;
@@ -111,6 +117,11 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         } else if (event.kind === "reaction") {
           if (role === "host" && !initializing) send({ reaction: event.reaction, by: event.by });
         } else if (event.kind === "participant_changed") {
+          if (event.kicked && role === "player" && event.participant.participantId === participant!.id)
+          {
+            write(JSON.stringify({ kicked: true }));
+            return abort();
+          }
           if (!initializing && role === "player" && playerPhase !== "lobby") return;
           const rosterEvent = {
             participant: event.participant,
@@ -122,16 +133,11 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         }
       });
 
-      const abort = () => {
-        cleanup();
-        try {
-          controller.close();
-        } catch {}
-      };
       req.signal.addEventListener("abort", abort, { once: true });
       detachAbort = () => req.signal.removeEventListener("abort", abort);
       detachReconnect = onRedisSubscriberReconnect(abort);
-      if (req.signal.aborted) {
+      // A cancel during the subscribe above ran cleanup before there was anything to undo.
+      if (closed || req.signal.aborted) {
         abort();
         return;
       }

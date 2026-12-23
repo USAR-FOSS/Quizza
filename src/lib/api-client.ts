@@ -67,6 +67,9 @@ export type OptionPublic = {
   color: string | null;
 };
 
+/** A scheduled question before its timer starts: no content yet. */
+export type QuestionStub = Pick<QuestionPublic, "id" | "position" | "type" | "timeLimitSec" | "points">;
+
 export type QuestionPublic = {
   id: string;
   position: number;
@@ -140,6 +143,8 @@ export type QuestionReview = {
   isCorrect: boolean | null;
   correctAnswer: string | null;
   pointsAwarded: number | null;
+  /** The marker's note on a typed answer. */
+  feedback: string | null;
   responseMs: number | null;
   powerup?: Powerup | null;
   attackStolen?: number;
@@ -236,14 +241,14 @@ export const api = {
   getQuestions: (code: string, clientToken: string) =>
     request<{
       answered: string[];
-      questions: QuestionPublic[];
+      questions: QuestionStub[];
       usedPowerups: Powerup[];
     }>(`/sessions/${code}/questions`, {
       headers: { "x-client-token": clientToken },
     }),
 
   getViewToken: (code: string, questionId: string, clientToken: string) =>
-    request<{ viewToken: string; startedAt: string }>(
+    request<{ viewToken: string; startedAt: string; question: QuestionPublic }>(
       `/sessions/${code}/questions/${questionId}/view`,
       { headers: { "x-client-token": clientToken } },
     ),
@@ -293,7 +298,7 @@ export const api = {
   control: (
     code: string,
     hostToken: string,
-    action: "start" | "reveal" | "next" | "end" | "extend" | "stop_timer",
+    action: "start" | "reveal" | "next" | "end" | "extend" | "stop_timer" | "pause" | "resume",
   ) =>
     request<{ ok: true }>(`/sessions/${code}/control`, {
       method: "POST",

@@ -81,7 +81,7 @@ export function AdminOverviewClient() {
 
   return (
     <div className="min-h-screen bg-paper-2">
-      <header className="flex h-16 items-center justify-between border-b-2 border-ink/10 bg-paper px-6">
+      <header className="flex min-h-16 flex-wrap items-center justify-between gap-3 bg-paper px-5 py-2 sm:px-6">
         <div className="flex items-center gap-4">
           <Link href="/">
             <Logo className="h-7" />
@@ -96,7 +96,7 @@ export function AdminOverviewClient() {
             type="button"
             onClick={loadData}
             aria-label="Refresh metrics"
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className="size-3.5" /> Refresh
           </button>
@@ -111,7 +111,7 @@ export function AdminOverviewClient() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
         {error && (
-          <div className="mb-6 rounded-2xl border-2 border-coral bg-coral/10 p-4 text-sm font-bold text-coral">
+          <div className="mb-6 rounded-2xl border-2 border-coral bg-coral/10 p-4 text-sm font-bold text-[#a3234c]">
             {error}
           </div>
         )}
@@ -124,7 +124,7 @@ export function AdminOverviewClient() {
           <div className="space-y-8">
             {/* Telemetry Metrics Grid */}
             <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Active Rooms
@@ -140,7 +140,7 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">Live right now</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Total Sessions
@@ -153,12 +153,12 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">All-time hosted</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Quizzes
                   </span>
-                  <Layers className="size-4 text-sun" />
+                  <Layers className="size-4 text-[#7a3f05]" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalQuizzesCount}
@@ -166,12 +166,12 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">Created quizzes</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Registered Hosts
                   </span>
-                  <Users className="size-4 text-sky-500" />
+                  <Users className="size-4 text-[#174f8f]-500" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalUsersCount}
@@ -179,12 +179,12 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">User accounts</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Players Joined
                   </span>
-                  <Trophy className="size-4 text-mint" />
+                  <Trophy className="size-4 text-[#0c5f48]" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalParticipantsCount}
@@ -194,7 +194,7 @@ export function AdminOverviewClient() {
             </section>
 
             {/* Active Sessions List */}
-            <section className="rounded-3xl border-2 border-ink bg-paper p-6 shadow-pop">
+            <section className="rounded-3xl border-2 border-edge bg-paper p-6 shadow-pop">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-bold text-ink">
@@ -254,7 +254,7 @@ export function AdminOverviewClient() {
                             <span
                               className={`rounded-lg px-2 py-0.5 font-display text-xs font-bold tracking-wider ${
                                 s.status === "active"
-                                  ? "bg-mint/20 text-mint-dark"
+                                  ? "bg-mint/20 text-[#0c5f48]-dark"
                                   : "bg-sun/30 text-ink"
                               }`}
                             >
@@ -278,7 +278,7 @@ export function AdminOverviewClient() {
                                 type="button"
                                 disabled={terminatingId === s.id}
                                 onClick={() => handleTerminate(s.id, s.code)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-coral/30 bg-coral/10 px-2.5 py-1 font-display text-xs font-bold text-coral transition-colors hover:bg-coral hover:text-white disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-coral/30 bg-coral/10 px-2.5 py-1 font-display text-xs font-bold text-[#a3234c] transition-colors hover:bg-coral hover:text-white disabled:opacity-50"
                                 title="Emergency Terminate Session"
                               >
                                 <PowerOff className="size-3.5" />

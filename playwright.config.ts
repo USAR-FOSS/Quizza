@@ -25,7 +25,7 @@ export default defineConfig({
     // The standalone bundle leaves static files out; copy them as the Dockerfile does.
     command: "cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
     url: "http://localhost:3100/login",
-    env: { ...(process.env as Record<string, string>), PORT: "3100", HOSTNAME: "127.0.0.1", AI_ALLOW_PRIVATE_URLS: "true", APP_URL: "http://localhost:3100", TRUSTED_PROXY_HOPS: "1" },
+    env: { ...(process.env as Record<string, string>), PORT: "3100", HOSTNAME: "127.0.0.1", AI_ALLOW_PRIVATE_URLS: "true", OIDC_ISSUER: "http://localhost:3199", OIDC_CLIENT_ID: "e2e", OIDC_CLIENT_SECRET: "e2e", APP_URL: "http://localhost:3100", TRUSTED_PROXY_HOPS: "1" },
     reuseExistingServer: false,
   },
 });

@@ -127,6 +127,41 @@
       "when": 1798039984854,
       "tag": "0017_furry_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798045783548,
+      "tag": "0018_rapid_sunset_bain",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798046042782,
+      "tag": "0019_keen_lady_mastermind",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798047508629,
+      "tag": "0020_lovely_masked_marvel",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798048859595,
+      "tag": "0021_melted_mach_iv",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798057335813,
+      "tag": "0022_curly_cyclops",
+      "breakpoints": true
     }
   ]
 }

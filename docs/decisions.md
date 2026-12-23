@@ -270,7 +270,7 @@ Status values: Accepted, Superseded, Proposed.
 `REVEAL_SCHEDULER=local` keeps deadlines in process timers instead of QStash. The deadline
 itself lives in Postgres, so after a restart the first reconnecting host or player settles an
 overdue round and re-arms the timer. Use it only with exactly one app process. With more than
-one instance, keep QStash: its callback is signed and idempotent and survives any instance.
+one instance, use QStash, whose callback is signed and idempotent, or `postgres` (0040).
 
 ## 0023 - Forwarded headers and limits
 
@@ -346,3 +346,87 @@ The host snapshot carries each player's pick so the right character can walk to 
 
 ## 0035 - Webhook retries live in Postgres
 One row per pending delivery, claimed with `for update skip locked` and a lease, swept every 15 seconds by each process. It survives restarts and needs no queue service. A receiver can see an event twice after a crash; events carry an id for that.
+
+## 0036 - Soft paper, candy colour, ink outlines
+The look of the first public release stays: off-white paper, bright flat colour, dark outlines and hard shadows, Bricolage Grotesque for headings. A darker purple version was tried and dropped. A shadow marks something to press, or the one card on a page; everything else is an outline or a flat tint. Rooms are bright grounds with one dark ink, so every palette passes the same contrast test.
+
+## 0037 - AI sources are opened by the server, or only named
+A host can give a topic, a description, notes, a PDF and references. Links are fetched with
+`safeFetch`, one checked redirect at a time, and never reach a private address: the switch that
+allows a local model server does not apply to them, because their text comes back to the user.
+Pages become text in one pass over the tags, no parser dependency. A book or chapter is passed on
+by name and the model is told not to quote it. A quoted passage names the source it was found in,
+and is dropped when it is in none.
+
+## 0038 - Two page shapes
+Working pages are one column on plain paper (`Sheet`), single-task pages are one card on dotted paper (`Room`), both in `src/components/site/page.tsx`. Fields and panels have one utility each. Pictures show the product or a real object, not a pattern. The stage fades at its edges and the camera keeps headroom, so nothing is cut by a box.
+
+## 0039 - Pause, removal and class codes
+
+Pause stores `pausedAt`; resume moves the question start forward by the pause, so time left and
+speed points are unchanged. Reveal jobs carry the start time they were scheduled for, which is the
+generation: older jobs are stale. Pausing or resuming twice does nothing; concurrent workers are
+settled by a conditional update under the session lock. Extend and reveal wait for resume.
+
+A removed player loses their answers and cannot rejoin that run with the same account or device.
+Anonymous players who clear cookies can return; use signed-in entry where that matters.
+
+## 0040 - Reveal scheduling in Postgres for self-hosting
+
+Status: accepted by the maintainer on 2026-12-24 and implemented as `REVEAL_SCHEDULER=postgres`. QStash stays
+the choice for serverless hosting, where nothing keeps running to poll.
+
+| | Postgres worker | Redis queue | QStash (today) | Local timer (today) |
+| --- | --- | --- | --- | --- |
+| New moving parts | one table, a poll loop | sorted set, a poll loop | hosted service | none |
+| Survives restart | yes | only with persistence | yes | rebuilt when a screen reads the room |
+| Many instances | `skip locked` | atomic pop plus lease | yes | no |
+
+Shared contract: a job is (session, question, start time, due time). Delivery is at least once.
+Settlement is the only writer and ignores a job whose start time no longer matches, so duplicates
+and stale jobs are harmless. Decision: a Postgres worker like the webhook queue (0035), with
+a 30 second lease, polled every 500 ms.
+
+| Failure | Behaviour |
+| --- | --- |
+| Worker dies holding a job | lease expires, another claims it |
+| Duplicate or stale job | settlement returns already revealed or stale |
+| Shutdown | stop claiming; leases expire on their own |
+| Clock skew | due time is compared with the database clock |
+
+Postgres won because the app already depends on it: Redis here may run without persistence, and a
+lost job would leave a room stuck. The local timer still runs beside the worker and usually reveals first; the
+worker covers restarts and rooms nobody is reading. Tested by `src/lib/backend.integration.test.ts` (stale,
+early, crashed and concurrent workers) and `scripts/integration/reveal-restart.mjs` (killed processes, then two).
+
+## 0041 - Audience questions and voting
+
+Joined players ask; a question stays hidden from others until the host approves it, and can then
+be answered or hidden. One vote per player per question, toggled. Players never learn who asked,
+and neither does the host view. Text passes the word filter and a rate limit; removing a player
+removes their questions and votes. Order is votes, then age. Screens reread the list after a
+realtime notice or reconnect, so no event needs replaying. Retention follows the session: deleting
+the quiz deletes the questions.
+
+## 0042 - LMS comparison and data contract (extends 0026)
+
+Status: accepted by the maintainer on 2026-12-24. The gradebook CSV is the supported route. LTI is not built until a
+college asks for it and offers a platform to test on: it needs admin consent, per-platform keys and a
+real LMS, and teachers can already upload the CSV.
+
+| | CSV import | LTI 1.3 |
+| --- | --- | --- |
+| Identity | teacher matches learner name or email | platform `sub` mapped to a Quizza account |
+| Grades | manual upload | Assignment and Grade Services |
+| Consent and data | email only if the teacher exports it | platform shares names and roles; admin consent needed |
+| Deployment | none | public https, per-platform keys, a platform to test on |
+
+Sample contracts. CSV: `learner_id,learner,email,<title (date) [session id]>`. LTI score:
+`{ "userId": "<sub>", "scoreGiven": 80, "scoreMaximum": 100, "activityProgress": "Completed",
+"gradingProgress": "FullyGraded" }`. Permissions: only the class owner links a course; grades go
+only for learners enrolled in both. Retention: keep the mapping while the class exists.
+
+Proof of concept: `scripts/poc/lti-score.mjs` turns a gradebook cell into an AGS score and posts it to
+a line item; `src/lib/tooling.test.ts` runs it against a stub platform. Registration, OAuth and a real
+platform are untried, and it is not a supported adapter.
+\n

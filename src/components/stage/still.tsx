@@ -10,14 +10,14 @@ export function NameTag({ actor, onKick, ref }: { actor: Player; onKick?: (id: s
   return (
     <div
       ref={ref}
-      className="group absolute left-0 top-0 flex max-w-40 items-center gap-1 rounded-lg border border-[#16130f] bg-[#fbfcfc] px-2 py-0.5 text-sm font-bold text-[#16130f] sm:text-base"
+      className="group absolute left-0 top-0 flex max-w-40 items-center gap-1 rounded-lg border border-[#201c35] bg-[#ffffff] px-2 py-0.5 text-sm font-bold text-[#201c35] sm:text-base"
     >
       {actor.photo && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={actor.photo} alt="" className="size-5 rounded-full object-cover" />
       )}
       {actor.say && (
-        <span className="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[#16130f] bg-[#ffc23d] px-2 py-0.5">
+        <span className="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[#201c35] bg-[#ffc64d] px-2 py-0.5">
           {actor.say}
         </span>
       )}
@@ -28,7 +28,7 @@ export function NameTag({ actor, onKick, ref }: { actor: Player; onKick?: (id: s
           type="button"
           onClick={() => onKick(actor.id, actor.name!)}
           aria-label={`Remove ${actor.name}`}
-          className="w-0 overflow-hidden text-[#8f2d14] focus:w-4 group-hover:w-4"
+          className="w-0 overflow-hidden text-[#6746d9] focus:w-4 group-hover:w-4"
         >
           ×
         </button>
@@ -45,7 +45,7 @@ export function Still({ scene, label, onKick }: { scene: Scene; label: string; o
       <div role="img" aria-label={label} className="sr-only" />
       {actors.slice(0, 240).map((a) => (
         <div key={a.id} className="flex flex-col items-center gap-1">
-          <span className="size-8 rounded-lg border-2 border-[#16130f]" style={{ backgroundColor: a.color }} />
+          <span className="size-8 rounded-lg border-2 border-[#201c35]" style={{ backgroundColor: a.color }} />
           {a.name && actors.length <= TAG_LIMIT && (
             <span className="text-sm font-bold">
               {a.name}

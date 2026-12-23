@@ -123,7 +123,7 @@ export function QuizAppearance({
                 )}
               >
                 <span
-                  className="size-7 rounded-full border-2 border-ink"
+                  className="size-7 rounded-full border-2 border-edge"
               style={{ backgroundColor: t.swatch }}
                 />
                 {t.label}

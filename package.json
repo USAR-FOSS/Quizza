@@ -18,6 +18,7 @@
     "e2e:all": "playwright test",
     "test:load:live": "k6 run scripts/load/live.js",
     "test:integration:outage": "node scripts/integration/redis-outage.mjs",
+    "test:integration:reveals": "node scripts/integration/reveal-restart.mjs",
     "test:integration:realtime": "node scripts/integration/two-instance.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node src/lib/db/migrate.ts",
@@ -62,6 +63,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.4.6",
+    "jsqr": "^1.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"

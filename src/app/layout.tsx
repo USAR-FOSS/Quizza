@@ -4,9 +4,9 @@ import "./globals.css";
 import { MotionProvider } from "@/components/ui/motion-provider";
 
 const body = localFont({
-  src: "./fonts/atkinson-hyperlegible-next.woff2",
+  src: "./fonts/geist.woff2",
   variable: "--font-body",
-  weight: "200 800",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -18,10 +18,10 @@ const mono = localFont({
   preload: false,
 });
 
-const stencil = localFont({
-  src: "./fonts/big-shoulders-stencil.woff2",
+const poster = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
   variable: "--font-poster",
-  weight: "600 900",
+  weight: "200 800",
   display: "swap",
 });
 
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f2b705",
+  themeColor: "#faf9f6",
 };
 
 export default function RootLayout({
@@ -52,7 +52,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${body.variable} ${mono.variable} ${stencil.variable} h-full antialiased`}
+      className={`${body.variable} ${mono.variable} ${poster.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <MotionProvider>{children}</MotionProvider>

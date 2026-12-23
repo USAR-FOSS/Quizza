@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { participants, uploads } from "@/lib/db/schema";
+import { participants, quizzes, uploads } from "@/lib/db/schema";
 import { handle, HttpError, json } from "@/lib/api/http";
 import { requireQuizOwner } from "@/lib/quiz-access";
 import { getParticipantByToken, resolveSession } from "@/lib/sessions";
@@ -53,21 +53,6 @@ export const POST = handle(async (req: NextRequest) => {
       "rate_limited",
       "Take a moment before uploading another image.",
     );
-  const scope = quizId
-    ? eq(uploads.quizId, quizId)
-    : eq(uploads.participantId, participantId!);
-  const [usage] = await db
-    .select({
-      size: sql<number>`coalesce(sum(length(${uploads.data})), 0)::int`,
-    })
-    .from(uploads)
-    .where(scope);
-  if (usage.size > (quizId ? 40 : 6) * 1024 * 1024)
-    throw new HttpError(
-      413,
-      "quota",
-      "This quiz or player has reached its image upload allowance.",
-    );
   const reader = req.body?.getReader();
   if (!reader) throw new HttpError(400, "empty", "Choose a file first.");
   const chunks: Uint8Array[] = [];
@@ -99,16 +84,37 @@ export const POST = handle(async (req: NextRequest) => {
       "invalid_media",
       "Choose a PNG, JPEG, WebP image or MP3, WAV, OGG audio file.",
     );
-  const [asset] = await db
-    .insert(uploads)
-    .values({
-      ownerId,
-      quizId,
-      participantId,
-      contentType,
-      data: bytes.toString("base64"),
-    })
-    .returning({ id: uploads.id });
+  const asset = await db.transaction(async (tx) => {
+    // Parallel uploads queue on the owning row, so they cannot all pass the same quota check.
+    const [table, rowId] = quizId ? [quizzes, quizId] : [participants, participantId!];
+    await tx.select({ id: table.id }).from(table).where(eq(table.id, rowId)).for("no key update");
+    const scope = quizId
+      ? eq(uploads.quizId, quizId)
+      : eq(uploads.participantId, participantId!);
+    const [usage] = await tx
+      .select({
+        size: sql<number>`coalesce(sum(length(${uploads.data})), 0)::int`,
+      })
+      .from(uploads)
+      .where(scope);
+    if (usage.size > (quizId ? 40 : 6) * 1024 * 1024)
+      throw new HttpError(
+        413,
+        "quota",
+        "This quiz or player has reached its image upload allowance.",
+      );
+    const [row] = await tx
+      .insert(uploads)
+      .values({
+        ownerId,
+        quizId,
+        participantId,
+        contentType,
+        data: bytes.toString("base64"),
+      })
+      .returning({ id: uploads.id });
+    return row;
+  });
   const ext = extensionForContentType(contentType);
   const url = `/api/v1/uploads/${asset.id}${ext}`;
   if (participantId && sessionId) {

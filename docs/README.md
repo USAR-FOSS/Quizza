@@ -24,10 +24,11 @@ architecture specification before making a focused contribution.
 | Accounts and OIDC | [OIDC setup](oidc.md), [threat model](threat-model.md) | `src/lib/auth.ts`, `src/lib/actions/auth.ts`, `src/app/api/v1/auth/oidc/` |
 | Capacity | [Load results](load.md) | |
 | Running a room, scoring, recipes | [Player and host guide](guide.md) | |
+| Classes, grading and gradebook | [Classes](classes.md) | `src/lib/actions/classes.ts`, `src/lib/gradebook.ts` |
+| Quiz files, API tokens, webhooks | [Integrations](integrations.md) | `src/lib/portable-quiz.ts`, `src/lib/api-tokens.ts`, `src/lib/webhook-events.ts` |
 | Team eligibility | [Team roster behavior](team-roster.md) | `src/lib/teams.ts`, `src/lib/sessions.ts`, `src/components/live/team-picker.tsx` |
 | Database and migrations | [Data dictionary](data-dictionary.md), [database workflow](development.md#database-changes) | `src/lib/db/schema.ts`, `src/lib/db/schema-types.ts`, `drizzle/` |
 | HTTP API | [API cookbook](api-cookbook.md), runtime `/docs` and `/api/v1/openapi.json` | `src/lib/api/schemas.ts`, `src/lib/api/openapi.ts`, `src/lib/api-client.ts`, `src/app/api/v1/` |
-| Deployment and recovery | [Deployment](deployment.md), [runbook](runbooks/realtime.md), [upgrade notes](upgrade.md) | `Dockerfile`, `docker-compose.yml`, `scripts/vercel-build.mjs` |
 | Deployment and recovery | [Deployment](deployment.md), [backup and restore runbook](runbooks/backup-restore.md), [realtime runbook](runbooks/realtime.md), [upgrade notes](upgrade.md) | `Dockerfile`, `docker-compose.yml`, `scripts/vercel-build.mjs` |
 | Capacity | [Scale plan](realtime-scale-plan.md), [load procedure](runbooks/realtime.md#load-test) | `scripts/load/`, `scripts/integration/two-instance.mjs` |
 
@@ -56,6 +57,6 @@ Schema changes should update the data dictionary; behavior changes should update
 upgrade notes when operators need to act. Supersede architecture decisions with
 new entries instead of rewriting their history.
 
-End-user guides, backup rehearsal, and API examples have their own
-[documentation issues](https://github.com/USAR-FOSS/Quizza/issues?q=is%3Aissue%20is%3Aopen%20label%3Adocumentation).
-They are work to complete, not links to documents that do not yet exist.
+## Third-party notes
+
+Join QR codes are drawn with `qrcode-generator` (MIT). Font licences are in `src/app/fonts/licenses/`.

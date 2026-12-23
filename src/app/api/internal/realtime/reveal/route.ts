@@ -1,4 +1,5 @@
 import { Receiver } from "@upstash/qstash";
+import { readBoundedText, errorText } from "@/lib/api/http";
 import { revealDueQuestion } from "@/lib/realtime/reveal";
 import type { RevealJob } from "@/lib/realtime/reveal";
 
@@ -12,8 +13,14 @@ function receiver(): Receiver {
 
 export async function POST(request: Request) {
   const signature = request.headers.get("Upstash-Signature");
-  const body = await request.text();
   if (!signature) return new Response("Missing QStash signature", { status: 401 });
+  // Read only after the cheap check, and never more than a reveal job could be.
+  let body: string;
+  try {
+    body = await readBoundedText(request, 4096);
+  } catch {
+    return new Response("Invalid reveal job", { status: 400 });
+  }
 
   try {
     const appUrl = process.env.APP_URL?.replace(/\/$/, "");
@@ -55,7 +62,11 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("[realtime] reveal callback failed", {
-      error: error instanceof Error ? error.message : String(error),
+      // the same id appears in the QStash delivery log
+      messageId: request.headers.get("upstash-message-id"),
+      sessionId: job.sessionId,
+      questionId: job.questionId,
+      error: errorText(error),
     });
     return new Response("Temporary reveal failure", { status: 503 });
   }

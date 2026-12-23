@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { Generator } from "@/components/ai/generator";
-import { Navbar } from "@/components/site/navbar";
+import { Sheet } from "@/components/site/page";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -26,20 +26,20 @@ async function Inner() {
 
 export default function Page() {
   return (
-    <>
-      <Navbar />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-8 px-5 py-9 lg:grid-cols-[1fr_1.1fr]">
-        <section className="rounded-3xl border-2 border-ink bg-[#f2b705] p-6 text-[#1c1305] sm:p-8">
-          <h1 className="stencil text-6xl sm:text-7xl">Notes in, questions out</h1>
-          <p className="mt-4 max-w-md text-lg font-semibold">
-            Paste a lesson or upload a PDF. Your own model writes a draft, and each question keeps the sentence it came from so you can check it.
+    <Sheet className="grid max-w-6xl items-start gap-10 lg:grid-cols-[1fr_1.35fr]">
+        <section className="lg:sticky lg:top-28">
+          <h1 className="headline text-6xl sm:text-7xl">Tell it what to ask about</h1>
+          <p className="mt-5 max-w-md text-lg">
+            Give your own model a topic, a description, or something to read. It writes a private draft for you to edit.
           </p>
-          <QuizBuddy className="mt-6 w-40" mood="thinking" />
+          <p className="mt-3 max-w-md text-ink-soft">
+            With notes, a PDF or links, questions stay inside them and each keeps the sentence it came from. With only a topic the model works from memory, so check those answers harder.
+          </p>
+          <QuizBuddy className="mt-6 hidden w-44 lg:block" mood="thinking" />
         </section>
-        <section className="rounded-3xl border-2 border-ink bg-paper p-5 shadow-pop sm:p-8">
-          <Suspense fallback={<p>Loading</p>}><Inner /></Suspense>
+        <section className="panel">
+          <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton h-96 rounded-2xl" />}><Inner /></Suspense>
         </section>
-      </main>
-    </>
+    </Sheet>
   );
 }

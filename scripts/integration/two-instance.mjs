@@ -1,8 +1,8 @@
 // Opt-in smoke test for two production Next processes sharing Postgres + Redis.
-// Seeds its own room. Needs a production build, a migrated database and Redis:
+// Creates, migrates and drops its own database next to DATABASE_URL. Needs a production build and Redis:
 //   DATABASE_URL=... REDIS_URL=... AUTH_SECRET=... pnpm test:integration:realtime
 import { spawn } from "node:child_process";
-import { seedRoom } from "../lib/seed-room.mjs";
+import { scratchDatabase, seedRoom } from "../lib/seed-room.mjs";
 
 const redisUrl = process.env.REDIS_URL;
 const databaseUrl = process.env.DATABASE_URL;
@@ -10,7 +10,8 @@ const firstPort = Number(process.env.FIRST_PORT ?? 3101);
 if (!redisUrl || !databaseUrl || !Number.isInteger(firstPort)) {
   throw new Error("Set REDIS_URL and DATABASE_URL");
 }
-const { code, hostToken } = await seedRoom({ rounds: 2, seconds: 8 });
+const scratch = await scratchDatabase(databaseUrl);
+const { code, hostToken } = await seedRoom({ databaseUrl: scratch.url, rounds: 2, seconds: 8 });
 const bases = [`http://localhost:${firstPort}`, `http://localhost:${firstPort + 1}`];
 const children = [];
 const streams = [];
@@ -20,6 +21,7 @@ function launch(base, port) {
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
     env: {
       ...process.env,
+      DATABASE_URL: scratch.url,
       NODE_ENV: "production",
       REALTIME_DRIVER: "redis",
       APP_URL: base,
@@ -187,4 +189,5 @@ try {
   for (const stream of streams) stream.close();
   for (const child of children) child.kill("SIGTERM");
   await pause(300);
+  await scratch.drop();
 }

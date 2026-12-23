@@ -1,5 +1,7 @@
 import { Client } from "@upstash/qstash";
 import { createHash } from "node:crypto";
+import { db } from "@/lib/db";
+import { revealJobs } from "@/lib/db/schema";
 
 type RevealJob = {
   sessionId: string;
@@ -34,6 +36,16 @@ export function revealDeduplicationId(job: RevealJob, deadlineMs?: number): stri
 export async function scheduleReveal(job: RevealJob, deadlineMs: number) {
   // A single self-hosted process can rely on its own timers: see docs/decisions.md 0022.
   if (process.env.REVEAL_SCHEDULER === "local") return { mode: "local" as const };
+  // Any number of self-hosted processes, no hosted service: decision 0040.
+  if (process.env.REVEAL_SCHEDULER === "postgres") {
+    await db.insert(revealJobs).values({
+      sessionId: job.sessionId,
+      questionId: job.questionId,
+      questionStartedAt: new Date(job.questionStartedAt),
+      dueAt: new Date(deadlineMs),
+    });
+    return { mode: "postgres" as const };
+  }
   const localDevelopment = process.env.APP_URL?.startsWith("http://localhost");
   if (!process.env.QSTASH_TOKEN &&
       (process.env.NODE_ENV !== "production" || localDevelopment))

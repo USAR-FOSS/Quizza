@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { loginAction, registerAction } from "@/lib/actions/auth";
 import { GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
-import { QuizBuddy } from "@/components/ui/quiz-buddy";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 const ERROR_TEXT: Record<string, string> = {
   oidc_unavailable: "FOSSClub sign-in is not configured on this instance.",
@@ -17,6 +18,7 @@ const ERROR_TEXT: Record<string, string> = {
   oidc_email_unverified: "FOSSClub must verify your email address before you can sign in here.",
   oidc_link: "Linking did not finish. Sign in with your password and try again.",
   oidc_account_conflict: "This email already belongs to another account. Use its original sign-in method or contact the instance operator.",
+  reauth: "Sign in again first, then link FOSSClub.",
   oidc_error: "Something went wrong completing sign-in. Please try again.",
 };
 
@@ -30,6 +32,7 @@ export function AuthForm({
   oidcAvailable?: boolean;
 }) {
   const router = useRouter();
+  const { ref, ready } = useTypedForm();
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -62,20 +65,14 @@ export function AuthForm({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="w-full max-w-md rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9"
     >
-      <div className="mb-6 flex items-center gap-3">
-        <QuizBuddy className="w-20 shrink-0" />
-        <div>
-          <p className="eyebrow text-grape">Host account</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight">
-            {mode === "signin" ? "Sign in" : "Create account"}
-          </h1>
-        </div>
-      </div>
-      <div className="flex rounded-2xl border-2 border-ink bg-paper-2 p-1">
+      <h1 className="mb-5 font-display text-3xl font-extrabold tracking-tight">
+        {mode === "signin" ? "Sign in to host" : "Create a host account"}
+      </h1>
+      <div className="flex rounded-2xl border-2 border-edge bg-paper-2 p-1">
         {(["signin", "register"] as const).map((m) => (
           <button
             key={m}
@@ -83,7 +80,7 @@ export function AuthForm({
             onClick={() => setMode(m)}
             className={cn(
               "flex-1 rounded-xl py-2 font-display text-sm font-bold transition-colors",
-              mode === m ? "bg-grape text-paper" : "text-ink-soft",
+              mode === m ? "bg-grape text-white" : "text-ink-soft",
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -91,7 +88,7 @@ export function AuthForm({
         ))}
       </div>
 
-      <form onSubmit={submit} className="mt-5 space-y-3">
+      <form ref={ref} onSubmit={submit} className="mt-5 space-y-3">
         {mode === "register" && (
           <input
             aria-label="Name"
@@ -100,7 +97,7 @@ export function AuthForm({
             onChange={(e) => setName(e.target.value)}
             placeholder="Name (optional)"
             maxLength={80}
-            className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+            className="field"
           />
         )}
         <input
@@ -113,7 +110,7 @@ export function AuthForm({
           placeholder="Email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="field"
         />
         <input
           type="password"
@@ -130,7 +127,7 @@ export function AuthForm({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="field"
         />
 
         <div
@@ -149,8 +146,8 @@ export function AuthForm({
 
         <button
           type="submit"
-          disabled={pending}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          disabled={!ready || pending}
+          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {pending
             ? "Please wait"
@@ -158,7 +155,7 @@ export function AuthForm({
               ? "Sign in"
               : "Create account"}
         </button>
-        <a href="/account/forgot" className="block text-center text-sm font-semibold underline">Forgot your password?</a>
+        <Link href="/account/forgot" className="block pt-2 text-center text-sm font-semibold underline">Forgot your password?</Link>
       </form>
 
       {oidcAvailable && (
@@ -170,7 +167,7 @@ export function AuthForm({
           </div>
           <a
             href={`/api/v1/auth/oidc/start${next ? `?next=${encodeURIComponent(next)}` : ""}`}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-paper font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <GithubIcon className="size-5" />
             Continue with FOSSClub
@@ -178,7 +175,7 @@ export function AuthForm({
         </>
       )}
       <p className="mt-5 text-center text-xs leading-relaxed text-ink-soft">
-        Here to play? Most quizzes just need a room code and a nickname.
+        Here to play? <Link href="/#join-room" className="font-semibold underline">Enter a room code</Link>. No account needed.
       </p>
     </motion.div>
   );

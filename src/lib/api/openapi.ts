@@ -84,7 +84,7 @@ const routes: RouteDef[] = [
     tags: ["Play"],
     summary: "Start or resume the scheduled question timer",
     description:
-      "Returns a signed viewToken and the durable first startedAt timestamp. Repeated calls never reset the deadline. Supply viewToken when answering.",
+      "Starts the question's timer and returns the question with a signed viewToken and the durable first startedAt timestamp. Repeated calls never reset the deadline. Supply viewToken when answering.",
     parameters: [
       { name: "code", in: "path", required: true },
       { name: "questionId", in: "path", required: true },
@@ -243,7 +243,7 @@ const routes: RouteDef[] = [
     tags: ["Play"],
     summary: "List questions (scheduled mode)",
     description:
-      "Returns the quiz questions for a scheduled session so a player can take it self-paced. Correct answers are never included. Requires a participant client token.",
+      "Lists a scheduled session's questions in this player's order. A question carries only id, position, type, timeLimitSec and points until its view endpoint has been called. Correct answers are never included. Requires a participant client token.",
     parameters: [
       { name: "code", in: "path", required: true, description: "Join code" },
       {

@@ -182,6 +182,10 @@ export const sessions = pgTable(
     classId: uuid("class_id").references(() => classes.id, { onDelete: "set null" }),
     dueAt: timestamp("due_at", { withTimezone: true }),
     extensionSec: integer("extension_sec").notNull().default(0),
+    // live mode: set while the host holds the running round
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    // accounts and devices the host removed; they cannot join this run again
+    removedIds: jsonb("removed_ids").$type<string[]>().notNull().default([]),
     // immutable frozen snapshot of the quiz at launch time
     quizSnapshot: jsonb("quiz_snapshot").$type<QuizSnapshot>(),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -196,6 +200,7 @@ export const sessions = pgTable(
       .where(sql`${t.status} <> 'ended'`),
     index("sessions_code_created_idx").on(t.code, desc(t.createdAt)),
     index("sessions_quiz_idx").on(t.quizId),
+    index("sessions_class_idx").on(t.classId),
   ],
 );
 
@@ -261,15 +266,13 @@ export const answers = pgTable(
     sessionId: uuid("session_id")
       .references(() => sessions.id, { onDelete: "cascade" })
       .notNull(),
-    questionId: uuid("question_id")
-      .references(() => questions.id, { onDelete: "cascade" })
-      .notNull(),
+    // No foreign keys to questions or options: editing a quiz must not erase the answers
+    // of sessions already played. Their snapshot still describes what was asked.
+    questionId: uuid("question_id").notNull(),
     participantId: uuid("participant_id")
       .references(() => participants.id, { onDelete: "cascade" })
       .notNull(),
-    optionId: uuid("option_id").references(() => options.id, {
-      onDelete: "set null",
-    }),
+    optionId: uuid("option_id"),
     textValue: text("text_value"), // word_cloud / open_text
     numberValue: integer("number_value"), // scale
     isCorrect: boolean("is_correct").default(false).notNull(),
@@ -330,7 +333,7 @@ export const uploads = pgTable("uploads", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}, (t) => [index("uploads_quiz_idx").on(t.quizId), index("uploads_participant_idx").on(t.participantId)]);
 
 /* ------------------------------------------------------------------ *
  *  relations (for drizzle's relational query API)
@@ -451,6 +454,20 @@ export const webhookDeliveries = pgTable(
   (t) => [index("webhook_deliveries_due_idx").on(t.nextAttemptAt)],
 );
 
+/* one row per round deadline, used when REVEAL_SCHEDULER=postgres */
+export const revealJobs = pgTable(
+  "reveal_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id").notNull(),
+    questionStartedAt: timestamp("question_started_at", { withTimezone: true }).notNull(),
+    // Claiming moves this forward by the lease, so a job whose worker died comes due again.
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("reveal_jobs_due_idx").on(t.dueAt)],
+);
+
 /* a teacher's private group of learners */
 export const classes = pgTable(
   "classes",
@@ -459,6 +476,8 @@ export const classes = pgTable(
     ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     joinCode: text("join_code").notNull(),
+    // null: made before codes expired; replacing the code gives it a date
+    codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("classes_code_key").on(t.joinCode), index("classes_owner_idx").on(t.ownerId)],
@@ -472,7 +491,7 @@ export const enrollments = pgTable(
     extraTimePct: integer("extra_time_pct").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.classId, t.userId] })],
+  (t) => [primaryKey({ columns: [t.classId, t.userId] }), index("enrollments_user_idx").on(t.userId)],
 );
 
 /* moderated audience questions for one room */
@@ -495,7 +514,7 @@ export const audienceVotes = pgTable(
     questionId: uuid("question_id").notNull().references(() => audienceQuestions.id, { onDelete: "cascade" }),
     participantId: uuid("participant_id").notNull().references(() => participants.id, { onDelete: "cascade" }),
   },
-  (t) => [primaryKey({ columns: [t.questionId, t.participantId] })],
+  (t) => [primaryKey({ columns: [t.questionId, t.participantId] }), index("audience_votes_participant_idx").on(t.participantId)],
 );
 
 /* the owner's own model provider; the key is sealed and never sent back */

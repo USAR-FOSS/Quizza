@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql,
+import { and, asc, desc, eq, isNotNull, isNull, ne, sql,
   getTableColumns,
 } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -207,10 +207,12 @@ async function getSessionRow(code: string): Promise<SessionRow | undefined> {
     row.closesAt &&
     Date.now() > row.closesAt.getTime()
   ) {
-    await db
+    const ended = await db
       .update(sessions)
       .set({ status: "ended", endedAt: new Date() })
-      .where(eq(sessions.id, row.id));
+      .where(and(eq(sessions.id, row.id), ne(sessions.status, "ended")))
+      .returning({ id: sessions.id });
+    if (ended.length) emitSessionWebhook(row.id, "session.ended");
     return { ...row, status: "ended", endedAt: new Date() };
   }
   return row;
@@ -552,6 +554,9 @@ export async function joinSession(
     );
   }
 
+  if ([ctx.userId, ctx.deviceId].some((id) => id && s.removedIds?.includes(id)))
+    throw new HttpError(403, "removed", "The host removed you from this room.");
+
   const settings = await sessionSettings(s);
   let mode = participationMode(settings);
 
@@ -711,6 +716,49 @@ async function findExistingParticipant(
 
 /* --------------------------- questions ------------------------------ */
 
+/** The questions a scheduled room plays: the launch snapshot, or the quiz for older sessions. */
+async function quizForPlay(s: SessionRow) {
+  return (
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
+      },
+    }))
+  );
+}
+
+/** A question as its player sees it: no answers, their own option order and time limit. */
+function playerQuestion(
+  q: QuizSnapshot["questions"][number],
+  settings: QuizSettings,
+  participant: { id: string; extraTimePct?: number | null },
+) {
+  const opts = settings.shuffleOptions
+    ? seededShuffle(q.options, `o:${participant.id}:${q.id}`)
+    : q.options;
+  return {
+    id: q.id,
+    position: q.position,
+    type: q.type,
+    prompt: q.prompt,
+    mediaUrl: q.mediaUrl,
+    timeLimitSec: limitFor(q.timeLimitSec, participant),
+    points: q.points,
+    settings: publicSettings(q.settings),
+    options: opts.map((o) => ({
+      id: o.id,
+      position: o.position,
+      label: o.label,
+      color: o.color,
+    })),
+  };
+}
+
 export async function listQuestions(code: string, clientToken: string | null) {
   const s = await requireSession(code);
   if (s.mode !== "scheduled") {
@@ -739,17 +787,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
     throw new HttpError(401, "invalid_token", "Unknown participant");
   }
 
-  const quiz =
-    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
-    (await db.query.quizzes.findFirst({
-      where: eq(quizzes.id, s.quizId),
-      with: {
-        questions: {
-          orderBy: asc(questions.position),
-          with: { options: { orderBy: asc(options.position) } },
-        },
-      },
-    }));
+  const quiz = await quizForPlay(s);
 
   const settings = (quiz?.settings as QuizSettings) ?? {};
   let qlist = quiz?.questions ?? [];
@@ -779,30 +817,22 @@ export async function listQuestions(code: string, clientToken: string | null) {
       return q && Date.now() > v.startedAt.getTime() + limitFor(q.timeLimitSec, participant) * 1000;
     })
     .map((v) => v.questionId);
+  const viewed = new Set(views.map((v) => v.questionId));
   return {
     answered: [...new Set([...answered.map((a) => a.questionId), ...expired])],
     usedPowerups: answered.flatMap((a) => (a.powerup ? [a.powerup] : [])),
-    questions: qlist.map((q) => {
-      const opts = settings.shuffleOptions
-        ? seededShuffle(q.options, `o:${participant.id}:${q.id}`)
-        : q.options;
-      return {
-        id: q.id,
-        position: q.position,
-        type: q.type,
-        prompt: q.prompt,
-        mediaUrl: q.mediaUrl,
-        timeLimitSec: limitFor(q.timeLimitSec, participant),
-        points: q.points,
-        settings: publicSettings(q.settings),
-        options: opts.map((o) => ({
-          id: o.id,
-          position: o.position,
-          label: o.label,
-          color: o.color,
-        })),
-      };
-    }),
+    // Content is released question by question, when its timer starts (the view call).
+    questions: qlist.map((q) =>
+      viewed.has(q.id)
+        ? playerQuestion(q, settings, participant)
+        : {
+            id: q.id,
+            position: q.position,
+            type: q.type,
+            timeLimitSec: limitFor(q.timeLimitSec, participant),
+            points: q.points,
+          },
+    ),
   };
 }
 
@@ -829,10 +859,9 @@ export async function issueViewToken(
   const participant = await getParticipant(s.id, clientToken);
   if (!participant)
     throw new HttpError(401, "invalid_token", "Unknown participant");
-  const q = await db.query.questions.findFirst({
-    where: and(eq(questions.id, questionId), eq(questions.quizId, s.quizId)),
-    columns: { id: true },
-  });
+  // A whole room opens the same question together; read the quiz once for them.
+  const quiz = await sharedRead(`play:${s.id}`, () => quizForPlay(s));
+  const q = quiz?.questions.find((item) => item.id === questionId);
   if (!q) throw new HttpError(404, "question_not_found", "Question not found");
   await db
     .insert(questionViews)
@@ -855,6 +884,7 @@ export async function issueViewToken(
       view.startedAt.getTime(),
     ),
     startedAt: view.startedAt.toISOString(),
+    question: playerQuestion(q, (quiz?.settings as QuizSettings) ?? {}, participant),
   };
 }
 
@@ -893,6 +923,8 @@ export async function submitAnswer(
       );
     }
   } else {
+    if (s.pausedAt && s.currentQuestionId === q.id && !s.revealed)
+      throw new HttpError(409, "paused", "The host paused this round");
     if (s.status !== "active" || s.currentQuestionId !== q.id || s.revealed) {
       throw new HttpError(
         409,
@@ -1047,6 +1079,7 @@ export async function submitAnswer(
         if (
           current.status !== "active" ||
           current.revealed ||
+          current.pausedAt ||
           current.currentQuestionId !== q.id ||
           !current.questionStartedAt ||
           Date.now() >=
@@ -1362,6 +1395,8 @@ export async function getParticipantReview(
   const policy = revealPolicy(settings);
 
   // Compute rank among all participants
+  // Scores move as answers arrive, so a running round must not be ranked or counted.
+  const boardVisible = canShowLeaderboard(settings, over) && (over || (s.mode === "live" && s.revealed));
   const allParts = await db
     .select({ id: participants.id, score: participants.score })
     .from(participants)
@@ -1371,7 +1406,7 @@ export async function getParticipantReview(
   const rankIdx = allParts.findIndex((item) => item.id === p.id);
   // A hidden leaderboard must not leak through the scorecard.
   const rank =
-    !isHost && !canShowLeaderboard(settings, over)
+    !isHost && (!canShowLeaderboard(settings, over) || (s.mode === "live" && !over && !s.revealed))
       ? null
       : rankIdx !== -1
         ? rankIdx + 1
@@ -1401,7 +1436,11 @@ export async function getParticipantReview(
   let totalResponseMs = 0;
   let responseCount = 0;
 
-  const qs = quiz?.questions ?? [];
+  // The order the room played, or "earlier question" would mean a future one.
+  const qs = s.mode === "live" && settings.shuffleQuestions
+    ? seededShuffle(quiz?.questions ?? [], `live:${s.id}`)
+    : (quiz?.questions ?? []);
+  let hiddenPoints = 0;
   const currentLiveIdx = s.mode === "live" && s.currentQuestionId
     ? qs.findIndex((item) => item.id === s.currentQuestionId)
     : -1;
@@ -1429,6 +1468,7 @@ export async function getParticipantReview(
       answered,
     });
 
+    if (!canDisclose) hiddenPoints += a?.points ?? 0;
     if (canDisclose && a?.isCorrect) {
       correctCount++;
     }
@@ -1452,16 +1492,24 @@ export async function getParticipantReview(
       isCorrect: canDisclose ? (a ? a.isCorrect : false) : null,
       correctAnswer: canDisclose ? (correctOpt?.label ?? null) : null,
       pointsAwarded: canDisclose ? (a ? a.points : 0) : null,
+      // the marker's note on a typed answer
+      feedback: canDisclose ? (a?.feedback ?? null) : null,
       responseMs: a?.responseMs ?? null,
       powerup: a?.powerup ?? null,
-      attackStolen: a?.attackStolen ?? 0,
-      attackBlocked: a?.attackBlocked ?? false,
+      attackStolen: canDisclose ? (a?.attackStolen ?? 0) : 0,
+      attackBlocked: canDisclose ? (a?.attackBlocked ?? false) : false,
     };
   });
 
   const totalAnswered = participantAnswers.length;
   const accuracyPct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
   const avgResponseMs = responseCount > 0 ? Math.round(totalResponseMs / responseCount) : 0;
+
+  // Self-paced players only get the questions whose timer they have started.
+  const opened = !isHost && !over && s.mode === "scheduled"
+    ? new Set((await db.select({ questionId: questionViews.questionId }).from(questionViews)
+        .where(eq(questionViews.participantId, p.id))).map((v) => v.questionId))
+    : null;
 
   return {
     participant: {
@@ -1470,7 +1518,7 @@ export async function getParticipantReview(
       teamName: p.teamName,
       avatarColor: p.avatarColor,
       avatarUrl: p.avatarUrl,
-      score: p.score,
+      score: isHost || over || boardVisible ? p.score : Math.max(0, p.score - hiddenPoints),
       rank,
     },
     summary: {
@@ -1481,13 +1529,18 @@ export async function getParticipantReview(
       avgResponseMs,
       powerupsUsed,
     },
-    breakdown,
+    // A player never gets questions that neither the room nor they have reached.
+    breakdown: isHost || over
+      ? breakdown
+      : breakdown.filter((item) => opened
+          ? item.answered || opened.has(item.questionId)
+          : item.index <= currentLiveIdx),
   };
 }
 
 /* ------------------------- live host control ------------------------ */
 
-export type LiveAction = "start" | "reveal" | "next" | "end" | "extend" | "stop_timer";
+export type LiveAction = "start" | "reveal" | "next" | "end" | "extend" | "stop_timer" | "pause" | "resume";
 
 /** Host-only control of a live session. Requires the host token. */
 export async function controlSession(
@@ -1514,7 +1567,7 @@ export async function controlSession(
       "already_started",
       "This session has already started",
     );
-  if ((action === "reveal" || action === "next" || action === "extend" || action === "stop_timer") && s.status !== "active")
+  if (action !== "start" && action !== "end" && s.status !== "active")
     throw new HttpError(409, "not_started", "Start the session first");
   if (action === "next" && !s.revealed)
     throw new HttpError(
@@ -1522,6 +1575,47 @@ export async function controlSession(
       "not_revealed",
       "Wait for the shared reveal before the next round.",
     );
+  if (action === "pause" || action === "resume") {
+    if (!s.currentQuestionId || s.revealed || !s.questionStartedAt)
+      throw new HttpError(409, "not_active_round", "There is no running question");
+    // A double click finds the room already where it was asked to be.
+    if ((action === "pause") === Boolean(s.pausedAt)) return { ok: true as const };
+    const question = await db.query.questions.findFirst({
+      where: eq(questions.id, s.currentQuestionId),
+      columns: { timeLimitSec: true },
+    });
+    if (!question) throw new HttpError(404, "question_not_found", "Question not found");
+    const limitMs = (question.timeLimitSec + s.extensionSec) * 1000;
+    let patch: Partial<typeof sessions.$inferInsert>;
+    if (action === "pause") {
+      if (Date.now() >= s.questionStartedAt.getTime() + limitMs)
+        throw new HttpError(409, "not_active_round", "Time is already up");
+      patch = { pausedAt: new Date() };
+    } else {
+      // Moving the start by the pause length keeps time left and speed points as they were,
+      // and makes every reveal job scheduled before the pause stale.
+      const startedAt = new Date(s.questionStartedAt.getTime() + Date.now() - s.pausedAt!.getTime());
+      await scheduleReveal(
+        { sessionId: s.id, questionId: s.currentQuestionId, questionStartedAt: startedAt.toISOString() },
+        startedAt.getTime() + limitMs,
+      );
+      patch = { pausedAt: null, questionStartedAt: startedAt };
+    }
+    const changed = await db.update(sessions).set(patch).where(and(
+      eq(sessions.id, s.id),
+      eq(sessions.status, "active"),
+      eq(sessions.revealed, false),
+      eq(sessions.currentQuestionId, s.currentQuestionId),
+      eq(sessions.questionStartedAt, s.questionStartedAt),
+      action === "pause" ? isNull(sessions.pausedAt) : isNotNull(sessions.pausedAt),
+    )).returning({ id: sessions.id });
+    if (!changed.length)
+      throw new HttpError(409, "state_changed", "The round status changed. Please refresh.");
+    await publishState(s.id);
+    return { ok: true as const };
+  }
+  if (s.pausedAt && (action === "extend" || action === "reveal"))
+    throw new HttpError(409, "paused", "Resume the round first");
   if (action === "extend") {
     if (!s.currentQuestionId || s.revealed || !s.questionStartedAt) {
       throw new HttpError(409, "not_active_round", "There is no running question to extend");
@@ -1760,23 +1854,28 @@ export async function kickParticipant(
   }
 
   await db.delete(participants).where(eq(participants.id, participantId));
+  // Anonymous players leave nothing to recognise them by; see docs/guide.md.
+  const identities = [p.userId, p.deviceId].filter(Boolean);
+  if (identities.length)
+    await db.update(sessions)
+      .set({ removedIds: sql`${sessions.removedIds} || ${JSON.stringify(identities)}::jsonb` })
+      .where(eq(sessions.id, s.id));
 
-  if (s.mode === "live") {
-    await removePresence(s.id, p.id).catch(() => {});
-    await publish(s.id, {
-      kind: "participant_changed",
-      participant: {
-        participantId: p.id,
-        nickname: p.nickname,
-        avatarColor: p.avatarColor,
-        avatarUrl: p.avatarUrl,
-        score: p.score,
-        rank: 0,
-      },
-      joined: false,
-    });
-    await publishState(s.id);
-  }
+  if (s.mode === "live") await removePresence(s.id, p.id).catch(() => {});
+  await publish(s.id, {
+    kind: "participant_changed",
+    participant: {
+      participantId: p.id,
+      nickname: p.nickname,
+      avatarColor: p.avatarColor,
+      avatarUrl: p.avatarUrl,
+      score: p.score,
+      rank: 0,
+    },
+    joined: false,
+    kicked: true,
+  });
+  if (s.mode === "live") await publishState(s.id);
 
   return { ok: true as const, kickedParticipantId: participantId };
 }

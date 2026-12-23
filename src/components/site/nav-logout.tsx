@@ -38,7 +38,7 @@ export function NavLogout() {
       {error && (
         <span
           role="alert"
-          className="absolute right-0 top-full mt-1 whitespace-nowrap rounded-lg border border-coral/20 bg-coral/10 px-2 py-1 text-xs font-semibold text-coral"
+          className="absolute right-0 top-full mt-1 whitespace-nowrap rounded-lg border border-coral/20 bg-coral/10 px-2 py-1 text-xs font-semibold text-[#a3234c]"
         >
           {error}
         </span>

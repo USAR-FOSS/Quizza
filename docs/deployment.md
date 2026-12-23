@@ -37,6 +37,10 @@ Optional OIDC variables remain documented in `.env.example`. QStash must be able
 to reach `${APP_URL}/api/internal/realtime/reveal`; do not use a private or
 short-lived preview hostname for a long-running event.
 
+Self-hosting without QStash: set `REVEAL_SCHEDULER=postgres` and leave the three `QSTASH_` values
+empty. Every app process then checks a Postgres table for finished rounds twice a second, so it
+needs a process that keeps running, not serverless functions.
+
 ## Deployment order
 
 Vercel's Production build automatically applies pending migrations before
