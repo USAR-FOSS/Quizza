@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -17,6 +17,9 @@ export function NewQuizForm() {
   const [theme, setTheme] = useState<string>(THEMES[0].key);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
+
+  // What was typed before the page finished loading is only in the DOM.
+  const keepTyped = useCallback((el: HTMLInputElement | null) => { if (el?.value) setTitle(el.value); }, []);
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +62,7 @@ export function NewQuizForm() {
       </label>
       <input
         id="quiz-title-input"
+        ref={keepTyped}
         aria-label="Quiz title"
         autoFocus
         value={title}

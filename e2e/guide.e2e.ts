@@ -13,12 +13,8 @@ const TRIVIA: [string, string[], number][] = [
 
 async function blankQuiz(page: Page, title: string, polling = false) {
   await page.goto("/create");
-  // typed again until React has hydrated and sees it
-  await expect(async () => {
-    await page.getByLabel("Quiz title").fill("");
-    await page.getByLabel("Quiz title").fill(title);
-    await expect(page.getByRole("button", { name: "Start building" })).toBeEnabled({ timeout: 1000 });
-  }).toPass();
+  // typed straight away, often before React has loaded: it must not be lost
+  await page.getByLabel("Quiz title").fill(title);
   if (polling) await page.getByRole("checkbox", { name: /Audience poll/ }).check();
   await page.getByRole("button", { name: "Start building" }).click();
   await page.waitForURL("**/build/**");
