@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import type { z } from "zod";
 import { rateLimit } from "@/lib/rate-limit";
+import { ipFromHeaders } from "@/lib/client-ip";
+import { randomUUID } from "node:crypto";
 
 /** An error with an HTTP status and a stable machine code. */
 export class HttpError extends Error {
@@ -149,13 +151,9 @@ export async function parseBody<S extends z.ZodType>(
   return result.data;
 }
 
-/** Best-effort client IP for rate limiting. */
+/** Client IP for rate limiting. */
 export function clientIp(req: NextRequest): string {
-  return (
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    req.headers.get("x-real-ip") ||
-    "local"
-  );
+  return ipFromHeaders(req.headers);
 }
 
 /** Throw 429 if the caller has exceeded `limit` requests per `windowMs`. */
@@ -184,17 +182,35 @@ export function bearerToken(req: NextRequest): string | null {
 
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
 
+/** Reuse a sane caller-supplied id so a proxy log and ours can be joined. */
+function requestId(req: NextRequest): string {
+  const given = req.headers?.get("x-request-id");
+  return given && /^[\w-]{8,64}$/.test(given) ? given : randomUUID();
+}
+
 /** Wrap a route handler so thrown HttpErrors become clean JSON responses. */
 export function handle<C>(fn: Handler<C>): Handler<C> {
   return async (req, ctx) => {
+    const id = requestId(req);
+    let res: Response;
     try {
-      return await fn(req, ctx);
+      res = await fn(req, ctx);
     } catch (err) {
       if (err instanceof HttpError) {
-        return errorResponse(err.status, err.code, err.message, err.details);
+        res = errorResponse(err.status, err.code, err.message, err.details);
+      } else {
+        // Path only: query strings carry stream tokens. No bodies or headers.
+        console.error(JSON.stringify({
+          level: "error",
+          requestId: id,
+          method: req.method,
+          path: req.nextUrl?.pathname,
+          error: err instanceof Error ? (err.stack ?? err.message) : String(err),
+        }));
+        res = errorResponse(500, "internal_error", "Something went wrong");
       }
-      console.error("[api] unhandled error", err);
-      return errorResponse(500, "internal_error", "Something went wrong");
     }
+    res.headers.set("x-request-id", id);
+    return res;
   };
 }

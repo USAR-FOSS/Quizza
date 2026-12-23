@@ -5,7 +5,7 @@ FROM node:24-alpine AS base
 # libc6-compat helps Next's native binaries run on alpine (musl).
 RUN apk add --no-cache libc6-compat
 # Install the project-pinned package manager explicitly.
-RUN npm install --global pnpm@12.4.1
+RUN npm install --global pnpm@12.30.1
 WORKDIR /app
 
 # Install all dependencies (including dev, needed to build).

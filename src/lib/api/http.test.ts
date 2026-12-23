@@ -164,11 +164,11 @@ describe("shared API HTTP error handling", () => {
   });
 
   describe("clientIp and bearerToken utilities", () => {
-    it("extracts first ip from x-forwarded-for header", () => {
+    it("trusts the entry our proxy appended, not the caller's", () => {
       const req = new NextRequest("http://localhost:3000", {
         headers: { "x-forwarded-for": "203.0.113.195, 70.41.3.18" },
       });
-      expect(clientIp(req)).toBe("203.0.113.195");
+      expect(clientIp(req)).toBe("70.41.3.18");
     });
 
     it("falls back to x-real-ip or local", () => {

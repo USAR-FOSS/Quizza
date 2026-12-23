@@ -264,3 +264,17 @@ Status values: Accepted, Superseded, Proposed.
   Load testing must measure SSE duration, function concurrency, Redis subscriber
   count, database pool usage, reveal skew, and cost before claiming capacity.
 - Status: Implemented; capacity validation remains open.
+
+## 0022 - Reveal scheduling for one self-hosted process
+
+`REVEAL_SCHEDULER=local` keeps deadlines in process timers instead of QStash. The deadline
+itself lives in Postgres, so after a restart the first reconnecting host or player settles an
+overdue round and re-arms the timer. Use it only with exactly one app process. With more than
+one instance, keep QStash: its callback is signed and idempotent and survives any instance.
+
+## 0023 - Forwarded headers and limits
+
+Only the last `TRUSTED_PROXY_HOPS` entries of `X-Forwarded-For` are believed. IP limits are
+generous because a whole hall often shares one address; per-player limits key on the token.
+If Redis is unreachable, rate limits fall back to a bounded per-process window so joining and
+sign-in keep working, at N times the limit for N instances.

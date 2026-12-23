@@ -1,15 +1,16 @@
 // Opt-in smoke test for two production Next processes sharing Postgres + Redis.
-// Requires a fresh live lobby with >= 2 short questions and its host token.
+// Seeds its own room. Needs a production build, a migrated database and Redis:
+//   DATABASE_URL=... REDIS_URL=... AUTH_SECRET=... pnpm test:integration:realtime
 import { spawn } from "node:child_process";
+import { seedRoom } from "../lib/seed-room.mjs";
 
-const code = process.env.ROOM_CODE;
-const hostToken = process.env.HOST_TOKEN;
 const redisUrl = process.env.REDIS_URL;
 const databaseUrl = process.env.DATABASE_URL;
 const firstPort = Number(process.env.FIRST_PORT ?? 3101);
-if (!code || !hostToken || !redisUrl || !databaseUrl || !Number.isInteger(firstPort)) {
-  throw new Error("Set ROOM_CODE, HOST_TOKEN, REDIS_URL, and DATABASE_URL");
+if (!redisUrl || !databaseUrl || !Number.isInteger(firstPort)) {
+  throw new Error("Set REDIS_URL and DATABASE_URL");
 }
+const { code, hostToken } = await seedRoom({ rounds: 2, seconds: 8 });
 const bases = [`http://localhost:${firstPort}`, `http://localhost:${firstPort + 1}`];
 const children = [];
 const streams = [];
