@@ -63,6 +63,18 @@ export async function createSessionCookie(
   });
 }
 
+/** Whether this browser signed in within the last ten minutes. Needed to change how one signs in. */
+export async function signedInRecently(maxAgeSec = 600): Promise<boolean> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, secretKey());
+    return typeof payload.iat === "number" && Date.now() / 1000 - payload.iat < maxAgeSec;
+  } catch {
+    return false;
+  }
+}
+
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies();
   jar.delete(COOKIE);

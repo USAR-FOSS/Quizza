@@ -35,6 +35,8 @@ async function settle(job: RevealJob): Promise<RevealResult> {
         session.questionStartedAt.getTime() !== startedAt.getTime())
       return { status: "stale" } as const;
     if (session.revealed) return { status: "already_revealed" } as const;
+    // Resuming moves the start time and schedules a new job.
+    if (session.pausedAt && !job.force) return { status: "stale" } as const;
 
     const [question] = await tx.select({ points: questions.points, timeLimitSec: questions.timeLimitSec })
       .from(questions).where(eq(questions.id, job.questionId));
@@ -69,7 +71,7 @@ async function settle(job: RevealJob): Promise<RevealResult> {
         attack_blocked = CASE id ${sql.join(batch.map((entry) => sql`WHEN ${entry.answerId}::uuid THEN ${entry.blocked}`), sql` `)} ELSE attack_blocked END
         WHERE id IN (${sql.join(batch.map((entry) => sql`${entry.answerId}::uuid`), sql`, `)})`);
     }
-    await tx.update(sessions).set({ revealed: true }).where(eq(sessions.id, session.id));
+    await tx.update(sessions).set({ revealed: true, pausedAt: null }).where(eq(sessions.id, session.id));
     return { status: "revealed" } as const;
   });
 }

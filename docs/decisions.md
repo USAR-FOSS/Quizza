@@ -362,3 +362,62 @@ and is dropped when it is in none.
 Working pages are one rounded sheet, single-task pages sit in the room itself (`Sheet` and `Room`
 in `src/components/site/page.tsx`). Fields and panels have one utility each. The stage fades at its
 edges and the camera keeps headroom, so nothing is cut by a box.
+
+## 0039 - Pause, removal and class codes
+
+Pause stores `pausedAt`; resume moves the question start forward by the pause, so time left and
+speed points are unchanged. Reveal jobs carry the start time they were scheduled for, which is the
+generation: older jobs are stale. Pausing or resuming twice does nothing; concurrent workers are
+settled by a conditional update under the session lock. Extend and reveal wait for resume.
+
+A removed player loses their answers and cannot rejoin that run with the same account or device.
+Anonymous players who clear cookies can return; use signed-in entry where that matters.
+
+## 0040 - Reveal scheduling for one self-hosted process (RFC, not accepted)
+
+| | Postgres worker | Redis queue | QStash (today) | Local timer (today) |
+| --- | --- | --- | --- | --- |
+| New moving parts | one table, a poll loop | sorted set, a poll loop | hosted service | none |
+| Survives restart | yes | only with persistence | yes | rebuilt when a screen reads the room |
+| Many instances | `skip locked` | atomic pop plus lease | yes | no |
+
+Shared contract: a job is (session, question, start time, due time). Delivery is at least once.
+Settlement is the only writer and ignores a job whose start time no longer matches, so duplicates
+and stale jobs are harmless. Recommendation: a Postgres worker like the webhook queue (0035), with
+a 30 second lease, polled every 500 ms.
+
+| Failure | Behaviour |
+| --- | --- |
+| Worker dies holding a job | lease expires, another claims it |
+| Duplicate or stale job | settlement returns already revealed or stale |
+| Shutdown | stop claiming; leases expire on their own |
+| Clock skew | due time is compared with the database clock |
+
+Implementation waits for acceptance and needs restart, stale-job, concurrency and two-instance
+tests.
+
+## 0041 - Audience questions and voting
+
+Joined players ask; a question stays hidden from others until the host approves it, and can then
+be answered or hidden. One vote per player per question, toggled. Players never learn who asked,
+and neither does the host view. Text passes the word filter and a rate limit; removing a player
+removes their questions and votes. Order is votes, then age. Screens reread the list after a
+realtime notice or reconnect, so no event needs replaying. Retention follows the session: deleting
+the quiz deletes the questions.
+
+## 0042 - LMS comparison and data contract (extends 0026)
+
+| | CSV import | LTI 1.3 |
+| --- | --- | --- |
+| Identity | teacher matches learner name or email | platform `sub` mapped to a Quizza account |
+| Grades | manual upload | Assignment and Grade Services |
+| Consent and data | email only if the teacher exports it | platform shares names and roles; admin consent needed |
+| Deployment | none | public https, per-platform keys, a platform to test on |
+
+Sample contracts. CSV: `learner_id,learner,email,<title (date) [session id]>`. LTI score:
+`{ "userId": "<sub>", "scoreGiven": 80, "scoreMaximum": 100, "activityProgress": "Completed",
+"gradingProgress": "FullyGraded" }`. Permissions: only the class owner links a course; grades go
+only for learners enrolled in both. Retention: keep the mapping while the class exists.
+
+No proof of concept yet, so no adapter is committed.
+\n

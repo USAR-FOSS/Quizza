@@ -1,5 +1,5 @@
 import { Receiver } from "@upstash/qstash";
-import { readBoundedText } from "@/lib/api/http";
+import { readBoundedText, errorText } from "@/lib/api/http";
 import { revealDueQuestion } from "@/lib/realtime/reveal";
 import type { RevealJob } from "@/lib/realtime/reveal";
 
@@ -62,7 +62,11 @@ export async function POST(request: Request) {
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("[realtime] reveal callback failed", {
-      error: error instanceof Error ? error.message : String(error),
+      // the same id appears in the QStash delivery log
+      messageId: request.headers.get("upstash-message-id"),
+      sessionId: job.sessionId,
+      questionId: job.questionId,
+      error: errorText(error),
     });
     return new Response("Temporary reveal failure", { status: 503 });
   }

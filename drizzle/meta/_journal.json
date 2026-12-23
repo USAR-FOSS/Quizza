@@ -141,6 +141,13 @@
       "when": 1798046042782,
       "tag": "0019_keen_lady_mastermind",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798047508629,
+      "tag": "0020_lovely_masked_marvel",
+      "breakpoints": true
     }
   ]
 }

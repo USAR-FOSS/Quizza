@@ -554,6 +554,9 @@ export async function joinSession(
     );
   }
 
+  if ([ctx.userId, ctx.deviceId].some((id) => id && s.removedIds?.includes(id)))
+    throw new HttpError(403, "removed", "The host removed you from this room.");
+
   const settings = await sessionSettings(s);
   let mode = participationMode(settings);
 
@@ -920,6 +923,8 @@ export async function submitAnswer(
       );
     }
   } else {
+    if (s.pausedAt && s.currentQuestionId === q.id && !s.revealed)
+      throw new HttpError(409, "paused", "The host paused this round");
     if (s.status !== "active" || s.currentQuestionId !== q.id || s.revealed) {
       throw new HttpError(
         409,
@@ -1074,6 +1079,7 @@ export async function submitAnswer(
         if (
           current.status !== "active" ||
           current.revealed ||
+          current.pausedAt ||
           current.currentQuestionId !== q.id ||
           !current.questionStartedAt ||
           Date.now() >=
@@ -1486,6 +1492,8 @@ export async function getParticipantReview(
       isCorrect: canDisclose ? (a ? a.isCorrect : false) : null,
       correctAnswer: canDisclose ? (correctOpt?.label ?? null) : null,
       pointsAwarded: canDisclose ? (a ? a.points : 0) : null,
+      // the marker's note on a typed answer
+      feedback: canDisclose ? (a?.feedback ?? null) : null,
       responseMs: a?.responseMs ?? null,
       powerup: a?.powerup ?? null,
       attackStolen: canDisclose ? (a?.attackStolen ?? 0) : 0,
@@ -1532,7 +1540,7 @@ export async function getParticipantReview(
 
 /* ------------------------- live host control ------------------------ */
 
-export type LiveAction = "start" | "reveal" | "next" | "end" | "extend" | "stop_timer";
+export type LiveAction = "start" | "reveal" | "next" | "end" | "extend" | "stop_timer" | "pause" | "resume";
 
 /** Host-only control of a live session. Requires the host token. */
 export async function controlSession(
@@ -1559,7 +1567,7 @@ export async function controlSession(
       "already_started",
       "This session has already started",
     );
-  if ((action === "reveal" || action === "next" || action === "extend" || action === "stop_timer") && s.status !== "active")
+  if (action !== "start" && action !== "end" && s.status !== "active")
     throw new HttpError(409, "not_started", "Start the session first");
   if (action === "next" && !s.revealed)
     throw new HttpError(
@@ -1567,6 +1575,47 @@ export async function controlSession(
       "not_revealed",
       "Wait for the shared reveal before the next round.",
     );
+  if (action === "pause" || action === "resume") {
+    if (!s.currentQuestionId || s.revealed || !s.questionStartedAt)
+      throw new HttpError(409, "not_active_round", "There is no running question");
+    // A double click finds the room already where it was asked to be.
+    if ((action === "pause") === Boolean(s.pausedAt)) return { ok: true as const };
+    const question = await db.query.questions.findFirst({
+      where: eq(questions.id, s.currentQuestionId),
+      columns: { timeLimitSec: true },
+    });
+    if (!question) throw new HttpError(404, "question_not_found", "Question not found");
+    const limitMs = (question.timeLimitSec + s.extensionSec) * 1000;
+    let patch: Partial<typeof sessions.$inferInsert>;
+    if (action === "pause") {
+      if (Date.now() >= s.questionStartedAt.getTime() + limitMs)
+        throw new HttpError(409, "not_active_round", "Time is already up");
+      patch = { pausedAt: new Date() };
+    } else {
+      // Moving the start by the pause length keeps time left and speed points as they were,
+      // and makes every reveal job scheduled before the pause stale.
+      const startedAt = new Date(s.questionStartedAt.getTime() + Date.now() - s.pausedAt!.getTime());
+      await scheduleReveal(
+        { sessionId: s.id, questionId: s.currentQuestionId, questionStartedAt: startedAt.toISOString() },
+        startedAt.getTime() + limitMs,
+      );
+      patch = { pausedAt: null, questionStartedAt: startedAt };
+    }
+    const changed = await db.update(sessions).set(patch).where(and(
+      eq(sessions.id, s.id),
+      eq(sessions.status, "active"),
+      eq(sessions.revealed, false),
+      eq(sessions.currentQuestionId, s.currentQuestionId),
+      eq(sessions.questionStartedAt, s.questionStartedAt),
+      action === "pause" ? isNull(sessions.pausedAt) : isNotNull(sessions.pausedAt),
+    )).returning({ id: sessions.id });
+    if (!changed.length)
+      throw new HttpError(409, "state_changed", "The round status changed. Please refresh.");
+    await publishState(s.id);
+    return { ok: true as const };
+  }
+  if (s.pausedAt && (action === "extend" || action === "reveal"))
+    throw new HttpError(409, "paused", "Resume the round first");
   if (action === "extend") {
     if (!s.currentQuestionId || s.revealed || !s.questionStartedAt) {
       throw new HttpError(409, "not_active_round", "There is no running question to extend");
@@ -1805,6 +1854,12 @@ export async function kickParticipant(
   }
 
   await db.delete(participants).where(eq(participants.id, participantId));
+  // Anonymous players leave nothing to recognise them by; see docs/guide.md.
+  const identities = [p.userId, p.deviceId].filter(Boolean);
+  if (identities.length)
+    await db.update(sessions)
+      .set({ removedIds: sql`${sessions.removedIds} || ${JSON.stringify(identities)}::jsonb` })
+      .where(eq(sessions.id, s.id));
 
   if (s.mode === "live") await removePresence(s.id, p.id).catch(() => {});
   await publish(s.id, {

@@ -65,7 +65,7 @@ export async function registerAction(input: unknown): Promise<Result> {
     const token = await issueAccountToken(u.id, "verify_email");
     const base = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
     await sendMail(email, "Confirm your Quizza email", `Confirm your address within 24 hours:\n${base}/account/verify?token=${token}`)
-      .catch((error) => console.error("[mail] verification failed", error));
+      .catch((error) => console.error("[mail] verification failed", (error as { code?: string }).code ?? "unknown"));
   }
   await createSessionCookie(u.id, u.sessionVersion);
   return { ok: true };

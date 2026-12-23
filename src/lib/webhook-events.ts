@@ -1,4 +1,5 @@
 import { and, eq, inArray, lte, sql } from "drizzle-orm";
+import { errorText } from "@/lib/api/http";
 import { db } from "@/lib/db";
 import { quizzes, sessions, webhookDeliveries, webhooks } from "@/lib/db/schema";
 import { unseal } from "@/lib/secret-box";
@@ -75,6 +76,6 @@ async function enqueue(sessionId: string, type: SessionWebhookEventType): Promis
 /** Fire and forget: a slow or broken receiver must never delay the room. */
 export function emitSessionWebhook(sessionId: string, type: SessionWebhookEventType): void {
   void enqueue(sessionId, type).catch((error) =>
-    console.error("[webhook] emit failed", error instanceof Error ? error.message : error),
+    console.error("[webhook] emit failed", errorText(error)),
   );
 }

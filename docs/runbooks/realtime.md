@@ -12,6 +12,19 @@
 - Postgres connections stay below the provider pool limit.
 - No `realtime.redis_fallback` or sustained reconnect errors appear in logs.
 
+## Tracing one failure
+
+Every API response carries `x-request-id`. A caller's own id is kept when it is 8 to 64 letters,
+digits, `_` or `-`; otherwise a new one is made. An unexpected error logs one JSON line with that
+id, the method and the path. Query values, bodies and headers are not logged.
+
+```bash
+docker compose logs app | grep '"requestId":"PASTE_ID"'
+docker compose logs app | grep 'reveal callback failed'   # messageId, sessionId, questionId
+```
+
+A reveal failure's `messageId` is the id of the delivery in the QStash log.
+
 ## Redis outage
 
 1. Confirm the Redis provider status and `REDIS_URL`/TLS configuration.

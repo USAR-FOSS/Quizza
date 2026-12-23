@@ -202,7 +202,7 @@ export const Results = z.object({
 });
 
 export const ControlBody = z
-  .object({ action: z.enum(["start", "reveal", "next", "end", "extend", "stop_timer"]) })
+  .object({ action: z.enum(["start", "reveal", "next", "end", "extend", "stop_timer", "pause", "resume"]) })
   .describe("Host control action for a live session");
 
 export const Ok = z.object({ ok: z.literal(true) });

@@ -1,17 +1,18 @@
 // #41: with Redis gone, requests must answer in bounded time and limits must still apply.
 // Stops and restarts the container you name, so only point it at a Redis of your own.
 //   DATABASE_URL=... REDIS_URL=... AUTH_SECRET=... REDIS_CONTAINER=name node scripts/integration/redis-outage.mjs
-// Needs a production build and a migrated database.
+// Needs a production build. Creates, migrates and drops its own database next to DATABASE_URL.
 import { spawn, execFileSync } from "node:child_process";
-import { seedRoom } from "../lib/seed-room.mjs";
+import { scratchDatabase, seedRoom } from "../lib/seed-room.mjs";
 
 const container = process.env.REDIS_CONTAINER;
 if (!container) throw new Error("Set REDIS_CONTAINER");
 const port = Number(process.env.FIRST_PORT ?? 3103);
 const base = `http://localhost:${port}`;
-const { code } = await seedRoom({ rounds: 1, seconds: 20 });
+const scratch = await scratchDatabase();
+const { code } = await seedRoom({ databaseUrl: scratch.url, rounds: 1, seconds: 20 });
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], {
-  env: { ...process.env, NODE_ENV: "production", REALTIME_DRIVER: "redis", APP_URL: base, QSTASH_TOKEN: "", TRUSTED_PROXY_HOPS: "1" },
+  env: { ...process.env, DATABASE_URL: scratch.url, NODE_ENV: "production", REALTIME_DRIVER: "redis", APP_URL: base, QSTASH_TOKEN: "", TRUSTED_PROXY_HOPS: "1" },
   stdio: "ignore",
 });
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -47,4 +48,6 @@ try {
     execFileSync("docker", ["start", container]);
   } catch {}
   server.kill("SIGTERM");
+  await pause(500);
+  await scratch.drop();
 }

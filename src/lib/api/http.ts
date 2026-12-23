@@ -194,6 +194,12 @@ function isBadInput(err: unknown): boolean {
   return false;
 }
 
+/** An error for the log. A failed query carries its values (emails, answers, tokens): drop them. */
+export function errorText(err: unknown): string {
+  const text = err instanceof Error ? (err.stack ?? err.message) : String(err);
+  return text.replace(/\nparams: [\s\S]*?(?=\n\s+at |$)/g, "\nparams: [redacted]");
+}
+
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
 
 /** Reuse a sane caller-supplied id so a proxy log and ours can be joined. */
@@ -221,7 +227,7 @@ export function handle<C>(fn: Handler<C>): Handler<C> {
           requestId: id,
           method: req.method,
           path: req.nextUrl?.pathname,
-          error: err instanceof Error ? (err.stack ?? err.message) : String(err),
+          error: errorText(err),
         }));
         res = errorResponse(500, "internal_error", "Something went wrong");
       }

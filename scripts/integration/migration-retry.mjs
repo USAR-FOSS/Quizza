@@ -1,7 +1,7 @@
 // A migration that fails half way must leave nothing behind, and a retry must succeed.
 // Creates and drops its own database next to DATABASE_URL.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readdirSync, rmSync, symlinkSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -19,6 +19,14 @@ const migrate = () =>
     cwd: work,
     env: { ...process.env, DATABASE_URL: target.href },
     encoding: "utf8",
+    timeout: 60_000,
+  });
+const migrateAsync = () =>
+  new Promise((done) => {
+    const child = spawn(process.execPath, [resolve("src/lib/db/migrate.ts")], {
+      cwd: work, env: { ...process.env, DATABASE_URL: target.href }, stdio: "ignore", timeout: 60_000,
+    });
+    child.on("exit", done);
   });
 
 try {
@@ -37,9 +45,15 @@ try {
   assert.equal(tables, 0, "a failed run must roll back completely");
 
   writeFileSync(last, good);
-  const retry = migrate();
-  assert.equal(retry.status, 0, retry.stderr);
-  console.log("PASS: failed migration rolled back, retry applied all migrations");
+  // Two deploys at once: the advisory lock makes one wait, and the second finds nothing to do.
+  assert.deepEqual(await Promise.all([migrateAsync(), migrateAsync()]), [0, 0], "concurrent retries should both succeed");
+  const again = migrate();
+  assert.equal(again.status, 0, again.stderr);
+  const check = postgres(target.href, { max: 1 });
+  const [{ journal }] = await check`select count(*)::int as journal from drizzle.__drizzle_migrations`;
+  await check.end();
+  assert.equal(journal, files.length, "every migration is journalled exactly once");
+  console.log(`PASS: failed migration rolled back; concurrent and repeated retries applied ${files.length} migrations once`);
 } finally {
   await admin.unsafe(`drop database if exists ${name} with (force)`);
   await admin.end();

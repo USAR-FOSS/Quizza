@@ -1,4 +1,5 @@
 // Creates a throwaway live lobby directly in the database for smoke and load tests.
+import { spawnSync } from "node:child_process";
 import { randomBytes, randomInt } from "node:crypto";
 import postgres from "postgres";
 
@@ -23,4 +24,25 @@ export async function seedRoom({ databaseUrl = process.env.DATABASE_URL, rounds 
   } finally {
     await sql.end();
   }
+}
+
+/** A migrated database of our own next to DATABASE_URL, so a smoke test changes no existing one. */
+export async function scratchDatabase(base = process.env.DATABASE_URL) {
+  const name = `quizza_smoke_${process.pid}_${Date.now()}`;
+  const url = new URL(base);
+  url.pathname = `/${name}`;
+  const admin = postgres(base, { max: 1, onnotice() {} });
+  await admin.unsafe(`create database ${name}`);
+  const drop = async () => {
+    await admin.unsafe(`drop database if exists ${name} with (force)`);
+    await admin.end();
+  };
+  const run = spawnSync(process.execPath, ["src/lib/db/migrate.ts"], {
+    env: { ...process.env, DATABASE_URL: url.href }, encoding: "utf8", timeout: 60_000,
+  });
+  if (run.status !== 0) {
+    await drop();
+    throw new Error(`migration failed: ${run.stderr}`);
+  }
+  return { url: url.href, drop };
 }

@@ -182,6 +182,10 @@ export const sessions = pgTable(
     classId: uuid("class_id").references(() => classes.id, { onDelete: "set null" }),
     dueAt: timestamp("due_at", { withTimezone: true }),
     extensionSec: integer("extension_sec").notNull().default(0),
+    // live mode: set while the host holds the running round
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    // accounts and devices the host removed; they cannot join this run again
+    removedIds: jsonb("removed_ids").$type<string[]>().notNull().default([]),
     // immutable frozen snapshot of the quiz at launch time
     quizSnapshot: jsonb("quiz_snapshot").$type<QuizSnapshot>(),
     createdAt: timestamp("created_at", { withTimezone: true })

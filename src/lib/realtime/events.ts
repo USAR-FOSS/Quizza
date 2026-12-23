@@ -20,6 +20,8 @@ export interface LiveQuestion {
   settings: { scaleMin?: number; scaleMax?: number };
   timeLimitSec: number;
   startedAt: string | null;
+  /** Seconds left while the host holds the round; clocks stand still. Null otherwise. */
+  pausedRemainingSec?: number | null;
   index: number; // 0-based position in the quiz
   total: number;
   options: LiveOption[];

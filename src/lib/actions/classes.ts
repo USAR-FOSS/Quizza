@@ -5,9 +5,9 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { answers, classes, enrollments, participants, questions, quizzes, sessions } from "@/lib/db/schema";
+import { answers, classes, enrollments, participants, quizzes, sessions } from "@/lib/db/schema";
 import { getCurrentUser } from "@/lib/auth";
-import { requireClass } from "@/lib/gradebook";
+import { askedQuestions, requireClass } from "@/lib/gradebook";
 import { ipFromHeaders } from "@/lib/client-ip";
 import { rateLimit } from "@/lib/rate-limit";
 import { createSession } from "@/lib/sessions";
@@ -29,6 +29,13 @@ export async function createClass(name: string): Promise<Result> {
   await db.insert(classes).values({ ownerId: owner, name: parsed.data, joinCode: randomBytes(5).toString("hex").toUpperCase() });
   revalidatePath("/classes");
   return { ok: true };
+}
+
+/** A new code; the old one stops working at once. Enrolled learners stay. */
+export async function rotateClassCode(classId: string): Promise<void> {
+  await requireClass(await userId(), classId);
+  await db.update(classes).set({ joinCode: randomBytes(5).toString("hex").toUpperCase() }).where(eq(classes.id, classId));
+  revalidatePath(`/classes/${classId}`);
 }
 
 export async function joinClass(code: string): Promise<Result> {
@@ -94,16 +101,22 @@ export async function gradeAnswer(input: unknown): Promise<Result> {
   const parsed = z.object({ answerId: id, points: z.number().int().min(0), feedback: z.string().trim().max(500) }).safeParse(input);
   if (!parsed.success) return { error: "Enter a whole number of points." };
   const { answerId, points, feedback } = parsed.data;
+  const [target] = await db
+    .select({ questionId: answers.questionId, quizId: sessions.quizId, quizSnapshot: sessions.quizSnapshot })
+    .from(answers)
+    .innerJoin(sessions, eq(sessions.id, answers.sessionId))
+    .innerJoin(quizzes, eq(quizzes.id, sessions.quizId))
+    .where(and(eq(answers.id, answerId), eq(quizzes.ownerId, owner)));
+  const question = target && (await askedQuestions(target)).get(target.questionId);
+  if (question?.type !== "open_text") return { error: "Answer not found." };
+  if (points > question.points) return { error: `This question is worth ${question.points} points.` };
   return db.transaction(async (tx) => {
     const [row] = await tx
-      .select({ old: answers.points, max: questions.points, participantId: answers.participantId })
+      .select({ old: answers.points, participantId: answers.participantId })
       .from(answers)
-      .innerJoin(questions, eq(questions.id, answers.questionId))
-      .innerJoin(quizzes, eq(quizzes.id, questions.quizId))
-      .where(and(eq(answers.id, answerId), eq(quizzes.ownerId, owner), eq(questions.type, "open_text")))
-      .for("update", { of: answers });
+      .where(eq(answers.id, answerId))
+      .for("update");
     if (!row) return { error: "Answer not found." };
-    if (points > row.max) return { error: `This question is worth ${row.max} points.` };
     await tx.update(answers).set({ points, feedback: feedback || null, gradedAt: new Date() }).where(eq(answers.id, answerId));
     await tx.update(participants).set({ score: sql`${participants.score} + ${points - row.old}` }).where(eq(participants.id, row.participantId));
     return { ok: true as const };

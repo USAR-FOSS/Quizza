@@ -99,8 +99,8 @@ CREATE TABLE uploads (
 ### Migration state tracking (`drizzle.__drizzle_migrations`)
 
 Drizzle ORM tracks applied migrations in the `drizzle.__drizzle_migrations` table.
-The migrations journal lives in `drizzle/meta/_journal.json` and currently records
-migrations `0000_rich_shard` through `0008_bright_jane_foster`.
+The migrations journal lives in `drizzle/meta/_journal.json` and is the list of
+migrations the database should have.
 
 - A complete database dump preserves the `drizzle` schema and its migration records.
 - When the restored database is brought online, running the application migration runner:
@@ -203,7 +203,7 @@ ORDER BY id ASC;
 ```
 
 *Verification criterion*: Count matches entries in `drizzle/meta/_journal.json`
-(9 records, starting at `0000_rich_shard` and ending at `0008_bright_jane_foster`).
+(one record per entry).
 
 ### 2. Verify database-stored uploads
 
