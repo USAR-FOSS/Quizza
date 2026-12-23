@@ -9,7 +9,8 @@ import { api } from "@/lib/api-client";
 import { useEventStream } from "@/lib/use-event-stream";
 import type { HostSnapshot } from "@/lib/realtime/events";
 import { COLOR_BG, COLOR_HEX, COLOR_TEXT, type OptionColor } from "@/lib/quiz-constants";
-import { Stage } from "@/components/stage/stage";
+import { Stage, useVerdict } from "@/components/stage/stage";
+import type { Player, Scene } from "@/lib/stage-layout";
 import { SoundToggle, useSound } from "@/components/stage/sound-toggle";
 import type { Cue } from "@/lib/sound";
 import { Avatar } from "@/components/ui/avatar";
@@ -18,7 +19,6 @@ import { formatJoinCode } from "@/lib/codes";
 import { cn } from "@/lib/utils";
 import { QuestionMedia } from "@/components/ui/question-media";
 import { recoverHostToken } from "@/lib/actions/host";
-import { LobbyCrowd } from "./lobby-crowd";
 import { QuizCover, RoomTheme } from "./room-theme";
 import { RoundClock } from "./round-clock";
 import { WordCloud } from "@/components/ui/word-cloud";
@@ -66,6 +66,7 @@ export function Host({ code }: { code: string }) {
   const { data: snap, connection } = useEventStream<HostSnapshot>(url);
 
   useHostCues(snap, sound.cue);
+  const verdict = useVerdict(snap?.phase === "reveal" ? (snap.question?.id ?? null) : null);
 
   async function control(
     action: "start" | "reveal" | "next" | "end" | "extend" | "stop_timer",
@@ -136,6 +137,8 @@ export function Host({ code }: { code: string }) {
     );
   }
 
+  const reactions = useRecent(snap?.reactions);
+  const say = (p: Player): Player => ({ ...p, say: reactions[p.id] });
   const joinUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/play/${code}`
@@ -228,7 +231,8 @@ export function Host({ code }: { code: string }) {
         </Dialog>
       )}
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-6">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-4">
+        <div className="flex min-h-[calc(100dvh-6rem)] flex-col">
         {error && (
           <p
             role="alert"
@@ -249,6 +253,7 @@ export function Host({ code }: { code: string }) {
               code={code}
               joinUrl={joinUrl}
               snap={snap}
+              say={say}
               onStart={() => control("start")}
               onKick={handleKick}
               onOpenQR={() => setShowQR(true)}
@@ -258,30 +263,25 @@ export function Host({ code }: { code: string }) {
           )}
 
           {snap.phase === "question" && q && (
-            <motion.div
-              key={`q-${q.id}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-            >
-              <div className="flex items-end justify-between gap-4 font-bold">
-                <span className="text-lg text-ink-soft">
-                  Question {q.index + 1} of {q.total}
-                </span>
-                <span className="stencil text-4xl tabular-nums sm:text-6xl">
+            <motion.div key={`q-${q.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
+              <div className="flex items-start justify-between gap-6">
+                <h1 className="stencil text-[clamp(2.25rem,5vw,4.5rem)]">{q.prompt}</h1>
+                <p className="stencil shrink-0 text-right text-5xl tabular-nums sm:text-7xl">
                   {snap.answeredCount}
-                  <span className="text-ink-soft">/{snap.participantCount}</span> in
-                </span>
+                  <span className="text-ink-soft">/{snap.participantCount}</span>
+                  <span className="block font-sans text-base font-bold normal-case text-ink-soft">
+                    answered, question {q.index + 1} of {q.total}
+                  </span>
+                </p>
               </div>
-              <h1 className="stencil mt-4 text-[clamp(2.5rem,6vw,5.5rem)]">{q.prompt}</h1>
               <QuestionMedia url={q.mediaUrl} />
               {q.options.length > 0 && (
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   {q.options.map((o, i) => (
                     <div
                       key={o.id}
                       className={cn(
-                        "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-[#16130f] px-4 py-3 text-[clamp(1.25rem,2.4vw,2.25rem)] font-bold leading-tight",
+                        "flex min-h-16 items-center gap-4 rounded-2xl border-2 border-[#16130f] px-4 py-2 text-[clamp(1.25rem,2.2vw,2rem)] font-bold leading-tight",
                         COLOR_BG[(o.color as OptionColor) ?? "grape"],
                         COLOR_TEXT[(o.color as OptionColor) ?? "grape"],
                       )}
@@ -293,92 +293,65 @@ export function Host({ code }: { code: string }) {
                 </div>
               )}
               <Stage
-                className="h-[22vh] min-h-32"
+                className="min-h-56 flex-1"
                 label={`${snap.answeredCount} of ${snap.participantCount} players have answered`}
-                scene={{ mode: "crowd", colors: snap.leaderboard.map((e) => blockColor(e.avatarColor)), answered: snap.answeredCount }}
+                scene={{ mode: "crowd", players: snap.leaderboard.map(person).map(say), answered: snap.answeredIds ?? [] }}
               />
-              <RoundClock
-                key={q.id}
-                startedAt={q.startedAt}
-                seconds={q.timeLimitSec}
-                clockOffsetMs={snap.clockOffsetMs}
-              />
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={() => control("extend")}
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-4 py-2 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
-                >
-                  <ClockPlus className="size-4 text-grape" />
-                  <span>+15s More Time</span>
+              <RoundClock key={q.id} startedAt={q.startedAt} seconds={q.timeLimitSec} clockOffsetMs={snap.clockOffsetMs} />
+              <div className="mt-3 flex justify-end gap-2">
+                <button type="button" onClick={() => control("extend")} disabled={busy} className={quiet}>
+                  <ClockPlus className="size-4" />
+                  +15s
                 </button>
-                <button
-                  type="button"
-                  onClick={() => control("stop_timer")}
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-4 py-2 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
-                >
+                <button type="button" onClick={() => control("stop_timer")} disabled={busy} className={quiet}>
                   <FastForward className="size-4" />
-                  <span>End timer now</span>
+                  End timer now
                 </button>
               </div>
             </motion.div>
           )}
 
           {snap.phase === "reveal" && q && (
-            <motion.div
-              key={`r-${q.id}`}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-            >
+            <motion.div key={`r-${q.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
               <h1 className="stencil text-[clamp(2rem,4vw,3.5rem)]">{q.prompt}</h1>
               <QuestionMedia url={q.mediaUrl} />
               {q.options.length > 0 && (
                 <>
-                <Stage
-                  className="h-[40vh] min-h-56"
-                  label={`Answers: ${q.options.map((o) => `${o.label} ${snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0}`).join(", ")}`}
-                  scene={{
-                    mode: "bins",
-                    colors: [],
-                    correct: snap.correctOptionId ? q.options.findIndex((o) => o.id === snap.correctOptionId) : null,
-                    bins: q.options.map((o) => ({
-                      count: snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0,
-                      color: blockColor(o.color),
-                    })),
-                  }}
-                />
-                <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${q.options.length}, minmax(0, 1fr))` }}>
-                  {q.options.map((o, i) => {
-                    const count = snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0;
-                    const total = snap.reveal?.totalAnswers ?? 0;
-                    const correct = o.id === snap.correctOptionId;
-                    return (
-                      <div
-                        key={o.id}
-                        className={cn(
-                          "rounded-2xl border-2 px-2 py-3 text-center",
-                          correct ? "border-[#16130f] text-[#16130f] " + COLOR_BG[(o.color as OptionColor) ?? "grape"] : "border-ink/30",
-                        )}
-                      >
-                        <p className="stencil text-4xl sm:text-6xl">
-                          {letter(i)} {count}
-                        </p>
-                        <p className="break-words font-bold leading-tight sm:text-xl">{o.label}</p>
-                        <p className="mt-1 flex items-center justify-center gap-1 text-sm font-bold">
-                          {correct && <Check className="size-4" strokeWidth={3} />}
-                          {correct ? "Correct" : total ? `${Math.round((count / total) * 100)}%` : "0%"}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
+                  <Stage
+                    className="min-h-72 flex-1"
+                    label={`Answers: ${q.options.map((o) => `${o.label} ${countFor(snap, o.id)}`).join(", ")}`}
+                    scene={sayAll(revealScene(snap), say)}
+                  />
+                  <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${q.options.length}, minmax(0, 1fr))` }}>
+                    {q.options.map((o, i) => {
+                      const count = countFor(snap, o.id);
+                      const total = snap.reveal?.totalAnswers ?? 0;
+                      const correct = verdict && o.id === snap.correctOptionId;
+                      const lost = verdict && snap.correctOptionId !== null && !correct;
+                      return (
+                        <div
+                          key={o.id}
+                          className={cn(
+                            "rounded-2xl border-2 border-[#16130f] px-2 py-2 text-center text-[#16130f] transition-opacity",
+                            COLOR_BG[(o.color as OptionColor) ?? "grape"],
+                            lost && "opacity-45",
+                            correct && "shadow-pop-lg ring-4 ring-ink",
+                          )}
+                        >
+                          <p className="stencil text-4xl sm:text-5xl">
+                            {letter(i)} {count}
+                          </p>
+                          <p className="break-words font-bold leading-tight sm:text-xl">{o.label}</p>
+                          <p className="mt-1 flex items-center justify-center gap-1 text-sm font-bold">
+                            {correct && <Check className="size-4" strokeWidth={3} />}
+                            {correct ? "Correct" : `${total ? Math.round((count / total) * 100) : 0}%`}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </>
               )}
-
-              <MiniBoard snap={snap} onKick={handleKick} />
               {q.type === "word_cloud" && (
                 <WordCloud values={snap.reveal?.textValues ?? []} />
               )}
@@ -404,38 +377,53 @@ export function Host({ code }: { code: string }) {
                 </p>
               )}
 
-              <button
-                onClick={() => control("next")}
-                className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
-              >
-                <SkipForward className="size-5" />
-                {isLast ? "Finish" : "Next question"}
-              </button>
+              <div className="mt-3 flex justify-end">
+                <button type="button" onClick={() => control("next")} disabled={busy} className={quiet}>
+                  <SkipForward className="size-4" />
+                  {isLast ? "Finish" : "Next question"}
+                </button>
+              </div>
+              <MiniBoard snap={snap} onKick={handleKick} />
             </motion.div>
           )}
 
           {snap.phase === "ended" && (
-            <motion.div
-              key="end"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="text-center"
-            >
+            <motion.div key="end" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col text-center">
               <h1 className="stencil text-[clamp(3rem,8vw,6rem)]">
                 {snap.quiz.polling || !snap.leaderboard[0] ? "That is a wrap" : `${snap.leaderboard[0].nickname} takes it`}
               </h1>
-              {!snap.quiz.polling && snap.leaderboard.length > 0 && <Podium board={snap.leaderboard} />}
-              <MiniBoard snap={snap} full onKick={handleKick} />
-              <Link
-                href={`/results/${code}`}
-                className="mt-6 inline-flex h-12 items-center justify-center rounded-2xl border-2 border-ink bg-paper px-6 font-display font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
-              >
-                View full results & export
-              </Link>
+              <Stage
+                className="min-h-80 flex-1"
+                label="Podium"
+                scene={
+                  snap.quiz.polling
+                    ? { mode: "crowd", players: snap.leaderboard.map(person).map(say) }
+                    : {
+                        mode: "podium",
+                        top: snap.leaderboard.slice(0, 3).map((e) => say({ ...person(e), note: String(e.score) })),
+                        rest: snap.leaderboard.slice(3).map(person).map(say),
+                      }
+                }
+              />
+              <div className="flex justify-end">
+                <Link href={`/results/${code}`} className={quiet}>
+                  View full results & export
+                </Link>
+              </div>
+              {!snap.quiz.polling && <MiniBoard snap={snap} rest onKick={handleKick} />}
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
+        <ul aria-live="polite" className="pointer-events-none fixed bottom-4 left-4 z-30 space-y-1">
+          {Object.entries(reactions)
+            .slice(-4)
+            .map(([id, text]) => (
+              <li key={id} className="rounded-lg border-2 border-[#16130f] bg-[#ffc23d] px-3 py-1 text-lg font-bold text-[#16130f]">
+                {snap.leaderboard.find((e) => e.participantId === id)?.nickname ?? snap.onlineParticipants.find((e) => e.participantId === id)?.nickname ?? "Someone"}: {text}
+              </li>
+            ))}
+        </ul>
         {hostToken && <div className="mt-10"><AudienceQna code={code} hostToken={hostToken} /></div>}
       </main>
     </RoomTheme>
@@ -446,6 +434,7 @@ function Lobby({
   code,
   joinUrl,
   snap,
+  say,
   onStart,
   onKick,
   onOpenQR,
@@ -455,6 +444,7 @@ function Lobby({
   code: string;
   joinUrl: string;
   snap: HostSnapshot;
+  say: (p: Player) => Player;
   onStart: () => void;
   onKick?: (participantId: string, nickname: string) => void;
   onOpenQR: () => void;
@@ -462,25 +452,20 @@ function Lobby({
   onCopy: () => void;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0 }}
-      className="text-center"
-    >
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col text-center">
       <QuizCover quiz={snap.quiz} />
-      <h1 className="stencil mb-4 text-[clamp(2.5rem,7vw,5rem)]">
+      <h1 className="stencil text-[clamp(2.5rem,6vw,4.5rem)]">
         {snap.quiz.title}
       </h1>
 
-      <div className="mx-auto my-6 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
+      <div className="mx-auto my-3 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
         <button
           type="button"
           onClick={onOpenQR}
           title="Click to expand QR code"
           className="group relative cursor-pointer transition-transform hover:scale-105 active:scale-100"
         >
-          <QRCode value={joinUrl} size={170} />
+          <QRCode value={joinUrl} size={150} />
           <span className="absolute bottom-2 right-2 flex items-center gap-1 rounded-lg border border-ink bg-paper px-2 py-0.5 text-xs font-bold text-ink opacity-90 shadow-sm transition-opacity group-hover:opacity-100">
             <Maximize2 className="size-3 text-grape" />
             Expand
@@ -494,7 +479,7 @@ function Lobby({
           <p className="mt-0.5 break-all font-display text-base font-bold text-ink">
             {joinUrl}
           </p>
-          <p className="stencil mt-2 text-[clamp(4rem,12vw,9rem)] tabular-nums text-ink">
+          <p className="stencil mt-2 text-[clamp(4rem,10vw,8rem)] tabular-nums text-ink">
             {formatJoinCode(code)}
           </p>
           <button
@@ -517,21 +502,23 @@ function Lobby({
         </div>
       </div>
 
-      <p className="mt-2 text-sm font-semibold text-ink-soft">
-        {snap.participantCount}{" "}
-        {snap.participantCount === 1 ? "player" : "players"} joined
+      <p className="text-lg font-bold text-ink-soft">
+        {snap.participantCount} {snap.participantCount === 1 ? "player" : "players"} joined
       </p>
-      <Stage
-        className="h-[28vh] min-h-40"
-        label={`${snap.participantCount} players on the floor`}
-        scene={{ mode: "crowd", colors: snap.onlineParticipants.map((p) => blockColor(p.avatarColor)), answered: 0 }}
-      />
-      <LobbyCrowd players={snap.onlineParticipants} onKick={onKick} />
-
+      {snap.participantCount === 0 ? (
+        <p className="flex min-h-56 flex-1 items-center justify-center text-xl text-ink-soft">The stage is yours. Send out the invite.</p>
+      ) : (
+        <Stage
+          className="min-h-56 flex-1"
+          label={`${snap.participantCount} players on stage`}
+          scene={{ mode: "crowd", players: snap.onlineParticipants.map(person).map(say) }}
+          onKick={(id, name) => onKick?.(id, name)}
+        />
+      )}
       <button
         onClick={onStart}
         disabled={snap.participantCount === 0}
-        className="mt-8 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-8 font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mx-auto mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-8 font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         <Play className="size-5 fill-current" />
         Start quiz
@@ -542,16 +529,14 @@ function Lobby({
 
 function MiniBoard({
   snap,
-  full,
+  rest,
   onKick,
 }: {
   snap: HostSnapshot;
-  full?: boolean;
+  rest?: boolean;
   onKick?: (participantId: string, nickname: string) => void;
 }) {
-  const list = full
-    ? snap.leaderboard.slice(0, 10)
-    : snap.leaderboard.slice(0, 5);
+  const list = rest ? snap.leaderboard.slice(3, 10) : snap.leaderboard.slice(0, 5);
   if (list.length === 0) return null;
   return (
     <div className="mx-auto mt-6 max-w-md space-y-2 text-left">
@@ -594,38 +579,47 @@ function MiniBoard({
 
 const letter = (i: number) => String.fromCharCode(65 + i);
 const blockColor = (color: string | null) => COLOR_HEX[color as OptionColor] ?? COLOR_HEX.grape;
+const person = (p: { participantId: string; nickname: string; avatarColor: string; avatarUrl?: string | null }): Player => ({
+  photo: p.avatarUrl,
+  id: p.participantId,
+  name: p.nickname,
+  color: blockColor(p.avatarColor),
+});
+const countFor = (snap: HostSnapshot, optionId: string) => snap.reveal?.tallies.find((t) => t.optionId === optionId)?.count ?? 0;
+const quiet =
+  "inline-flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink/30 px-4 text-sm font-bold text-ink-soft hover:border-ink hover:text-ink disabled:opacity-50";
 
-/** Second, first, third: three towers as tall as their scores. */
-function Podium({ board }: { board: HostSnapshot["leaderboard"] }) {
-  const places = [board[1], board[0], board[2]];
-  const best = Math.max(1, board[0].score);
-  return (
-    <>
-      <Stage
-        className="h-[34vh] min-h-48"
-        label="Podium"
-        scene={{
-          mode: "bins",
-          colors: [],
-          correct: null,
-          bins: places.map((e) => ({ count: e ? Math.max(4, Math.round((e.score / best) * 42)) : 0, color: blockColor(e?.avatarColor ?? null) })),
-        }}
-      />
-      <ol className="grid grid-cols-3 gap-2">
-        {places.map((e, i) => (
-          <li key={e?.participantId ?? i} value={[2, 1, 3][i]} className="min-w-0">
-            {e && (
-              <>
-                <p className="stencil text-4xl sm:text-6xl">{e.rank}</p>
-                <p className="break-words font-bold sm:text-2xl">{e.nickname}</p>
-                <p className="tabular-nums text-ink-soft">{e.score} points</p>
-              </>
-            )}
-          </li>
-        ))}
-      </ol>
-    </>
-  );
+/** Everyone walks to the platform they chose. Polls are anonymous, so there only the counts are cast. */
+function revealScene(snap: HostSnapshot): Scene {
+  const options = snap.question!.options;
+  const correct = options.findIndex((o) => o.id === snap.correctOptionId);
+  const players = snap.quiz.polling
+    ? options.flatMap((o, pad) => Array.from({ length: countFor(snap, o.id) }, (_, i) => ({ id: `${o.id}:${i}`, color: blockColor(o.color), pad })))
+    : snap.leaderboard.map((e) => {
+        const pad = options.findIndex((o) => o.id === snap.picks?.[e.participantId]);
+        return { ...person(e), pad: pad < 0 ? null : pad };
+      });
+  return { mode: "bins", players, correct: correct < 0 ? null : correct, pads: options.map((o, i) => ({ label: letter(i), color: blockColor(o.color) })) };
+}
+
+/** Reactions fade after a few seconds. */
+function useRecent(all: HostSnapshot["reactions"]) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!all) return;
+    const tick = () => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const later = setTimeout(tick, 4100);
+    return () => {
+      clearTimeout(first);
+      clearTimeout(later);
+    };
+  }, [all]);
+  return Object.fromEntries(Object.entries(all ?? {}).flatMap(([id, r]) => (now - r.at < 4000 ? [[id, r.text]] : [])));
+}
+
+function sayAll(scene: Scene, say: (p: Player) => Player): Scene {
+  return scene.mode === "bins" ? { ...scene, players: scene.players.map((p) => ({ ...say(p), pad: p.pad })) } : scene;
 }
 
 /** Sounds follow the room: arrivals, the last five seconds, the reveal, the finish. */

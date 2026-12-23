@@ -30,7 +30,20 @@ export function useEventStream<T>(url: string | null): {
         const parsed = JSON.parse(e.data);
         if (parsed && typeof parsed === "object" && "tick" in parsed) {
           setData((prev) =>
-            prev ? ({ ...prev, answeredCount: parsed.tick } as T) : prev,
+            {
+            if (!prev) return prev;
+            const ids = (prev as { answeredIds?: string[] }).answeredIds ?? [];
+            return { ...prev, answeredCount: parsed.tick, ...(parsed.by && { answeredIds: [...ids, parsed.by] }) } as T;
+          },
+          );
+        } else if (parsed && typeof parsed === "object" && "reaction" in parsed) {
+          setData((prev) =>
+            prev
+              ? ({
+                  ...prev,
+                  reactions: { ...(prev as { reactions?: object }).reactions, [parsed.by]: { text: parsed.reaction, at: Date.now() } },
+                } as T)
+              : prev,
           );
         } else if (
           parsed &&

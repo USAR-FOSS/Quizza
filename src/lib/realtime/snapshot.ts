@@ -171,6 +171,8 @@ export async function buildSnapshots(
   let tallies: RevealTally[] = [];
   let totalAnswers = 0;
   let answeredCount = 0;
+  let answeredIds: string[] = [];
+  let picks: Record<string, string> = {};
   let textValues: string[] = [];
   let numberAverage: number | null = null;
 
@@ -199,6 +201,7 @@ export async function buildSnapshots(
 
     const ans = await db
       .select({
+        participantId: answers.participantId,
         optionId: answers.optionId,
         textValue: answers.textValue,
         numberValue: answers.numberValue,
@@ -211,6 +214,10 @@ export async function buildSnapshots(
         ),
       );
     answeredCount = ans.length;
+    if (!settings.polling) {
+      answeredIds = ans.map((a) => a.participantId);
+      if (phase === "reveal") picks = Object.fromEntries(ans.flatMap((a) => (a.optionId ? [[a.participantId, a.optionId]] : [])));
+    }
     textValues = ans.flatMap((a) => (a.textValue ? [a.textValue] : []));
     const numbers = ans.flatMap((a) =>
       a.numberValue == null ? [] : [a.numberValue],
@@ -275,6 +282,8 @@ export async function buildSnapshots(
     ...player,
     leaderboard, // host always sees standings
     answeredCount,
+    answeredIds,
+    picks,
     correctOptionId,
   };
 

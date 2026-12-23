@@ -1,5 +1,6 @@
 "use client";
 
+import { useVerdict } from "@/components/stage/stage";
 import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -32,6 +33,7 @@ import { WordCloud } from "@/components/ui/word-cloud";
 import { AvatarChoice } from "@/components/ui/avatar-choice";
 import { uploadImage } from "@/lib/upload-client";
 import { LobbyCrowd } from "./lobby-crowd";
+import { Reactions } from "./reactions";
 import { SoundToggle, useSound } from "@/components/stage/sound-toggle";
 import { QuizCover, RoomTheme } from "./room-theme";
 import { TeamPicker } from "./team-picker";
@@ -275,7 +277,9 @@ function Connected({ code, me }: { code: string; me: Identity }) {
 
   // A live room only says who was right at the reveal, so the phone keeps its own run.
   const correctNow = snap?.phase === "reveal" ? (snap.reveal?.correctOptionId ?? null) : null;
-  const verdict = q && correctNow && picks[q.id] ? picks[q.id] === correctNow : null;
+  // The wall keeps the room waiting before it gives the answer; the phone does not spoil it.
+  const shown = useVerdict(snap?.phase === "reveal" ? (q?.id ?? null) : null);
+  const verdict = q && shown && correctNow && picks[q.id] ? picks[q.id] === correctNow : null;
   if (q && verdict !== null && streak.questionId !== q.id)
     setStreak({ questionId: q.id, run: verdict ? streak.run + 1 : 0 });
   const played = useRef("");
@@ -376,6 +380,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
 
           {snap.phase === "reveal" && q && (
             <RevealLive
+              shown={shown}
               key={`r-${q.id}`}
               snap={snap}
               result={results[q.id] ?? null}
@@ -395,6 +400,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
             />
           )}
         </AnimatePresence>
+        {snap.phase !== "question" && <Reactions code={code} token={me.clientToken} />}
         <div className="mt-8"><AudienceQna code={code} clientToken={me.clientToken} /></div>
       </main>
     </RoomTheme>
@@ -644,7 +650,9 @@ function RevealLive({
   meId,
   verdict,
   run,
+  shown,
 }: {
+  shown: boolean;
   snap: PlayerSnapshot;
   result: AnswerResult | null;
   meId: string;
@@ -655,6 +663,13 @@ function RevealLive({
   const correctId = snap.reveal?.correctOptionId ?? null;
   const right = correctId !== null && result?.revealed ? result.isCorrect : verdict;
   const mine = snap.leaderboard.find((e) => e.participantId === meId);
+
+  if (correctId !== null && !shown)
+    return (
+      <p role="status" className="stencil py-24 text-center text-5xl">
+        Eyes on the big screen
+      </p>
+    );
 
   return (
     <motion.div

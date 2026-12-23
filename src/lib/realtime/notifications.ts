@@ -88,7 +88,7 @@ export async function resetAnswerCounter(
  * a full-room snapshot for every answer in a burst. Postgres remains authoritative
  * and is used for the initial/reconnected snapshot.
  */
-export function scheduleAnswerCount(sessionId: string, questionId: string) {
+export function scheduleAnswerCount(sessionId: string, questionId: string, by?: string) {
   void (async () => {
     let count: number;
     if (usesRedisRealtime()) {
@@ -112,6 +112,6 @@ export function scheduleAnswerCount(sessionId: string, questionId: string) {
         );
       count = dbCount;
     }
-    await publish(sessionId, { kind: "tick", answeredCount: count });
+    await publish(sessionId, { kind: "tick", answeredCount: count, by });
   })().catch((err) => console.error("[realtime] answers", err));
 }

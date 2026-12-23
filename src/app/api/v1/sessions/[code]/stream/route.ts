@@ -106,7 +106,9 @@ export async function GET(req: NextRequest, { params }: Ctx) {
           else sendState(state);
         } else if (event.kind === "tick" && role === "host") {
           if (initializing) latestTick = event.answeredCount;
-          else send({ tick: event.answeredCount });
+          else send({ tick: event.answeredCount, by: event.by });
+        } else if (event.kind === "reaction") {
+          if (role === "host" && !initializing) send({ reaction: event.reaction, by: event.by });
         } else if (event.kind === "participant_changed") {
           if (!initializing && role === "player" && playerPhase !== "lobby") return;
           const rosterEvent = {

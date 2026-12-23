@@ -3,14 +3,9 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { Button } from "@/components/ui/button";
 import { JoinCard } from "@/components/landing/join-card";
-import { LandingCrowd } from "@/components/landing/crowd";
+import { LandingCrowd, LandingRound } from "@/components/landing/crowd";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 
-const round = [
-  ["Ask", "Your question fills the wall. Phones turn into four big buttons."],
-  ["Lock in", "Every answer makes a block jump on the floor, so the room can see who is still thinking."],
-  ["Reveal", "The blocks sort into piles. The wrong piles drop through the floor."],
-] as const;
 
 const inside = [
   ["Ways to ask", "Multiple choice, true or false, typed answers, polls, word clouds, scales and open text."],
@@ -48,14 +43,9 @@ export default function Home() {
 
         <section id="how-it-works" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <h2 className="stencil text-6xl sm:text-7xl">One round</h2>
-          <ol className="mt-8 border-t-4 border-ink">
-            {round.map(([name, text]) => (
-              <li key={name} className="grid gap-2 border-b-2 border-ink/20 py-6 sm:grid-cols-[18rem_1fr] sm:items-baseline">
-                <span className="stencil text-5xl text-grape">{name}</span>
-                <span className="max-w-xl text-xl">{text}</span>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-8">
+            <LandingRound />
+          </div>
         </section>
 
         <section className="bg-[#43247a] text-[#fbf4ff]">

@@ -1115,7 +1115,7 @@ export async function submitAnswer(
 
   // live: tell the host how many have answered this question (host connection only)
   if (s.mode === "live") {
-    scheduleAnswerCount(s.id, q.id);
+    scheduleAnswerCount(s.id, q.id, settings.polling ? undefined : participant.id);
   }
 
   // reveal gating: only return correctness when the quiz reveals it per-question.
