@@ -56,7 +56,10 @@ export async function registerAction(input: unknown): Promise<Result> {
       name: parsed.data.name || email.split("@")[0],
       passwordHash: await hashPassword(parsed.data.password),
     })
+    // Two submits at once both pass the lookup above.
+    .onConflictDoNothing()
     .returning();
+  if (!u) return { error: "An account with that email already exists" };
   if (mailEnabled()) {
     // Verification is offered, not required: a mail outage must not block sign-up.
     const token = await issueAccountToken(u.id, "verify_email");

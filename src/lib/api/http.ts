@@ -44,6 +44,19 @@ export async function readBoundedJson(
   req: NextRequest | Request,
   maxBytes: number = DEFAULT_MAX_JSON_BYTES,
 ): Promise<unknown> {
+  const text = await readBoundedText(req, maxBytes);
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new HttpError(400, "invalid_json", "Request body must be valid JSON");
+  }
+}
+
+/** The raw body, for signed payloads; same hard limit. */
+export async function readBoundedText(
+  req: NextRequest | Request,
+  maxBytes: number = DEFAULT_MAX_JSON_BYTES,
+): Promise<string> {
   const contentLength = req.headers.get("content-length");
   if (contentLength) {
     const len = parseInt(contentLength, 10);
@@ -73,11 +86,7 @@ export async function readBoundedJson(
         `Request body exceeds maximum size of ${maxBytes} bytes`,
       );
     }
-    try {
-      return JSON.parse(text);
-    } catch {
-      throw new HttpError(400, "invalid_json", "Request body must be valid JSON");
-    }
+    return text;
   }
 
   const reader = req.body.getReader();
@@ -124,12 +133,7 @@ export async function readBoundedJson(
     offset += chunk.byteLength;
   }
 
-  const text = new TextDecoder("utf-8", { fatal: false }).decode(allBytes);
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new HttpError(400, "invalid_json", "Request body must be valid JSON");
-  }
+  return new TextDecoder("utf-8", { fatal: false }).decode(allBytes);
 }
 
 /** Parse and validate a JSON body against a zod schema, enforcing byte limits or throwing HttpError. */
@@ -180,6 +184,16 @@ export function bearerToken(req: NextRequest): string | null {
   return header.slice(7).trim() || null;
 }
 
+/** Postgres refusing a value the caller sent: a malformed id (22P02) or a NUL byte (22021). */
+function isBadInput(err: unknown): boolean {
+  for (let e = err, depth = 0; e && typeof e === "object" && depth < 5; depth++) {
+    const { code, cause } = e as { code?: unknown; cause?: unknown };
+    if (code === "22P02" || code === "22021") return true;
+    e = cause;
+  }
+  return false;
+}
+
 type Handler<C> = (req: NextRequest, ctx: C) => Promise<Response>;
 
 /** Reuse a sane caller-supplied id so a proxy log and ours can be joined. */
@@ -198,6 +212,8 @@ export function handle<C>(fn: Handler<C>): Handler<C> {
     } catch (err) {
       if (err instanceof HttpError) {
         res = errorResponse(err.status, err.code, err.message, err.details);
+      } else if (isBadInput(err)) {
+        res = errorResponse(400, "invalid_input", "That id or text is not valid");
       } else {
         // Path only: query strings carry stream tokens. No bodies or headers.
         console.error(JSON.stringify({

@@ -127,6 +127,13 @@
       "when": 1798039984854,
       "tag": "0017_furry_captain_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798045783548,
+      "tag": "0018_rapid_sunset_bain",
+      "breakpoints": true
     }
   ]
 }

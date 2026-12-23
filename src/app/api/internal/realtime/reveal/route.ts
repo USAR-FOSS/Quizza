@@ -1,4 +1,5 @@
 import { Receiver } from "@upstash/qstash";
+import { readBoundedText } from "@/lib/api/http";
 import { revealDueQuestion } from "@/lib/realtime/reveal";
 import type { RevealJob } from "@/lib/realtime/reveal";
 
@@ -12,8 +13,14 @@ function receiver(): Receiver {
 
 export async function POST(request: Request) {
   const signature = request.headers.get("Upstash-Signature");
-  const body = await request.text();
   if (!signature) return new Response("Missing QStash signature", { status: 401 });
+  // Read only after the cheap check, and never more than a reveal job could be.
+  let body: string;
+  try {
+    body = await readBoundedText(request, 4096);
+  } catch {
+    return new Response("Invalid reveal job", { status: 400 });
+  }
 
   try {
     const appUrl = process.env.APP_URL?.replace(/\/$/, "");

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql,
+import { and, asc, desc, eq, isNotNull, isNull, ne, sql,
   getTableColumns,
 } from "drizzle-orm";
 import { db } from "@/lib/db";
@@ -207,10 +207,12 @@ async function getSessionRow(code: string): Promise<SessionRow | undefined> {
     row.closesAt &&
     Date.now() > row.closesAt.getTime()
   ) {
-    await db
+    const ended = await db
       .update(sessions)
       .set({ status: "ended", endedAt: new Date() })
-      .where(eq(sessions.id, row.id));
+      .where(and(eq(sessions.id, row.id), ne(sessions.status, "ended")))
+      .returning({ id: sessions.id });
+    if (ended.length) emitSessionWebhook(row.id, "session.ended");
     return { ...row, status: "ended", endedAt: new Date() };
   }
   return row;
@@ -1362,6 +1364,8 @@ export async function getParticipantReview(
   const policy = revealPolicy(settings);
 
   // Compute rank among all participants
+  // Scores move as answers arrive, so a running round must not be ranked or counted.
+  const boardVisible = canShowLeaderboard(settings, over) && (over || (s.mode === "live" && s.revealed));
   const allParts = await db
     .select({ id: participants.id, score: participants.score })
     .from(participants)
@@ -1371,7 +1375,7 @@ export async function getParticipantReview(
   const rankIdx = allParts.findIndex((item) => item.id === p.id);
   // A hidden leaderboard must not leak through the scorecard.
   const rank =
-    !isHost && !canShowLeaderboard(settings, over)
+    !isHost && (!canShowLeaderboard(settings, over) || (s.mode === "live" && !over && !s.revealed))
       ? null
       : rankIdx !== -1
         ? rankIdx + 1
@@ -1401,7 +1405,11 @@ export async function getParticipantReview(
   let totalResponseMs = 0;
   let responseCount = 0;
 
-  const qs = quiz?.questions ?? [];
+  // The order the room played, or "earlier question" would mean a future one.
+  const qs = s.mode === "live" && settings.shuffleQuestions
+    ? seededShuffle(quiz?.questions ?? [], `live:${s.id}`)
+    : (quiz?.questions ?? []);
+  let hiddenPoints = 0;
   const currentLiveIdx = s.mode === "live" && s.currentQuestionId
     ? qs.findIndex((item) => item.id === s.currentQuestionId)
     : -1;
@@ -1429,6 +1437,7 @@ export async function getParticipantReview(
       answered,
     });
 
+    if (!canDisclose) hiddenPoints += a?.points ?? 0;
     if (canDisclose && a?.isCorrect) {
       correctCount++;
     }
@@ -1454,8 +1463,8 @@ export async function getParticipantReview(
       pointsAwarded: canDisclose ? (a ? a.points : 0) : null,
       responseMs: a?.responseMs ?? null,
       powerup: a?.powerup ?? null,
-      attackStolen: a?.attackStolen ?? 0,
-      attackBlocked: a?.attackBlocked ?? false,
+      attackStolen: canDisclose ? (a?.attackStolen ?? 0) : 0,
+      attackBlocked: canDisclose ? (a?.attackBlocked ?? false) : false,
     };
   });
 
@@ -1470,7 +1479,7 @@ export async function getParticipantReview(
       teamName: p.teamName,
       avatarColor: p.avatarColor,
       avatarUrl: p.avatarUrl,
-      score: p.score,
+      score: isHost || over || boardVisible ? p.score : Math.max(0, p.score - hiddenPoints),
       rank,
     },
     summary: {
@@ -1481,7 +1490,10 @@ export async function getParticipantReview(
       avgResponseMs,
       powerupsUsed,
     },
-    breakdown,
+    // A live player never gets questions the room has not reached.
+    breakdown: isHost || over || s.mode !== "live"
+      ? breakdown
+      : breakdown.filter((item) => item.index <= currentLiveIdx),
   };
 }
 

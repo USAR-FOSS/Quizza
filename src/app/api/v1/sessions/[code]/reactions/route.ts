@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { handle, json, HttpError } from "@/lib/api/http";
+import { handle, json, HttpError, readBoundedJson } from "@/lib/api/http";
 import { resolveSession, getParticipantByToken } from "@/lib/sessions";
 import { publish } from "@/lib/realtime/bus";
 import { rateLimit } from "@/lib/rate-limit";
@@ -12,7 +12,7 @@ const body = z.object({ reaction: z.enum(REACTIONS) });
 /** A player reacts; only the host screen hears it. Nothing is stored. */
 export const POST = handle<Ctx>(async (req: NextRequest, { params }) => {
   const token = req.headers.get("x-client-token");
-  const parsed = body.safeParse(await req.json().catch(() => null));
+  const parsed = body.safeParse(await readBoundedJson(req, 1024).catch(() => null));
   if (!parsed.success) throw new HttpError(422, "invalid_reaction", "Pick one of the listed reactions");
   const { code } = await params;
   const session = await resolveSession(code);

@@ -196,6 +196,7 @@ export const sessions = pgTable(
       .where(sql`${t.status} <> 'ended'`),
     index("sessions_code_created_idx").on(t.code, desc(t.createdAt)),
     index("sessions_quiz_idx").on(t.quizId),
+    index("sessions_class_idx").on(t.classId),
   ],
 );
 
@@ -330,7 +331,7 @@ export const uploads = pgTable("uploads", {
   createdAt: timestamp("created_at", { withTimezone: true })
     .defaultNow()
     .notNull(),
-});
+}, (t) => [index("uploads_quiz_idx").on(t.quizId), index("uploads_participant_idx").on(t.participantId)]);
 
 /* ------------------------------------------------------------------ *
  *  relations (for drizzle's relational query API)
@@ -472,7 +473,7 @@ export const enrollments = pgTable(
     extraTimePct: integer("extra_time_pct").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.classId, t.userId] })],
+  (t) => [primaryKey({ columns: [t.classId, t.userId] }), index("enrollments_user_idx").on(t.userId)],
 );
 
 /* moderated audience questions for one room */
@@ -495,7 +496,7 @@ export const audienceVotes = pgTable(
     questionId: uuid("question_id").notNull().references(() => audienceQuestions.id, { onDelete: "cascade" }),
     participantId: uuid("participant_id").notNull().references(() => participants.id, { onDelete: "cascade" }),
   },
-  (t) => [primaryKey({ columns: [t.questionId, t.participantId] })],
+  (t) => [primaryKey({ columns: [t.questionId, t.participantId] }), index("audience_votes_participant_idx").on(t.participantId)],
 );
 
 /* the owner's own model provider; the key is sealed and never sent back */

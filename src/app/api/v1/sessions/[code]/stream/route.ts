@@ -131,7 +131,8 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       req.signal.addEventListener("abort", abort, { once: true });
       detachAbort = () => req.signal.removeEventListener("abort", abort);
       detachReconnect = onRedisSubscriberReconnect(abort);
-      if (req.signal.aborted) {
+      // A cancel during the subscribe above ran cleanup before there was anything to undo.
+      if (closed || req.signal.aborted) {
         abort();
         return;
       }
