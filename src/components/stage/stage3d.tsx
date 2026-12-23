@@ -21,7 +21,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { layout, VERDICT_MS, type Layout, type Scene } from "@/lib/stage-layout";
-import { CAPACITY, makeCast } from "./cast";
+import { castParts, DROPPED, HAPPY, makeCast, poseCast, type Pose } from "./cast";
 import { NameTag, TAG_LIMIT, Still } from "./still";
 
 type Body = { x: number; y: number; z: number; vy: number; wait: number };
@@ -29,7 +29,6 @@ const HATS = ["#ffc64d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
 const CONFETTI = 260;
 // Each phase mounts its own stage, so where everyone stood is kept here: they walk on, not drop in again.
 const stood = new Map<string, Body>();
-const WHITE = new Color(0xffffff);
 
 /** The room as a lit stage: one character per player, platforms for answers and places. */
 export default function Stage3D({
@@ -85,7 +84,7 @@ export default function Stage3D({
     world.add(sky, sun, sun.target, spot, spot.target, floor);
 
     const cast = makeCast();
-    const parts = [cast.body, cast.fold, cast.feet, cast.hands, ...cast.faces, ...cast.hats];
+    const parts = castParts(cast);
     world.add(...parts);
     const confetti = new InstancedMesh(new PlaneGeometry(0.16, 0.1), new MeshStandardMaterial({ side: DoubleSide }), CONFETTI);
     confetti.count = 0;
@@ -95,7 +94,6 @@ export default function Stage3D({
     const boxGeometry = new BoxGeometry(1, 1, 1);
     let pads: Mesh<BoxGeometry, MeshStandardMaterial>[] = [];
     const bodies = new Map<string, Body>();
-    const dummy = new Object3D();
     const limb = new Object3D();
     const color = new Color();
     const point = new Vector3();
@@ -222,14 +220,10 @@ export default function Stage3D({
         pad.position.y = lost ? (still ? p.y - 0.35 : p.y - sinking) : p.y;
       });
 
-      let n = 0;
-      let feet = 0;
-      let hands = 0;
-      const faces = [0, 0, 0, 0, 0, 0];
-      const hats = [0, 0, 0];
+      const poses: Pose[] = [];
       for (const a of target.actors) {
         const b = bodies.get(a.id);
-        if (!b || n >= CAPACITY) continue;
+        if (!b) continue;
         b.x += (a.x - b.x) * ease;
         b.z += (a.z - b.z) * ease;
         const lost = verdict && next.mode === "bins" && a.pad >= 0 && a.pad !== next.correct;
@@ -245,51 +239,13 @@ export default function Stage3D({
           }
         } else b.y = floorY;
 
-        const phase = (a.variant % 628) / 100;
-        const bob = still ? 0 : Math.sin(t * (1.6 + (a.variant % 5) / 10) + phase) * 0.035;
-        const s = a.size * (0.94 + (a.variant % 7) / 50);
-        dummy.position.set(b.x, b.y + (0.62 + bob) * s, b.z);
-        dummy.rotation.set(0, Math.sin(phase) * 0.22, still ? Math.sin(phase * 3) * 0.05 : Math.sin(t * 1.3 + phase) * 0.06);
-        dummy.scale.setScalar(s);
-        dummy.updateMatrix();
-        cast.body.setMatrixAt(n, dummy.matrix);
-        cast.body.setColorAt(n, color.set(a.color));
-        cast.fold.setMatrixAt(n, dummy.matrix);
-        cast.fold.setColorAt(n, color.set(a.color).lerp(WHITE, 0.65));
-
-        const mood = winner ? 4 : lost ? 5 : a.variant % 4;
-        const attach = (mesh: InstancedMesh, i: number, x: number, y: number, z: number, roll = 0) => {
-          limb.position.set(x, y, z);
-          limb.rotation.set(0, 0, roll);
-          limb.updateMatrix();
-          limb.matrix.premultiply(dummy.matrix);
-          mesh.setMatrixAt(i, limb.matrix);
-        };
-        attach(cast.faces[mood], faces[mood]++, -0.02, -0.03, 0.19);
-        for (const side of [-1, 1]) {
-          attach(cast.feet, feet, side * 0.22, -0.55 - bob, 0.06);
-          cast.feet.setColorAt(feet++, color.set(0x201c35));
-          const up = winner || (lost && !still);
-          attach(cast.hands, hands, side * 0.56, up ? 0.18 : -0.12, 0, side * (up ? -0.8 : 0.5));
-          cast.hands.setColorAt(hands++, color.set(0x201c35));
-        }
-        const hat = (a.variant >>> 4) % 5; // two in five go bare-headed
-        if (hat < 3) {
-          const i = hats[hat]++;
-          attach(cast.hats[hat], i, hat === 2 ? -0.18 : -0.12, hat === 2 ? 0.56 : 0.48, 0, hat === 0 ? 0.18 : 0);
-          cast.hats[hat].setColorAt(i, color.set(HATS[(a.variant >>> 8) % HATS.length]));
-        }
-        n++;
+        poses.push({
+          x: b.x, y: b.y, z: b.z, size: a.size, color: a.color, variant: a.variant,
+          mood: winner ? HAPPY : lost ? DROPPED : a.variant % 4,
+          armsUp: winner || (lost && !still),
+        });
       }
-      cast.body.count = cast.fold.count = n;
-      cast.feet.count = feet;
-      cast.hands.count = hands;
-      cast.faces.forEach((m, i) => (m.count = faces[i]));
-      cast.hats.forEach((m, i) => (m.count = hats[i]));
-      for (const m of parts) {
-        m.instanceMatrix.needsUpdate = true;
-        if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      }
+      poseCast(cast, poses, still ? null : t);
 
       confetti.count = next.mode === "podium" && !still && since > 1200 ? CONFETTI : 0;
       for (let i = 0; i < confetti.count; i++) {

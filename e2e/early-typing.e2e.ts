@@ -24,10 +24,9 @@ test("text typed before the page has loaded is kept in every kind of form", asyn
   await page.unrouteAll();
 
   release = await slowly(page, "/");
-  const digits = page.getByLabel(/^Code digit/);
-  for (const [i, d] of [..."123456"].entries()) await digits.nth(i).fill(d);
+  await page.getByLabel("Room code").fill("123456");
   release();
-  await page.getByRole("button", { name: "Let me in" }).click();
+  await page.getByRole("button", { name: "Join", exact: true }).click();
   await page.waitForURL("**/play/123456");
   await page.unrouteAll();
 

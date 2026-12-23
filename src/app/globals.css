@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* a phone held sideways */
+@custom-variant sideways (@media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px));
 
 /* ------------------------------------------------------------------ *
  *  quizza design system: soft paper, candy colour, ink outlines and
@@ -236,12 +238,6 @@ input[type="file"]::file-selector-button {
 @utility bg-dots {
   background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1.4px, transparent 1.4px);
   background-size: 22px 22px;
-}
-.hero-grid {
-  background-image: linear-gradient(#201c350a 1px, transparent 1px), linear-gradient(90deg, #201c350a 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to right, transparent, #000), linear-gradient(#000 60%, transparent);
-  mask-composite: intersect;
 }
 
 /* headings: chunky and tight */

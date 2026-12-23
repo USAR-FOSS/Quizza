@@ -3,12 +3,14 @@ import {
   BufferGeometry,
   CanvasTexture,
   CapsuleGeometry,
+  Color,
   ConeGeometry,
   ExtrudeGeometry,
   InstancedMesh,
   Material,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  Object3D,
   PlaneGeometry,
   Shape,
   SphereGeometry,
@@ -111,3 +113,69 @@ export function makeCast() {
     textures,
   };
 }
+
+const HATS = ["#ffc64d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
+export const HAPPY = 4;
+export const DROPPED = 5;
+/** Where one character is this frame. Moods 0-3 are personalities; see HAPPY and DROPPED. */
+export type Pose = { x: number; y: number; z: number; size: number; color: string; variant: number; mood: number; armsUp: boolean; turn?: number };
+
+const dummy = new Object3D();
+const limb = new Object3D();
+const color = new Color();
+const white = new Color(0xffffff);
+const ink = new Color(0x201c35);
+
+/** Writes every character into the instanced meshes. `t` is null for a picture that stands still. */
+export function poseCast(cast: ReturnType<typeof makeCast>, poses: Pose[], t: number | null) {
+  let n = 0;
+  let feet = 0;
+  let hands = 0;
+  const faces = [0, 0, 0, 0, 0, 0];
+  const hats = [0, 0, 0];
+  const attach = (mesh: InstancedMesh, i: number, x: number, y: number, z: number, roll = 0) => {
+    limb.position.set(x, y, z);
+    limb.rotation.set(0, 0, roll);
+    limb.updateMatrix();
+    limb.matrix.premultiply(dummy.matrix);
+    mesh.setMatrixAt(i, limb.matrix);
+  };
+  for (const p of poses.slice(0, CAPACITY)) {
+    const phase = (p.variant % 628) / 100;
+    const bob = t === null ? 0 : Math.sin(t * (1.6 + (p.variant % 5) / 10) + phase) * 0.035;
+    const s = p.size * (0.94 + (p.variant % 7) / 50);
+    dummy.position.set(p.x, p.y + (0.62 + bob) * s, p.z);
+    dummy.rotation.set(0, Math.sin(phase) * 0.22 + (p.turn ?? 0), t === null ? Math.sin(phase * 3) * 0.05 : Math.sin(t * 1.3 + phase) * 0.06);
+    dummy.scale.setScalar(s);
+    dummy.updateMatrix();
+    cast.body.setMatrixAt(n, dummy.matrix);
+    cast.body.setColorAt(n, color.set(p.color));
+    cast.fold.setMatrixAt(n, dummy.matrix);
+    cast.fold.setColorAt(n, color.set(p.color).lerp(white, 0.65));
+    attach(cast.faces[p.mood], faces[p.mood]++, -0.02, -0.03, 0.19);
+    for (const side of [-1, 1]) {
+      attach(cast.feet, feet, side * 0.22, -0.55 - bob, 0.06);
+      cast.feet.setColorAt(feet++, ink);
+      attach(cast.hands, hands, side * 0.56, p.armsUp ? 0.18 : -0.12, 0, side * (p.armsUp ? -0.8 : 0.5));
+      cast.hands.setColorAt(hands++, ink);
+    }
+    const hat = (p.variant >>> 4) % 5; // two in five go bare-headed
+    if (hat < 3) {
+      const i = hats[hat]++;
+      attach(cast.hats[hat], i, hat === 2 ? -0.18 : -0.12, hat === 2 ? 0.56 : 0.48, 0, hat === 0 ? 0.18 : 0);
+      cast.hats[hat].setColorAt(i, color.set(HATS[(p.variant >>> 8) % HATS.length]));
+    }
+    n++;
+  }
+  cast.body.count = cast.fold.count = n;
+  cast.feet.count = feet;
+  cast.hands.count = hands;
+  cast.faces.forEach((m, i) => (m.count = faces[i]));
+  cast.hats.forEach((m, i) => (m.count = hats[i]));
+  for (const m of castParts(cast)) {
+    m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+}
+
+export const castParts = (cast: ReturnType<typeof makeCast>) => [cast.body, cast.fold, cast.feet, cast.hands, ...cast.faces, ...cast.hats];
