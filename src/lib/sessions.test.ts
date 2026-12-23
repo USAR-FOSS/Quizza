@@ -76,6 +76,7 @@ const session = {
   currentQuestionId: "question",
   revealed: false,
   questionStartedAt: new Date(),
+  extensionSec: 0,
   closesAt: null,
 };
 

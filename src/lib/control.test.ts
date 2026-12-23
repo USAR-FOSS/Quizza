@@ -20,6 +20,9 @@ vi.mock("@/lib/db", () => {
           findFirst: vi.fn().mockImplementation(() => Promise.resolve(mocks.question)),
         },
       },
+      select: vi.fn().mockReturnValue({
+        from: () => ({ where: () => ({ orderBy: () => ({ limit: () => Promise.resolve([mocks.session]) }) }) }),
+      }),
       update: vi.fn().mockReturnValue({
         set: vi.fn().mockReturnValue({
           where: vi.fn().mockReturnValue({
@@ -62,6 +65,7 @@ describe("controlSession live host controls", () => {
       hostToken: "secret-host-token",
       currentQuestionId: "q-1",
       questionStartedAt: new Date(Date.now() - 5000),
+      extensionSec: 0,
     };
     mocks.question = {
       id: "q-1",
@@ -82,10 +86,11 @@ describe("controlSession live host controls", () => {
     const result = await controlSession("123456", "secret-host-token", "extend");
 
     expect(result).toEqual({ ok: true });
-    expect(mocks.scheduledReveal).toHaveBeenCalledTimes(1);
-    const scheduledCall = mocks.scheduledReveal.mock.calls[0];
-    const newStartedAt = new Date(scheduledCall[0].questionStartedAt).getTime();
-    expect(newStartedAt).toBe(originalStart + 15_000);
+    // The start stays put so speed scoring keeps measuring real time; only the deadline moves.
+    expect(mocks.scheduledReveal).toHaveBeenCalledWith(
+      expect.objectContaining({ questionStartedAt: new Date(originalStart).toISOString() }),
+      originalStart + (20 + 15) * 1000,
+    );
     expect(mocks.publishState).toHaveBeenCalledWith("session-1");
   });
 

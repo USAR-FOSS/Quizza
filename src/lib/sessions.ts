@@ -1,4 +1,6 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, sql,
+  getTableColumns,
+} from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   answers,
@@ -42,7 +44,16 @@ import type {
   SubmitAnswerBody,
 } from "@/lib/api/schemas";
 
-type SessionRow = typeof sessions.$inferSelect;
+// The snapshot blob stays out of the hot path; only its settings ride along.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { quizSnapshot: _quizSnapshot, ...columns } = getTableColumns(sessions);
+const sessionColumns = {
+  ...columns,
+  snapshotSettings: sql<QuizSettings | null>`${sessions.quizSnapshot}->'settings'`,
+};
+type SessionRow = Omit<typeof sessions.$inferSelect, "quizSnapshot"> & {
+  snapshotSettings?: QuizSettings | null;
+};
 
 /** Context the API routes gather from the request for the lib functions. */
 export type JoinContext = { userId: string | null; deviceId: string | null; oidcSubject?: string | null };
@@ -128,7 +139,7 @@ export async function validateQuizForLaunch(quizId: string): Promise<string[]> {
 
 /** Load a session's quiz settings bag. */
 async function sessionSettings(s: SessionRow): Promise<QuizSettings> {
-  if (s.quizSnapshot?.settings) return s.quizSnapshot.settings;
+  if (s.snapshotSettings) return s.snapshotSettings;
   const quiz = await db.query.quizzes.findFirst({
     where: eq(quizzes.id, s.quizId),
     columns: { settings: true },
@@ -158,10 +169,19 @@ function scheduledOpen(s: SessionRow): boolean {
   return now >= opens && now <= closes;
 }
 
+/** The launch-time copy of the quiz. Read on demand: it is too big for the hot path. */
+async function loadSnapshot(sessionId: string): Promise<QuizSnapshot | null> {
+  const [row] = await db
+    .select({ quizSnapshot: sessions.quizSnapshot })
+    .from(sessions)
+    .where(eq(sessions.id, sessionId));
+  return row?.quizSnapshot ?? null;
+}
+
 /** Most recent session for a code (codes are unique among non-ended runs). */
 async function getSessionRow(code: string): Promise<SessionRow | undefined> {
   const [row] = await db
-    .select()
+    .select(sessionColumns)
     .from(sessions)
     .where(eq(sessions.code, code))
     .orderBy(desc(sessions.createdAt))
@@ -449,7 +469,7 @@ export async function createSession(
 export async function getPublicSession(code: string) {
   const s = await requireSession(code);
   const quiz =
-    s.quizSnapshot ??
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
     (await db.query.quizzes.findFirst({
       where: eq(quizzes.id, s.quizId),
       columns: { title: true, coverIcon: true, theme: true, settings: true },
@@ -676,7 +696,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
   }
 
   const quiz =
-    s.quizSnapshot ??
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
     (await db.query.quizzes.findFirst({
       where: eq(quizzes.id, s.quizId),
       with: {
@@ -949,20 +969,21 @@ export async function submitAnswer(
   } else if (s.questionStartedAt) {
     responseMs = Date.now() - s.questionStartedAt.getTime();
   }
-  if (responseMs == null || responseMs > q.timeLimitSec * 1000 + 1000) {
+  const limitSec = q.timeLimitSec + (s.mode === "live" ? s.extensionSec : 0);
+  if (responseMs == null || responseMs > limitSec * 1000 + 1000) {
     throw new HttpError(
       409,
       "question_expired",
       "Time is up for this question",
     );
   }
-  responseMs = clampResponseMs(responseMs, q.timeLimitSec);
+  responseMs = clampResponseMs(responseMs, limitSec);
 
   const baseScore = computePoints({
     scorable: meta.scorable,
     isCorrect,
     basePoints: q.points,
-    timeLimitSec: q.timeLimitSec,
+    timeLimitSec: limitSec,
     responseMs,
     speedBonus: q.settings?.speedBonus ?? settings.speedBonus ?? false,
   });
@@ -983,7 +1004,8 @@ export async function submitAnswer(
           current.currentQuestionId !== q.id ||
           !current.questionStartedAt ||
           Date.now() >=
-            current.questionStartedAt.getTime() + q.timeLimitSec * 1000
+            current.questionStartedAt.getTime() +
+              (q.timeLimitSec + current.extensionSec) * 1000
         ) {
           throw new HttpError(
             409,
@@ -1075,7 +1097,7 @@ export async function getResults(code: string, ctx: ResultsContext) {
   const over = isSessionOver(s);
   const settings = await sessionSettings(s);
   const quiz =
-    s.quizSnapshot ??
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
     (await db.query.quizzes.findFirst({
       where: eq(quizzes.id, s.quizId),
       with: {
@@ -1205,7 +1227,7 @@ export async function exportCsv(
   }
 
   const quiz =
-    s.quizSnapshot ??
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
     (await db.query.quizzes.findFirst({
       where: eq(quizzes.id, s.quizId),
       with: {
@@ -1306,16 +1328,20 @@ export async function controlSession(
     });
     if (!question) throw new HttpError(404, "question_not_found", "Question not found");
 
-    const newStartedAt = new Date(s.questionStartedAt.getTime() + 15_000);
+    // Capped so a stuck button cannot hold the room forever.
+    if (s.extensionSec >= 120)
+      throw new HttpError(409, "extension_limit", "This round cannot be extended further");
+    const extensionSec = s.extensionSec + 15;
     const updated = await db
       .update(sessions)
-      .set({ questionStartedAt: newStartedAt })
+      .set({ extensionSec })
       .where(
         and(
           eq(sessions.id, s.id),
           eq(sessions.status, "active"),
           eq(sessions.revealed, false),
           eq(sessions.currentQuestionId, s.currentQuestionId),
+          eq(sessions.extensionSec, s.extensionSec),
         ),
       )
       .returning({ id: sessions.id });
@@ -1328,9 +1354,9 @@ export async function controlSession(
       {
         sessionId: s.id,
         questionId: s.currentQuestionId,
-        questionStartedAt: newStartedAt.toISOString(),
+        questionStartedAt: s.questionStartedAt.toISOString(),
       },
-      newStartedAt.getTime() + question.timeLimitSec * 1000,
+      s.questionStartedAt.getTime() + (question.timeLimitSec + extensionSec) * 1000,
     );
 
     await publishState(s.id);
@@ -1360,7 +1386,9 @@ export async function controlSession(
     if (
       !question ||
       !s.questionStartedAt ||
-      Date.now() < s.questionStartedAt.getTime() + question.timeLimitSec * 1000
+      Date.now() <
+        s.questionStartedAt.getTime() +
+          (question.timeLimitSec + s.extensionSec) * 1000
     )
       throw new HttpError(
         409,
@@ -1419,6 +1447,7 @@ export async function controlSession(
       status: "active",
       currentQuestionId: qrows[0].id,
       questionStartedAt: startedAt,
+      extensionSec: 0,
       revealed: false,
     };
   } else if (action === "next") {
@@ -1442,6 +1471,7 @@ export async function controlSession(
         status: "active",
         currentQuestionId: qrows[nextIdx].id,
         questionStartedAt: startedAt,
+        extensionSec: 0,
         revealed: false,
       };
     }

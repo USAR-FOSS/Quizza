@@ -172,6 +172,8 @@ export const sessions = pgTable(
     // scheduled mode: the window during which the quiz is open.
     opensAt: timestamp("opens_at", { withTimezone: true }),
     closesAt: timestamp("closes_at", { withTimezone: true }),
+    // host-granted extra seconds for the running round; reset on each new round
+    extensionSec: integer("extension_sec").notNull().default(0),
     // immutable frozen snapshot of the quiz at launch time
     quizSnapshot: jsonb("quiz_snapshot").$type<QuizSnapshot>(),
     createdAt: timestamp("created_at", { withTimezone: true })
