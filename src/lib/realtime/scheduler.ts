@@ -1,7 +1,5 @@
 import { Client } from "@upstash/qstash";
 import { createHash } from "node:crypto";
-import { db } from "@/lib/db";
-import { revealJobs } from "@/lib/db/schema";
 
 type RevealJob = {
   sessionId: string;
@@ -38,6 +36,8 @@ export async function scheduleReveal(job: RevealJob, deadlineMs: number) {
   if (process.env.REVEAL_SCHEDULER === "local") return { mode: "local" as const };
   // Any number of self-hosted processes, no hosted service: decision 0040.
   if (process.env.REVEAL_SCHEDULER === "postgres") {
+    // Loaded here so the other modes need no database settings.
+    const [{ db }, { revealJobs }] = await Promise.all([import("@/lib/db"), import("@/lib/db/schema")]);
     await db.insert(revealJobs).values({
       sessionId: job.sessionId,
       questionId: job.questionId,
