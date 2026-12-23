@@ -32,6 +32,7 @@ import { WordCloud } from "@/components/ui/word-cloud";
 import { AvatarChoice } from "@/components/ui/avatar-choice";
 import { uploadImage } from "@/lib/upload-client";
 import { LobbyCrowd } from "./lobby-crowd";
+import { SoundToggle, useSound } from "@/components/stage/sound-toggle";
 import { QuizCover, RoomTheme } from "./room-theme";
 import { TeamPicker } from "./team-picker";
 import { restorePlayerIdentity, savePlayerIdentity, type PlayerIdentity } from "@/lib/player-identity";
@@ -163,6 +164,9 @@ function Connected({ code, me }: { code: string; me: Identity }) {
   const [usedPowerups, setUsedPowerups] = useState<Powerup[]>([]);
   const [previousAnswers, setPreviousAnswers] = useState<string[]>([]);
   const startRef = useRef<number>(0);
+  const sound = useSound("player");
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const [streak, setStreak] = useState<{ questionId: string; run: number }>({ questionId: "", run: 0 });
 
   useEffect(() => {
     let left = false;
@@ -221,6 +225,8 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     if (!q || answeredFor === q.id) return;
     setAnsweredFor(q.id);
     setAnswerError("");
+    sound.cue("lock");
+    if (payload.optionId) setPicks((all) => ({ ...all, [q.id]: payload.optionId! }));
     try {
       const res = await api.submitAnswer(code, {
         questionId: q.id,
@@ -267,6 +273,18 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     }
   }
 
+  // A live room only says who was right at the reveal, so the phone keeps its own run.
+  const correctNow = snap?.phase === "reveal" ? (snap.reveal?.correctOptionId ?? null) : null;
+  const verdict = q && correctNow && picks[q.id] ? picks[q.id] === correctNow : null;
+  if (q && verdict !== null && streak.questionId !== q.id)
+    setStreak({ questionId: q.id, run: verdict ? streak.run + 1 : 0 });
+  const played = useRef("");
+  useEffect(() => {
+    if (!q || verdict === null || played.current === q.id) return;
+    played.current = q.id;
+    sound.cue(verdict ? "right" : "wrong");
+  });
+
   if (!snap) {
     return (
       <Screen>
@@ -309,6 +327,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
           {snap.quiz.title}
         </span>
         <span className="flex items-center gap-2">
+          <SoundToggle sound={sound} />
           <Avatar
             name={me.nickname}
             color={me.avatarColor}
@@ -361,6 +380,8 @@ function Connected({ code, me }: { code: string; me: Identity }) {
               snap={snap}
               result={results[q.id] ?? null}
               meId={me.participantId}
+              verdict={verdict}
+              run={streak.run}
             />
           )}
 
@@ -475,7 +496,7 @@ function QuestionLive({
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-label="Quiz progress" aria-valuenow={q.index + 1} aria-valuemin={0} aria-valuemax={q.total}>
         <div className="h-full rounded-full bg-mint transition-[width]" style={{ width: `${((q.index + 1) / q.total) * 100}%` }} />
       </div>
-      <h1 className="mt-6 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
+      <h1 className="stencil mt-6 text-4xl sm:text-5xl">
         {q.prompt}
       </h1>
       <QuestionMedia url={q.mediaUrl} />
@@ -525,20 +546,21 @@ function QuestionLive({
         >
           {q.options.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              {q.options.map((o) => (
+              {q.options.map((o, i) => (
                 <button
                   key={o.id}
                   onClick={() => setSelection({ optionId: o.id })}
                   aria-pressed={selection?.optionId === o.id}
                   className={cn(
-                    "flex min-h-16 items-center rounded-2xl border-2 border-ink px-4 py-3 text-left font-display text-lg font-bold text-white shadow-pop transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+                    "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-ink px-4 py-3 text-left text-xl font-bold shadow-pop transition-transform duration-100 active:translate-y-1 active:shadow-none",
                     COLOR_BG[(o.color as OptionColor) ?? "grape"] ?? "bg-grape",
                     COLOR_TEXT[(o.color as OptionColor) ?? "grape"] ??
                       "text-white",
                     selection?.optionId === o.id &&
-                      "scale-[1.01] ring-2 ring-white ring-offset-2 ring-offset-ink",
+                      "translate-y-1 shadow-none outline-4 outline-offset-2 outline-ink",
                   )}
                 >
+                  <span className="stencil text-4xl">{String.fromCharCode(65 + i)}</span>
                   {o.label}
                 </button>
               ))}
@@ -620,10 +642,14 @@ function RevealLive({
   snap,
   result,
   meId,
+  verdict,
+  run,
 }: {
   snap: PlayerSnapshot;
   result: AnswerResult | null;
   meId: string;
+  verdict: boolean | null;
+  run: number;
 }) {
   const q = snap.question!;
   const correctId = snap.reveal?.correctOptionId ?? null;
@@ -636,9 +662,18 @@ function RevealLive({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0 }}
     >
-      <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.2em] text-ink-soft">
-        Round {q.index + 1} · the room reveal
-      </p>
+      {!result?.revealed && verdict !== null && (
+        <div
+          role="status"
+          className={cn(
+            "mb-5 rounded-2xl border-2 border-[#16130f] px-4 py-8 text-center text-[#16130f] shadow-pop-lg",
+            verdict ? "bg-[#cbec52]" : "bg-[#ff8a66]",
+          )}
+        >
+          <p className="stencil text-6xl">{verdict ? "Got it" : "Not this one"}</p>
+          {verdict && run > 1 && <p className="mt-2 text-lg font-bold">{run} in a row</p>}
+        </div>
+      )}
       {snap.reveal?.explanation && (
         <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
       )}

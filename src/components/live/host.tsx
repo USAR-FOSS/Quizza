@@ -1,14 +1,17 @@
 "use client";
 
 import { AudienceQna } from "./qna";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import { Play, SkipForward, Square, Loader2, Users, Check, ClockPlus, FastForward, UserX, QrCode, Copy, Maximize2 } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { useEventStream } from "@/lib/use-event-stream";
 import type { HostSnapshot } from "@/lib/realtime/events";
-import { COLOR_BG, COLOR_TEXT, type OptionColor } from "@/lib/quiz-constants";
+import { COLOR_BG, COLOR_HEX, COLOR_TEXT, type OptionColor } from "@/lib/quiz-constants";
+import { Stage } from "@/components/stage/stage";
+import { SoundToggle, useSound } from "@/components/stage/sound-toggle";
+import type { Cue } from "@/lib/sound";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/site/logo";
 import { formatJoinCode } from "@/lib/codes";
@@ -31,6 +34,8 @@ export function Host({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  const sound = useSound("host");
 
   function copyJoinUrl() {
     if (!joinUrl) return;
@@ -59,6 +64,8 @@ export function Host({ code }: { code: string }) {
 
   const url = hostToken ? api.streamUrl(code, { host: hostToken }) : null;
   const { data: snap, connection } = useEventStream<HostSnapshot>(url);
+
+  useHostCues(snap, sound.cue);
 
   async function control(
     action: "start" | "reveal" | "next" | "end" | "extend" | "stop_timer",
@@ -165,6 +172,15 @@ export function Host({ code }: { code: string }) {
             <Users className="size-4" />
             {snap.participantCount}
           </span>
+          <SoundToggle sound={sound} />
+          <button
+            type="button"
+            onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
+            aria-label="Projector full screen"
+            className="hidden size-11 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink shadow-pop sm:flex"
+          >
+            <Maximize2 className="size-5" />
+          </button>
           {snap.phase !== "ended" && snap.phase !== "lobby" && (
             <button
               onClick={() => control("end")}
@@ -212,7 +228,7 @@ export function Host({ code }: { code: string }) {
         </Dialog>
       )}
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-5 py-8">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 py-6">
         {error && (
           <p
             role="alert"
@@ -248,36 +264,39 @@ export function Host({ code }: { code: string }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <div className="flex items-center justify-between font-display text-sm font-bold text-ink-soft">
-                <span>
-                  Round {q.index + 1} / {q.total}
+              <div className="flex items-end justify-between gap-4 font-bold">
+                <span className="text-lg text-ink-soft">
+                  Question {q.index + 1} of {q.total}
                 </span>
-                <span>
-                  {snap.answeredCount} / {snap.participantCount} answered
+                <span className="stencil text-4xl tabular-nums sm:text-6xl">
+                  {snap.answeredCount}
+                  <span className="text-ink-soft">/{snap.participantCount}</span> in
                 </span>
               </div>
-              <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
-                {q.prompt}
-              </h1>
+              <h1 className="stencil mt-4 text-[clamp(2.5rem,6vw,5.5rem)]">{q.prompt}</h1>
               <QuestionMedia url={q.mediaUrl} />
               {q.options.length > 0 && (
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {q.options.map((o) => (
+                  {q.options.map((o, i) => (
                     <div
                       key={o.id}
                       className={cn(
-                        "flex min-h-16 items-center rounded-2xl border-2 border-ink px-4 py-3 font-display text-lg font-bold text-white shadow-pop",
-                        COLOR_BG[(o.color as OptionColor) ?? "grape"] ??
-                          "bg-grape",
-                        COLOR_TEXT[(o.color as OptionColor) ?? "grape"] ??
-                          "text-white",
+                        "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-[#16130f] px-4 py-3 text-[clamp(1.25rem,2.4vw,2.25rem)] font-bold leading-tight",
+                        COLOR_BG[(o.color as OptionColor) ?? "grape"],
+                        COLOR_TEXT[(o.color as OptionColor) ?? "grape"],
                       )}
                     >
+                      <span className="stencil text-[1.8em]">{letter(i)}</span>
                       {o.label}
                     </div>
                   ))}
                 </div>
               )}
+              <Stage
+                className="h-[22vh] min-h-32"
+                label={`${snap.answeredCount} of ${snap.participantCount} players have answered`}
+                scene={{ mode: "crowd", colors: snap.leaderboard.map((e) => blockColor(e.avatarColor)), answered: snap.answeredCount }}
+              />
               <RoundClock
                 key={q.id}
                 startedAt={q.startedAt}
@@ -314,51 +333,49 @@ export function Host({ code }: { code: string }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
             >
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
-                {q.prompt}
-              </h1>
+              <h1 className="stencil text-[clamp(2rem,4vw,3.5rem)]">{q.prompt}</h1>
               <QuestionMedia url={q.mediaUrl} />
               {q.options.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  {q.options.map((o) => {
-                    const tally = snap.reveal?.tallies.find(
-                      (t) => t.optionId === o.id,
-                    );
+                <>
+                <Stage
+                  className="h-[40vh] min-h-56"
+                  label={`Answers: ${q.options.map((o) => `${o.label} ${snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0}`).join(", ")}`}
+                  scene={{
+                    mode: "bins",
+                    colors: [],
+                    correct: snap.correctOptionId ? q.options.findIndex((o) => o.id === snap.correctOptionId) : null,
+                    bins: q.options.map((o) => ({
+                      count: snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0,
+                      color: blockColor(o.color),
+                    })),
+                  }}
+                />
+                <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${q.options.length}, minmax(0, 1fr))` }}>
+                  {q.options.map((o, i) => {
+                    const count = snap.reveal?.tallies.find((t) => t.optionId === o.id)?.count ?? 0;
                     const total = snap.reveal?.totalAnswers ?? 0;
-                    const pct =
-                      total > 0
-                        ? Math.round(((tally?.count ?? 0) / total) * 100)
-                        : 0;
                     const correct = o.id === snap.correctOptionId;
                     return (
-                      <div key={o.id}>
-                        <div className="flex items-center justify-between text-sm font-semibold text-ink">
-                          <span className="flex items-center gap-1.5">
-                            {correct && (
-                              <Check
-                                className="size-4 text-mint"
-                                strokeWidth={3}
-                              />
-                            )}
-                            {o.label}
-                          </span>
-                          <span className="text-ink-soft">
-                            {tally?.count ?? 0} ({pct}%)
-                          </span>
-                        </div>
-                        <div className="mt-1 h-3 w-full overflow-hidden rounded-full border-2 border-ink bg-paper-2">
-                          <div
-                            className={cn(
-                              "h-full",
-                              correct ? "bg-mint" : "bg-grape",
-                            )}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
+                      <div
+                        key={o.id}
+                        className={cn(
+                          "rounded-2xl border-2 px-2 py-3 text-center",
+                          correct ? "border-[#16130f] text-[#16130f] " + COLOR_BG[(o.color as OptionColor) ?? "grape"] : "border-ink/30",
+                        )}
+                      >
+                        <p className="stencil text-4xl sm:text-6xl">
+                          {letter(i)} {count}
+                        </p>
+                        <p className="break-words font-bold leading-tight sm:text-xl">{o.label}</p>
+                        <p className="mt-1 flex items-center justify-center gap-1 text-sm font-bold">
+                          {correct && <Check className="size-4" strokeWidth={3} />}
+                          {correct ? "Correct" : total ? `${Math.round((count / total) * 100)}%` : "0%"}
+                        </p>
                       </div>
                     );
                   })}
                 </div>
+                </>
               )}
 
               <MiniBoard snap={snap} onKick={handleKick} />
@@ -405,9 +422,10 @@ export function Host({ code }: { code: string }) {
               exit={{ opacity: 0 }}
               className="text-center"
             >
-              <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
-                Session ended
+              <h1 className="stencil text-[clamp(3rem,8vw,6rem)]">
+                {snap.quiz.polling || !snap.leaderboard[0] ? "That is a wrap" : `${snap.leaderboard[0].nickname} takes it`}
               </h1>
+              {!snap.quiz.polling && snap.leaderboard.length > 0 && <Podium board={snap.leaderboard} />}
               <MiniBoard snap={snap} full onKick={handleKick} />
               <Link
                 href={`/results/${code}`}
@@ -451,7 +469,7 @@ function Lobby({
       className="text-center"
     >
       <QuizCover quiz={snap.quiz} />
-      <h1 className="mb-4 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="stencil mb-4 text-[clamp(2.5rem,7vw,5rem)]">
         {snap.quiz.title}
       </h1>
 
@@ -476,7 +494,7 @@ function Lobby({
           <p className="mt-0.5 break-all font-display text-base font-bold text-ink">
             {joinUrl}
           </p>
-          <p className="mt-2 font-mono text-[clamp(2.5rem,7vw,4rem)] font-extrabold tracking-wider text-ink">
+          <p className="stencil mt-2 text-[clamp(4rem,12vw,9rem)] tabular-nums text-ink">
             {formatJoinCode(code)}
           </p>
           <button
@@ -503,6 +521,11 @@ function Lobby({
         {snap.participantCount}{" "}
         {snap.participantCount === 1 ? "player" : "players"} joined
       </p>
+      <Stage
+        className="h-[28vh] min-h-40"
+        label={`${snap.participantCount} players on the floor`}
+        scene={{ mode: "crowd", colors: snap.onlineParticipants.map((p) => blockColor(p.avatarColor)), answered: 0 }}
+      />
       <LobbyCrowd players={snap.onlineParticipants} onKick={onKick} />
 
       <button
@@ -567,6 +590,66 @@ function MiniBoard({
       ))}
     </div>
   );
+}
+
+const letter = (i: number) => String.fromCharCode(65 + i);
+const blockColor = (color: string | null) => COLOR_HEX[color as OptionColor] ?? COLOR_HEX.grape;
+
+/** Second, first, third: three towers as tall as their scores. */
+function Podium({ board }: { board: HostSnapshot["leaderboard"] }) {
+  const places = [board[1], board[0], board[2]];
+  const best = Math.max(1, board[0].score);
+  return (
+    <>
+      <Stage
+        className="h-[34vh] min-h-48"
+        label="Podium"
+        scene={{
+          mode: "bins",
+          colors: [],
+          correct: null,
+          bins: places.map((e) => ({ count: e ? Math.max(4, Math.round((e.score / best) * 90)) : 0, color: blockColor(e?.avatarColor ?? null) })),
+        }}
+      />
+      <ol className="grid grid-cols-3 gap-2">
+        {places.map((e, i) => (
+          <li key={e?.participantId ?? i} value={[2, 1, 3][i]} className="min-w-0">
+            {e && (
+              <>
+                <p className="stencil text-4xl sm:text-6xl">{e.rank}</p>
+                <p className="break-words font-bold sm:text-2xl">{e.nickname}</p>
+                <p className="tabular-nums text-ink-soft">{e.score} points</p>
+              </>
+            )}
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
+/** Sounds follow the room: arrivals, the last five seconds, the reveal, the finish. */
+function useHostCues(snap: (HostSnapshot & { clockOffsetMs?: number }) | null, cue: (c: Cue) => void) {
+  const count = snap?.participantCount ?? 0;
+  const phase = snap?.phase;
+  const startedAt = snap?.question?.startedAt;
+  const seconds = snap?.question?.timeLimitSec ?? 0;
+  const offset = snap?.clockOffsetMs ?? 0;
+  const play = useEffectEvent(cue);
+
+  useEffect(() => {
+    if (phase === "lobby" && count > 0) play("join");
+  }, [count, phase]);
+  useEffect(() => {
+    if (phase === "reveal") play("reveal");
+    if (phase === "ended") play("win");
+  }, [phase]);
+  useEffect(() => {
+    if (phase !== "question" || !startedAt) return;
+    const left = Date.parse(startedAt) + seconds * 1000 - (Date.now() + offset);
+    const timers = [5, 4, 3, 2, 1].filter((n) => left > n * 1000).map((n) => setTimeout(() => play("tick"), left - n * 1000));
+    return () => timers.forEach(clearTimeout);
+  }, [phase, startedAt, seconds, offset]);
 }
 
 function Shell({ children }: { children: React.ReactNode }) {

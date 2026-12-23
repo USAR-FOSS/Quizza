@@ -18,12 +18,28 @@ export function useReducedMotionPref() {
   return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => true);
 }
 
-/** The animated floor, or nothing for people who asked for less motion. */
+/** The same blocks standing still, for people who asked for less motion. */
+function Still({ scene, label }: { scene: Scene; label: string }) {
+  const groups = scene.mode === "crowd" ? [scene.colors] : scene.bins.map((b) => Array<string>(Math.min(b.count, 60)).fill(b.color));
+  return (
+    <div role="img" aria-label={label} className="flex size-full items-end justify-around gap-2 overflow-hidden">
+      {groups.map((colors, g) => (
+        <div key={g} className="flex flex-1 flex-wrap-reverse content-start justify-center gap-1">
+          {colors.slice(0, 240).map((color, i) => (
+            <span key={i} className="size-4 rounded-sm border border-[#16130f]" style={{ backgroundColor: color }} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** The animated floor, or a still one for people who asked for less motion. */
 export function Stage({ scene, label, className }: { scene: Scene; label: string; className?: string }) {
-  if (useReducedMotionPref()) return null;
+  const still = useReducedMotionPref();
   return (
     <div className={className}>
-      <Stage3D scene={scene} label={label} />
+      {still ? <Still scene={scene} label={label} /> : <Stage3D scene={scene} label={label} />}
     </div>
   );
 }
