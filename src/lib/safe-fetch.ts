@@ -44,7 +44,9 @@ const guardedLookup: LookupFunction = (hostname, options, callback) => {
   });
 };
 
-export function safeFetch(rawUrl: string, init: SafeRequest = {}): Promise<{ status: number; text: string }> {
+export type SafeResponse = { status: number; text: string; bytes: Buffer; contentType: string; location: string };
+
+export function safeFetch(rawUrl: string, init: SafeRequest = {}): Promise<SafeResponse> {
   const { method = "GET", headers = {}, body, timeoutMs = 10_000, maxBytes = 1_000_000, allowPrivate = false } = init;
   return new Promise((resolve, reject) => {
     let url: URL;
@@ -71,7 +73,16 @@ export function safeFetch(rawUrl: string, init: SafeRequest = {}): Promise<{ sta
           if (size > maxBytes) req.destroy(new Error("Response too large"));
           else chunks.push(chunk);
         });
-        res.on("end", () => resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString("utf8") }));
+        res.on("end", () => {
+          const bytes = Buffer.concat(chunks);
+          resolve({
+            status: res.statusCode ?? 0,
+            text: bytes.toString("utf8"),
+            bytes,
+            contentType: res.headers["content-type"] ?? "",
+            location: res.headers.location ?? "",
+          });
+        });
         res.on("error", reject);
       },
     );
