@@ -246,6 +246,7 @@ export async function buildSnapshots(
       title: quiz?.title ?? "",
       theme: quiz?.theme ?? "grape",
       powerups: Boolean(settings.powerups),
+      polling: Boolean(settings.polling),
       powerupUses: powerupUses(settings),
       powerupTypes: enabledPowerups(settings, s.mode),
       coverImage: settings.coverImage,
@@ -259,6 +260,7 @@ export async function buildSnapshots(
       phase === "reveal"
         ? {
             correctOptionId: playerSeesAnswers ? correctOptionId : null,
+            explanation: playerSeesAnswers ? (timedQuestion?.explanation ?? null) : null,
             tallies,
             totalAnswers,
             textValues,

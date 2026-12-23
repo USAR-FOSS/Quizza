@@ -49,6 +49,7 @@ export interface PlayerSnapshot {
     title: string;
     theme: string;
     powerups?: boolean;
+    polling?: boolean;
     powerupUses?: number;
     powerupTypes?: import("@/lib/db/schema-types").Powerup[];
     coverImage?: string | null;
@@ -65,6 +66,8 @@ export interface PlayerSnapshot {
     totalAnswers: number;
     textValues: string[];
     numberAverage: number | null;
+    /** released together with the correct answer */
+    explanation?: string | null;
   } | null;
   leaderboard: LiveLeaderboardEntry[];
   /** Searchable attack targets are fetched separately; never expose scores here. */

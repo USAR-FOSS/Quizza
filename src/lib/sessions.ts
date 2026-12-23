@@ -10,6 +10,7 @@ import {
   quizzes,
   sessions,
   questionViews,
+  enrollments,
 } from "@/lib/db/schema";
 import { HttpError } from "@/lib/api/http";
 import {
@@ -65,6 +66,10 @@ export type ResultsContext = {
   hostToken: string | null;
   clientToken: string | null;
 };
+
+/** Per-learner time accommodation for self-paced questions. */
+const limitFor = (seconds: number, p: { extraTimePct?: number | null }) =>
+  Math.round(seconds * (1 + (p.extraTimePct ?? 0) / 100));
 
 /** Whether a session has fully finished (window closed, or live ended). */
 function isSessionOver(s: SessionRow): boolean {
@@ -281,9 +286,10 @@ export async function getProgress(code: string, token: string | null) {
       isCorrect: visible ? a.isCorrect : null,
       pointsAwarded: visible ? a.points : null,
       correctOptionId: null,
-      attackStolen: a.attackStolen,
-      attackBlocked: a.attackBlocked,
-      attackedLoss: lossByQuestion.get(a.questionId) ?? 0,
+      // Attack outcomes depend on correctness, so they stay hidden with it.
+      attackStolen: visible ? a.attackStolen : 0,
+      attackBlocked: visible ? a.attackBlocked : false,
+      attackedLoss: visible ? (lossByQuestion.get(a.questionId) ?? 0) : 0,
     };
   }
   return {
@@ -417,6 +423,7 @@ export async function createSession(
           position: q.position,
           type: q.type,
           prompt: q.prompt,
+          explanation: q.explanation,
           mediaUrl: q.mediaUrl,
           timeLimitSec: q.timeLimitSec,
           points: q.points,
@@ -545,7 +552,20 @@ export async function joinSession(
   }
 
   const settings = await sessionSettings(s);
-  const mode = participationMode(settings);
+  let mode = participationMode(settings);
+
+  // Assignments belong to a class: one attempt per enrolled account.
+  let extraTimePct = 0;
+  if (s.classId) {
+    if (!ctx.userId) throw new HttpError(401, "signin_required", "Sign in to open this assignment");
+    const [enrolled] = await db
+      .select({ extraTimePct: enrollments.extraTimePct })
+      .from(enrollments)
+      .where(and(eq(enrollments.classId, s.classId), eq(enrollments.userId, ctx.userId)));
+    if (!enrolled) throw new HttpError(403, "not_enrolled", "Join the class with your teacher's code first");
+    extraTimePct = enrolled.extraTimePct;
+    mode = "signed_in";
+  }
 
   // identity keys for replay prevention
   const userId = mode === "signed_in" ? ctx.userId : null;
@@ -590,7 +610,7 @@ export async function joinSession(
   const clientToken = generateToken();
   const avatarColor = input.avatarColor ?? colorFor(input.nickname);
   try {
-    const values = { sessionId: s.id, nickname: input.nickname, teamName, rosterEmail, avatarColor, clientToken, userId, deviceId };
+    const values = { sessionId: s.id, nickname: input.nickname, teamName, rosterEmail, avatarColor, clientToken, userId, deviceId, extraTimePct };
     const needsTransaction = Boolean(teamName || settings.maxParticipants);
     const p = needsTransaction ? await db.transaction(async (tx) => {
       // Serializes joins for this room, including joins handled by other instances.
@@ -755,7 +775,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
   const expired = views
     .filter((v) => {
       const q = qlist.find((q) => q.id === v.questionId);
-      return q && Date.now() > v.startedAt.getTime() + q.timeLimitSec * 1000;
+      return q && Date.now() > v.startedAt.getTime() + limitFor(q.timeLimitSec, participant) * 1000;
     })
     .map((v) => v.questionId);
   return {
@@ -771,7 +791,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
         type: q.type,
         prompt: q.prompt,
         mediaUrl: q.mediaUrl,
-        timeLimitSec: q.timeLimitSec,
+        timeLimitSec: limitFor(q.timeLimitSec, participant),
         points: q.points,
         settings: q.settings ?? {},
         options: opts.map((o) => ({
@@ -992,7 +1012,8 @@ export async function submitAnswer(
   } else if (s.questionStartedAt) {
     responseMs = Date.now() - s.questionStartedAt.getTime();
   }
-  const limitSec = q.timeLimitSec + (s.mode === "live" ? s.extensionSec : 0);
+  const limitSec =
+    s.mode === "live" ? q.timeLimitSec + s.extensionSec : limitFor(q.timeLimitSec, participant);
   if (responseMs == null || responseMs > limitSec * 1000 + 1000) {
     throw new HttpError(
       409,
@@ -1069,6 +1090,7 @@ export async function submitAnswer(
         isCorrect,
         responseMs,
         points,
+        late: s.dueAt != null && Date.now() > s.dueAt.getTime(),
         powerup: input.powerup,
         powerupTargetId: input.powerupTargetId,
       });
@@ -1143,7 +1165,7 @@ export async function getResults(code: string, ctx: ResultsContext) {
       const completed = new Set(playerAnswers.map((answer) => answer.questionId));
       for (const view of views) {
         const question = quiz.questions.find((item) => item.id === view.questionId);
-        if (question && Date.now() >= view.startedAt.getTime() + question.timeLimitSec * 1000)
+        if (question && Date.now() >= view.startedAt.getTime() + limitFor(question.timeLimitSec, player) * 1000)
           completed.add(view.questionId);
       }
       participantFinished = quiz.questions.every((question) => completed.has(question.id));
@@ -1217,6 +1239,7 @@ export async function getResults(code: string, ctx: ResultsContext) {
       return {
         questionId: q.id,
         prompt: q.prompt,
+        explanation: showAnswers ? (q.explanation ?? null) : null,
         mediaUrl: q.mediaUrl,
         type: q.type,
         responses: list.length,

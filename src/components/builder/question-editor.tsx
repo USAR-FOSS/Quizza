@@ -74,6 +74,38 @@ export function QuestionEditor({
         className="mt-4 w-full resize-none rounded-2xl border-2 border-ink bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-white focus:outline-none"
       />
 
+      <label className="mt-4 block text-sm font-bold">
+        Explanation, shown with the answer
+        <textarea
+          value={question.explanation ?? ""}
+          onChange={(e) => onChange({ explanation: e.target.value })}
+          rows={2}
+          maxLength={1000}
+          className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+        />
+      </label>
+      {question.type === "open_text" && (
+        <label className="mt-4 block text-sm font-bold">
+          Marking guide, one per line as points: criterion
+          <textarea
+            key={question.id}
+            defaultValue={(question.settings.rubric ?? []).map((r) => `${r.points}: ${r.label}`).join("\n")}
+            onBlur={(e) =>
+              onChange({
+                settings: {
+                  ...question.settings,
+                  rubric: e.target.value.split("\n").flatMap((line) => {
+                    const m = /^\s*(\d{1,4})\s*:\s*(.+)$/.exec(line);
+                    return m ? [{ points: Number(m[1]), label: m[2].slice(0, 120) }] : [];
+                  }).slice(0, 10),
+                },
+              })
+            }
+            rows={3}
+            className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+          />
+        </label>
+      )}
       <details
         className="mt-4 rounded-2xl border border-ink/15 bg-paper-2/60 p-4"
         open={Boolean(question.mediaUrl) || undefined}

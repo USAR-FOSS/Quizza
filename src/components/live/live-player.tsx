@@ -1,5 +1,6 @@
 "use client";
 
+import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -373,6 +374,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
             />
           )}
         </AnimatePresence>
+        <div className="mt-8"><AudienceQna code={code} clientToken={me.clientToken} /></div>
       </main>
     </RoomTheme>
   );
@@ -637,6 +639,9 @@ function RevealLive({
       <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.2em] text-ink-soft">
         Round {q.index + 1} · the room reveal
       </p>
+      {snap.reveal?.explanation && (
+        <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
+      )}
       {scored && result?.revealed && (
         <div className="mb-5 text-center">
           <div
@@ -721,7 +726,7 @@ function RevealLive({
         </div>
       )}
 
-      {mine && (
+      {mine && !snap.quiz.polling && (
         <p className="mt-5 text-center font-display text-ink-soft">
           You are <span className="font-extrabold text-ink">#{mine.rank}</span>{" "}
           with <span className="font-extrabold text-ink">{mine.score}</span>
@@ -770,7 +775,7 @@ function FinalBoard({
       <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink">
         Final results
       </h1>
-      {mine && (
+      {mine && !snap.quiz.polling && (
         <p className="mt-2 text-ink-soft">
           You placed <span className="font-bold text-ink">#{mine.rank}</span>{" "}
           with <span className="font-bold text-ink">{mine.score}</span>

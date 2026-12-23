@@ -45,6 +45,7 @@ const PortableQuestionSchema = z.object({
 }).strict();
 
 const PortableQuizSettingsSchema = z.object({
+  polling: z.boolean().optional(),
   teamSelection: z.boolean().optional(),
   teamNames: z.array(z.string().min(1).max(100)).optional(),
   teamSize: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),

@@ -31,6 +31,8 @@ export type QuestionSettings = {
   scaleMaxLabel?: string;
   maxWords?: number;
   speedBonus?: boolean | null;
+  /** open-text marking guide: criteria and the points each is worth */
+  rubric?: { label: string; points: number }[];
 };
 
 export type QuestionRow = {
@@ -39,6 +41,7 @@ export type QuestionRow = {
   position: number;
   type: QuestionType;
   prompt: string;
+  explanation?: string | null;
   mediaUrl: string | null;
   timeLimitSec: number;
   points: number;
@@ -61,6 +64,7 @@ export type QuizSnapshot = {
     position: number;
     type: QuestionType;
     prompt: string;
+    explanation?: string | null;
     mediaUrl: string | null;
     timeLimitSec: number;
     points: number;
@@ -76,6 +80,8 @@ export type QuizSnapshot = {
 };
 
 export type QuizSettings = {
+  /** audience polling: hide scores and ranks */
+  polling?: boolean;
   teamSelection?: boolean;
   teamNames?: string[];
   teamSize?: 1 | 2 | 3 | 4;

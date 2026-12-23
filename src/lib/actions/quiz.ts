@@ -37,6 +37,7 @@ const createQuizSchema = z.object({
   title: z.string().trim().min(1).max(120),
   coverIcon: z.string().trim().min(1).max(32).default("shapes"),
   theme: z.string().trim().min(1).max(24).default("grape"),
+  polling: z.boolean().optional(),
 });
 
 /* ------------------------------------------------------------------ *
@@ -81,12 +82,15 @@ export async function createQuiz(input: z.input<typeof createQuizSchema>) {
       coverIcon: data.coverIcon,
       theme: data.theme,
       ownerId: user.id,
+      // Workshop preset: opinions, not competition. No scores, ranks or speed pressure.
+      ...(data.polling ? { settings: { polling: true, leaderboard: "never" as const, speedBonus: false, powerups: false } } : {}),
     })
     .returning({ id: quizzes.id });
   return quiz.id;
 }
 
 const quizSettingsSchema = z.object({
+  polling: z.boolean().optional(),
   teamSelection: z.boolean().optional(),
   teamNames: z.array(z.string().trim().min(1).max(MAX_TEAM_NAME_LENGTH)).max(MAX_TEAM_NAMES).transform(normalizeTeamNames).optional(),
   teamSize: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
@@ -234,6 +238,7 @@ const updateQuestionSchema = z.object({
     .nullable()
     .optional(),
   prompt: z.string().max(300).optional(),
+  explanation: z.string().trim().max(1000).nullable().optional(),
   timeLimitSec: z.number().int().min(5).max(300).optional(),
   points: z.number().int().min(0).max(5000).optional(),
   settings: z
@@ -244,6 +249,7 @@ const updateQuestionSchema = z.object({
       scaleMaxLabel: z.string().max(40).optional(),
       maxWords: z.number().int().min(1).max(10).optional(),
       speedBonus: z.boolean().nullable().optional(),
+      rubric: z.array(z.object({ label: z.string().trim().min(1).max(120), points: z.number().int().min(0).max(5000) })).max(10).optional(),
     })
     .optional(),
 });
@@ -336,6 +342,7 @@ export async function duplicateQuestion(
         type: original.type,
         position: original.position + 1,
         prompt: original.prompt,
+        explanation: original.explanation,
         timeLimitSec: original.timeLimitSec,
         points: original.points,
         mediaUrl,
@@ -593,6 +600,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
           type: q.type,
           position: q.position,
           prompt: q.prompt,
+          explanation: q.explanation,
           mediaUrl: await copyAsset(q.mediaUrl),
           points: q.points,
           timeLimitSec: q.timeLimitSec,

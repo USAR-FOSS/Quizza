@@ -101,6 +101,7 @@ export type LeaderboardEntry = {
 };
 
 export type QuestionStats = {
+  explanation?: string | null;
   questionId: string;
   prompt: string;
   mediaUrl: string | null;
