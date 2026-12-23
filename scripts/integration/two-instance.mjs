@@ -153,6 +153,26 @@ try {
   else answer.textValue = "smoke test";
   await request(bases[1], "/answers", json(answer));
   await host.waitFor((event) => event.tick >= 1);
+
+  // A reaction sent to one process reaches the host held by the other.
+  await request(bases[1], "/reactions", { ...json({ reaction: "Wow" }), headers: { "content-type": "application/json", "x-client-token": playerA.clientToken } });
+  await host.waitFor((event) => event.reaction === "Wow" && event.by === playerA.id);
+
+  // #44: the per-viewer stream cap is shared, and a closed stream frees its slot.
+  const open = (base) => {
+    const abort = new AbortController();
+    return fetch(`${base}/api/v1/sessions/${code}/stream?player=${encodeURIComponent(playerB.clientToken)}`, { signal: abort.signal }).then((res) => ({ status: res.status, close: () => abort.abort() }));
+  };
+  const held = [];
+  for (let i = 0; i < 6; i++) held.push(await open(bases[i % 2]));
+  const over = await open(bases[0]);
+  if (held.some((h) => h.status !== 200) || over.status !== 429) throw new Error(`stream cap: ${held.map((h) => h.status)} then ${over.status}`);
+  held[1].close();
+  await pause(1500);
+  const again = await open(bases[0]);
+  if (again.status !== 200) throw new Error(`a freed slot was not reusable: ${again.status}`);
+  for (const h of [...held, again, over]) h.close();
+
   await player.waitFor((event) => event.phase === "reveal" && event.question?.id === firstQuestion.question.id, 120_000);
 
   player.close();
@@ -162,7 +182,7 @@ try {
   await recovered.waitFor((event) => event.phase === "question" && event.question?.id !== firstQuestion.question.id);
   await control(bases[0], "end");
   await recovered.waitFor((event) => event.phase === "ended");
-  console.log("PASS: two processes, cross-instance join/start/answer tick/reveal/next/end, and SSE recovery");
+  console.log("PASS: two processes, cross-instance join/start/answer tick/reaction/reveal/next/end, shared stream cap, and SSE recovery");
 } finally {
   for (const stream of streams) stream.close();
   for (const child of children) child.kill("SIGTERM");

@@ -15,12 +15,18 @@ run -d source >/dev/null <<'SQL'
 insert into users (id, email, name) values ('00000000-0000-4000-8000-000000000001', 'host@example.test', 'Host');
 insert into quizzes (id, owner_id, title) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', 'Rehearsal');
 insert into uploads (quiz_id, owner_id, content_type, data) values ('00000000-0000-4000-8000-000000000002', '00000000-0000-4000-8000-000000000001', 'image/png', decode('89504e470d0a1a0a00ff10', 'hex'));
+insert into questions (id, quiz_id, type, position, prompt) values ('00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000002', 'multiple_choice', 0, 'Q');
+insert into sessions (id, quiz_id, code, mode, status, host_token) values ('00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000002', '123456', 'live', 'ended', 't');
+insert into participants (id, session_id, nickname, client_token, score) values ('00000000-0000-4000-8000-000000000005', '00000000-0000-4000-8000-000000000004', 'Asha', 'c', 100);
+insert into answers (session_id, question_id, participant_id, points) values ('00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000005', 100);
 SQL
 
-check="select (select count(*) from quizzes), (select md5(string_agg(data::text, '' order by id)) from uploads), (select count(*) from information_schema.tables where table_schema = 'public')"
+check="select (select count(*) from quizzes), (select md5(string_agg(data::text, '' order by id)) from uploads), (select count(*) from information_schema.tables where table_schema = 'public'), (select string_agg(p.nickname || ':' || p.score || ':' || a.points, ',') from answers a join participants p on p.id = a.participant_id)"
+start=$(date +%s%N)
 docker exec "$name" pg_dump -U postgres -Fc source > "${TMPDIR:-/tmp}/$name.dump"
 docker exec -i "$name" pg_restore --exit-on-error -U postgres -d restored < "${TMPDIR:-/tmp}/$name.dump"
 rm "${TMPDIR:-/tmp}/$name.dump"
+echo "backup and restore took $(( ($(date +%s%N) - start) / 1000000 )) ms for this small sample"
 before=$(run -d source -c "$check")
 after=$(run -d restored -c "$check")
 [ "$before" = "$after" ] || { echo "MISMATCH: $before vs $after"; exit 1; }

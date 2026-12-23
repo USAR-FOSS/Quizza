@@ -17,6 +17,7 @@
     "e2e": "playwright test --project=chromium",
     "e2e:all": "playwright test",
     "test:load:live": "k6 run scripts/load/live.js",
+    "test:integration:outage": "node scripts/integration/redis-outage.mjs",
     "test:integration:realtime": "node scripts/integration/two-instance.mjs",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node src/lib/db/migrate.ts",
