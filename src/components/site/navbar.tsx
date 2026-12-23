@@ -5,6 +5,7 @@ import { GithubIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
 import { getCurrentUser } from "@/lib/auth";
+import { cn } from "@/lib/utils";
 import { NavLogout } from "@/components/site/nav-logout";
 
 async function NavAccount() {
@@ -23,10 +24,10 @@ async function NavAccount() {
   </div>;
 }
 
-export function Navbar() {
+export function Navbar({ wide = false }: { wide?: boolean }) {
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-paper/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
+      <nav className={cn("mx-auto flex h-16 w-full items-center justify-between px-5 sm:px-8", wide ? "lg:px-12" : "max-w-6xl")}>
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-auto" />
         </Link>
