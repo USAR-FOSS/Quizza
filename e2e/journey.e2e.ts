@@ -3,7 +3,11 @@ import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 
 const SHOTS = process.env.SHOTS_DIR ?? "test-results/shots";
-const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+async function shot(page: Page, name: string) {
+  await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0);
+}
 const phone = { width: 360, height: 760 };
 const desk = { width: 1440, height: 900 };
 
@@ -144,6 +148,11 @@ test("host drafts a quiz with a model and runs a live room with two phones", asy
     await page.waitForTimeout(800);
     await shot(page, `page${path.replaceAll("/", "-")}-1440`);
   }
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  await expect(page.locator("canvas")).toHaveCount(0);
 
   model.close();
   expect(problems).toEqual([]);
