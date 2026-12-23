@@ -4,7 +4,7 @@ import type { Ref } from "react";
 import { layout, type Player, type Scene } from "@/lib/stage-layout";
 
 /** Past this many, names would only collide. */
-export const TAG_LIMIT = 48;
+export const TAG_LIMIT = 36;
 
 export function NameTag({ actor, onKick, ref }: { actor: Player; onKick?: (id: string, name: string) => void; ref: Ref<HTMLDivElement> }) {
   return (
@@ -41,7 +41,7 @@ export function NameTag({ actor, onKick, ref }: { actor: Player; onKick?: (id: s
 export function Still({ scene, label, onKick }: { scene: Scene; label: string; onKick?: (id: string, name: string) => void }) {
   const { actors } = layout(scene);
   return (
-    <div className="flex size-full flex-wrap content-end items-end justify-center gap-2 overflow-auto">
+    <div className="absolute inset-0 flex flex-wrap content-end items-end justify-center gap-2 overflow-auto">
       <div role="img" aria-label={label} className="sr-only" />
       {actors.slice(0, 240).map((a) => (
         <div key={a.id} className="flex flex-col items-center gap-1">

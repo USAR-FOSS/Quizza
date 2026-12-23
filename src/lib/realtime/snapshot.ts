@@ -1,3 +1,4 @@
+import { OPTION_COLORS } from "@/lib/quiz-constants";
 import { and, asc, desc, eq, getTableColumns } from "drizzle-orm";
 import { publicSettings } from "@/lib/scoring";
 import { db } from "@/lib/db";
@@ -191,10 +192,11 @@ export async function buildSnapshots(
       startedAt: s.questionStartedAt ? s.questionStartedAt.toISOString() : null,
       index: currentIndex,
       total: qs.length,
-      options: displayOptions.map((o) => ({
+      options: displayOptions.map((o, i) => ({
         id: o.id,
         label: o.label,
-        color: o.color,
+        // Imported or API-made options may have no colour; the wall and phones still need four apart.
+        color: o.color ?? OPTION_COLORS[i % OPTION_COLORS.length],
       })),
     };
     correctOptionId = current.options.find((o) => o.isCorrect)?.id ?? null;

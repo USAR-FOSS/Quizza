@@ -69,8 +69,9 @@ export function layout(scene: Scene): Layout {
   } else if (scene.mode === "bins") {
     const groups = scene.pads.map((_, i) => scene.players.filter((p) => p.pad === i));
     const most = Math.max(1, ...groups.map((g) => g.length));
-    const cols = Math.max(2, Math.ceil(Math.sqrt(most * 1.4)));
-    const gap = 1.25;
+    const few = scene.players.length <= 48; // room for name tags
+    const cols = Math.max(2, Math.ceil(Math.sqrt(most * (few ? 2.5 : 1.4))));
+    const gap = few ? 1.7 : 1.25;
     const w = cols * gap + 0.5;
     const rows = Math.max(1, Math.ceil(most / cols));
     scene.pads.forEach((pad, i) => {
@@ -81,7 +82,7 @@ export function layout(scene: Scene): Layout {
     });
     // Whoever did not answer waits behind the platforms.
     const idle = scene.players.filter((p) => p.pad === null);
-    const wide = Math.max(6, Math.ceil(scene.pads.length * w));
+    const wide = Math.max(6, Math.ceil(Math.sqrt(idle.length * 8)));
     actors.push(...block(idle, 0, wide, -rows * gap - 0.8, rows * RAKE * 0.6, -1, 1.1, 0.8));
   } else {
     const [first, second, third] = scene.top;

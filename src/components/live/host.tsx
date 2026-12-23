@@ -334,7 +334,7 @@ export function Host({ code }: { code: string }) {
                           className={cn(
                             "rounded-2xl border-2 border-[#16130f] px-2 py-2 text-center text-[#16130f] transition-opacity",
                             COLOR_BG[(o.color as OptionColor) ?? "grape"],
-                            lost && "opacity-45",
+                            lost && "opacity-70 saturate-50",
                             correct && "shadow-pop-lg ring-4 ring-ink",
                           )}
                         >
@@ -400,7 +400,7 @@ export function Host({ code }: { code: string }) {
                     ? { mode: "crowd", players: snap.leaderboard.map(person).map(say) }
                     : {
                         mode: "podium",
-                        top: snap.leaderboard.slice(0, 3).map((e) => say({ ...person(e), note: String(e.score) })),
+                        top: snap.leaderboard.slice(0, 3).map((e) => say({ ...person(e), note: `${e.score} pts` })),
                         rest: snap.leaderboard.slice(3).map(person).map(say),
                       }
                 }

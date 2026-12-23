@@ -156,17 +156,21 @@ export default function Stage3D({
       floor.position.set(cx, 0, cz);
     }
 
-    /** Frames the box from a little above; after the verdict it leans in on the winner. */
+    /** Frames the box from a little above; after the verdict it closes in on the winners. */
     function aim(now: number, ease: number) {
-      const { minX, maxX, minY, maxY, minZ, maxZ } = target.box;
+      let { minX, maxX, minY, maxY, minZ, maxZ } = target.box;
       const next = latest.current;
-      let cx = (minX + maxX) / 2;
       let zoom = 1;
       const since = now - changed;
-      if (!still && next.mode === "bins" && next.correct !== null && since > VERDICT_MS + 500 && target.pads[next.correct]) {
-        cx += (target.pads[next.correct].x - cx) * 0.45;
-        zoom = 0.86;
+      const won = next.mode === "bins" && next.correct !== null && since > VERDICT_MS + 500 ? target.pads[next.correct] : undefined;
+      if (!still && won) {
+        const wide = Math.max(7, won.w + 1.5);
+        [minX, maxX] = [won.x - wide / 2, won.x + wide / 2];
+        [minZ, maxZ] = [won.z - won.d / 2, won.z + won.d / 2];
+        maxY = Math.max(2.5, ...target.actors.filter((a) => a.pad === (next as { correct: number }).correct).map((a) => a.y + 1.6));
+        minY = 0;
       }
+      const cx = (minX + maxX) / 2;
       if (!still && next.mode === "podium") zoom = since < 2200 ? 1.35 : 0.96;
       const lift = next.mode === "crowd" ? 0.36 : 0.3; // radians above the floor
       const w = maxX - minX + 0.6;
@@ -352,7 +356,7 @@ export default function Stage3D({
 
   if (failed) return <Still scene={scene} label={label} onKick={onKick} />;
   return (
-    <div ref={host} className="relative size-full overflow-hidden">
+    <div ref={host} className="absolute inset-0 overflow-hidden">
       <div role="img" aria-label={label} className="sr-only" />
       {named.length <= TAG_LIMIT &&
         named.map((a) => (
