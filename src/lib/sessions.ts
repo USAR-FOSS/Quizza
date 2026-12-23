@@ -713,6 +713,49 @@ async function findExistingParticipant(
 
 /* --------------------------- questions ------------------------------ */
 
+/** The questions a scheduled room plays: the launch snapshot, or the quiz for older sessions. */
+async function quizForPlay(s: SessionRow) {
+  return (
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
+      },
+    }))
+  );
+}
+
+/** A question as its player sees it: no answers, their own option order and time limit. */
+function playerQuestion(
+  q: QuizSnapshot["questions"][number],
+  settings: QuizSettings,
+  participant: { id: string; extraTimePct?: number | null },
+) {
+  const opts = settings.shuffleOptions
+    ? seededShuffle(q.options, `o:${participant.id}:${q.id}`)
+    : q.options;
+  return {
+    id: q.id,
+    position: q.position,
+    type: q.type,
+    prompt: q.prompt,
+    mediaUrl: q.mediaUrl,
+    timeLimitSec: limitFor(q.timeLimitSec, participant),
+    points: q.points,
+    settings: publicSettings(q.settings),
+    options: opts.map((o) => ({
+      id: o.id,
+      position: o.position,
+      label: o.label,
+      color: o.color,
+    })),
+  };
+}
+
 export async function listQuestions(code: string, clientToken: string | null) {
   const s = await requireSession(code);
   if (s.mode !== "scheduled") {
@@ -741,17 +784,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
     throw new HttpError(401, "invalid_token", "Unknown participant");
   }
 
-  const quiz =
-    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
-    (await db.query.quizzes.findFirst({
-      where: eq(quizzes.id, s.quizId),
-      with: {
-        questions: {
-          orderBy: asc(questions.position),
-          with: { options: { orderBy: asc(options.position) } },
-        },
-      },
-    }));
+  const quiz = await quizForPlay(s);
 
   const settings = (quiz?.settings as QuizSettings) ?? {};
   let qlist = quiz?.questions ?? [];
@@ -781,30 +814,22 @@ export async function listQuestions(code: string, clientToken: string | null) {
       return q && Date.now() > v.startedAt.getTime() + limitFor(q.timeLimitSec, participant) * 1000;
     })
     .map((v) => v.questionId);
+  const viewed = new Set(views.map((v) => v.questionId));
   return {
     answered: [...new Set([...answered.map((a) => a.questionId), ...expired])],
     usedPowerups: answered.flatMap((a) => (a.powerup ? [a.powerup] : [])),
-    questions: qlist.map((q) => {
-      const opts = settings.shuffleOptions
-        ? seededShuffle(q.options, `o:${participant.id}:${q.id}`)
-        : q.options;
-      return {
-        id: q.id,
-        position: q.position,
-        type: q.type,
-        prompt: q.prompt,
-        mediaUrl: q.mediaUrl,
-        timeLimitSec: limitFor(q.timeLimitSec, participant),
-        points: q.points,
-        settings: publicSettings(q.settings),
-        options: opts.map((o) => ({
-          id: o.id,
-          position: o.position,
-          label: o.label,
-          color: o.color,
-        })),
-      };
-    }),
+    // Content is released question by question, when its timer starts (the view call).
+    questions: qlist.map((q) =>
+      viewed.has(q.id)
+        ? playerQuestion(q, settings, participant)
+        : {
+            id: q.id,
+            position: q.position,
+            type: q.type,
+            timeLimitSec: limitFor(q.timeLimitSec, participant),
+            points: q.points,
+          },
+    ),
   };
 }
 
@@ -831,10 +856,9 @@ export async function issueViewToken(
   const participant = await getParticipant(s.id, clientToken);
   if (!participant)
     throw new HttpError(401, "invalid_token", "Unknown participant");
-  const q = await db.query.questions.findFirst({
-    where: and(eq(questions.id, questionId), eq(questions.quizId, s.quizId)),
-    columns: { id: true },
-  });
+  // A whole room opens the same question together; read the quiz once for them.
+  const quiz = await sharedRead(`play:${s.id}`, () => quizForPlay(s));
+  const q = quiz?.questions.find((item) => item.id === questionId);
   if (!q) throw new HttpError(404, "question_not_found", "Question not found");
   await db
     .insert(questionViews)
@@ -857,6 +881,7 @@ export async function issueViewToken(
       view.startedAt.getTime(),
     ),
     startedAt: view.startedAt.toISOString(),
+    question: playerQuestion(q, (quiz?.settings as QuizSettings) ?? {}, participant),
   };
 }
 
@@ -1472,6 +1497,12 @@ export async function getParticipantReview(
   const accuracyPct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
   const avgResponseMs = responseCount > 0 ? Math.round(totalResponseMs / responseCount) : 0;
 
+  // Self-paced players only get the questions whose timer they have started.
+  const opened = !isHost && !over && s.mode === "scheduled"
+    ? new Set((await db.select({ questionId: questionViews.questionId }).from(questionViews)
+        .where(eq(questionViews.participantId, p.id))).map((v) => v.questionId))
+    : null;
+
   return {
     participant: {
       id: p.id,
@@ -1490,10 +1521,12 @@ export async function getParticipantReview(
       avgResponseMs,
       powerupsUsed,
     },
-    // A live player never gets questions the room has not reached.
-    breakdown: isHost || over || s.mode !== "live"
+    // A player never gets questions that neither the room nor they have reached.
+    breakdown: isHost || over
       ? breakdown
-      : breakdown.filter((item) => item.index <= currentLiveIdx),
+      : breakdown.filter((item) => opened
+          ? item.answered || opened.has(item.questionId)
+          : item.index <= currentLiveIdx),
   };
 }
 

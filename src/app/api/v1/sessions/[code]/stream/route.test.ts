@@ -38,5 +38,6 @@ it("closes the stream of the player the host removes, and only theirs", async ()
   expect(stop).not.toHaveBeenCalled();
   kick("p1");
   expect(stop).toHaveBeenCalled();
-  await res.text(); // resolves only if the stream was closed
+  // text() resolves only if the stream was closed
+  expect(await res.text()).toContain('data: {"kicked":true}');
 });

@@ -9,6 +9,7 @@ import {
   ApiClientError,
   type AnswerResult,
   type QuestionPublic,
+  type QuestionStub,
   type Results,
   type SessionPublic,
 } from "@/lib/api-client";
@@ -51,7 +52,7 @@ export function Player({ code }: { code: string }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [session, setSession] = useState<SessionPublic | null>(null);
   const [me, setMe] = useState<Identity | null>(null);
-  const [questions, setQuestions] = useState<QuestionPublic[]>([]);
+  const [questions, setQuestions] = useState<QuestionStub[]>([]);
   const [index, setIndex] = useState(0);
   const [lastResult, setLastResult] = useState<AnswerResult | null>(null);
   const [results, setResults] = useState<Results | null>(null);
@@ -61,12 +62,15 @@ export function Player({ code }: { code: string }) {
     questionId: string;
     viewToken: string;
     startedAt: string;
+    question: QuestionPublic;
   }>();
   const viewToken =
     view?.questionId === questions[index]?.id ? view?.viewToken : undefined;
   const startedAt =
     view?.questionId === questions[index]?.id ? view?.startedAt : undefined;
   const [usedPowerups, setUsedPowerups] = useState<Powerup[]>([]);
+  // The content arrives with the view call, so it cannot be read before the timer runs.
+  const question = view && view.questionId === questions[index]?.id ? view.question : undefined;
 
   // load session, then decide the entry phase
   useEffect(() => {
@@ -362,10 +366,20 @@ export function Player({ code }: { code: string }) {
             />
           )}
 
-          {phase === "question" && questions[index] && (
+          {phase === "question" && questions[index] && !question && (
+            note ? (
+              <Message key="qe" title="Question not loaded" body={note} />
+            ) : (
+              <Centered key="ql">
+                <LoadingState label="Loading question…" />
+              </Centered>
+            )
+          )}
+
+          {phase === "question" && question && (
             <QuestionView
-              key={`q-${questions[index].id}`}
-              question={questions[index]}
+              key={`q-${question.id}`}
+              question={question}
               index={index}
               total={questions.length}
               onSubmit={submit}

@@ -118,7 +118,10 @@ export async function GET(req: NextRequest, { params }: Ctx) {
           if (role === "host" && !initializing) send({ reaction: event.reaction, by: event.by });
         } else if (event.kind === "participant_changed") {
           if (event.kicked && role === "player" && event.participant.participantId === participant!.id)
+          {
+            write(JSON.stringify({ kicked: true }));
             return abort();
+          }
           if (!initializing && role === "player" && playerPhase !== "lobby") return;
           const rosterEvent = {
             participant: event.participant,

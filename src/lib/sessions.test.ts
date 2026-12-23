@@ -345,7 +345,11 @@ describe("scheduled player results", () => {
     expect((await getResults("123456", { hostToken: null, clientToken: "token" })).leaderboard).toEqual([]);
   });
   it("keeps uploaded question images in the scheduled player payload", async () => {
+    const unopened = await listQuestions("123456", "token");
+    expect(unopened.questions[0]).not.toHaveProperty("prompt");
+    expect(unopened.questions[0]).not.toHaveProperty("options");
+    mocks.rows.question_views = [{ questionId: "question", startedAt: new Date() }];
     const list = await listQuestions("123456", "token");
-    expect(list.questions[0].mediaUrl).toBe("/api/v1/uploads/11111111-1111-4111-8111-111111111111");
+    expect((list.questions[0] as { mediaUrl?: string }).mediaUrl).toBe("/api/v1/uploads/11111111-1111-4111-8111-111111111111");
   });
 });

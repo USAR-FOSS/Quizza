@@ -67,6 +67,9 @@ export type OptionPublic = {
   color: string | null;
 };
 
+/** A scheduled question before its timer starts: no content yet. */
+export type QuestionStub = Pick<QuestionPublic, "id" | "position" | "type" | "timeLimitSec" | "points">;
+
 export type QuestionPublic = {
   id: string;
   position: number;
@@ -236,14 +239,14 @@ export const api = {
   getQuestions: (code: string, clientToken: string) =>
     request<{
       answered: string[];
-      questions: QuestionPublic[];
+      questions: QuestionStub[];
       usedPowerups: Powerup[];
     }>(`/sessions/${code}/questions`, {
       headers: { "x-client-token": clientToken },
     }),
 
   getViewToken: (code: string, questionId: string, clientToken: string) =>
-    request<{ viewToken: string; startedAt: string }>(
+    request<{ viewToken: string; startedAt: string; question: QuestionPublic }>(
       `/sessions/${code}/questions/${questionId}/view`,
       { headers: { "x-client-token": clientToken } },
     ),

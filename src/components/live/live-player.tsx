@@ -158,7 +158,7 @@ export function LivePlayer({ code }: { code: string }) {
 
 function Connected({ code, me }: { code: string; me: Identity }) {
   const url = api.streamUrl(code, { player: me.clientToken });
-  const { data: snap, connection } = useEventStream<PlayerSnapshot>(url);
+  const { data: snap, connection, kicked } = useEventStream<PlayerSnapshot>(url);
   const [answeredFor, setAnsweredFor] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, AnswerResult>>({});
   const [finalResults, setFinalResults] = useState<Results | null>(null);
@@ -288,6 +288,21 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     played.current = q.id;
     sound.cue(verdict ? "right" : "wrong");
   });
+
+  if (kicked) {
+    return (
+      <Screen>
+        <Panel title="The host removed you from this room." body="">
+          <Link
+            href="/"
+            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+          >
+            Go to the home page
+          </Link>
+        </Panel>
+      </Screen>
+    );
+  }
 
   if (!snap) {
     return (

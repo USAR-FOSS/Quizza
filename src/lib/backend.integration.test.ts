@@ -124,6 +124,19 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     expect(kept).toMatchObject([{ questionId: room.qs[0].id, optionId: option.id }]);
   });
 
+  it("releases a self-paced question only when its timer starts", async () => {
+    const { listQuestions, issueViewToken, getParticipantReview } = await import("@/lib/sessions");
+    const room = await seed({ mode: "scheduled", closesAt: new Date(Date.now() + 60_000) });
+    const token = room.player.clientToken;
+    expect((await listQuestions(room.code, token)).questions[0]).not.toHaveProperty("prompt");
+    const view = await issueViewToken(room.code, room.qs[0].id, token);
+    expect(view.question).toMatchObject({ id: room.qs[0].id, prompt: "Q0" });
+    const listed = (await listQuestions(room.code, token)).questions;
+    expect(listed.filter((q) => "prompt" in q)).toHaveLength(1);
+    const review = await getParticipantReview(room.code, room.player.id, { clientToken: token });
+    expect(review.breakdown.map((b) => b.prompt)).toEqual(["Q0"]);
+  });
+
   it("has the indexes its lookups need", async () => {
     const rows = await db.execute(sql`select indexname from pg_indexes where schemaname = 'public'`);
     expect(rows.map((r) => r.indexname)).toEqual(expect.arrayContaining([

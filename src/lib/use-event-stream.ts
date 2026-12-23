@@ -10,7 +10,10 @@ import { useEffect, useRef, useState } from "react";
 export function useEventStream<T>(url: string | null): {
   data: T | null;
   connection: "connecting" | "connected" | "reconnecting";
+  /** The host removed this player; the stream is over. */
+  kicked: boolean;
 } {
+  const [kicked, setKicked] = useState(false);
   const [data, setData] = useState<T | null>(null);
   const [connection, setConnection] = useState<
     "connecting" | "connected" | "reconnecting"
@@ -28,7 +31,10 @@ export function useEventStream<T>(url: string | null): {
     es.onmessage = (e) => {
       try {
         const parsed = JSON.parse(e.data);
-        if (parsed && typeof parsed === "object" && "tick" in parsed) {
+        if (parsed && typeof parsed === "object" && "kicked" in parsed) {
+          es.close();
+          setKicked(true);
+        } else if (parsed && typeof parsed === "object" && "tick" in parsed) {
           setData((prev) =>
             {
             if (!prev) return prev;
@@ -134,5 +140,5 @@ export function useEventStream<T>(url: string | null): {
     return () => es.close();
   }, [url]);
 
-  return { data, connection };
+  return { data, connection, kicked };
 }
