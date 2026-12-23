@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { loginAction, registerAction } from "@/lib/actions/auth";
 import { GithubIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 const ERROR_TEXT: Record<string, string> = {
   oidc_unavailable: "FOSSClub sign-in is not configured on this instance.",
@@ -31,6 +32,7 @@ export function AuthForm({
   oidcAvailable?: boolean;
 }) {
   const router = useRouter();
+  const { ref, ready } = useTypedForm();
   const [mode, setMode] = useState<"signin" | "register">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -86,7 +88,7 @@ export function AuthForm({
         ))}
       </div>
 
-      <form onSubmit={submit} className="mt-5 space-y-3">
+      <form ref={ref} onSubmit={submit} className="mt-5 space-y-3">
         {mode === "register" && (
           <input
             aria-label="Name"
@@ -144,7 +146,7 @@ export function AuthForm({
 
         <button
           type="submit"
-          disabled={pending}
+          disabled={!ready || pending}
           className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {pending

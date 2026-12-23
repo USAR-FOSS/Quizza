@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { assignQuiz, createClass, deleteClass, gradeAnswer, joinClass, leaveClass, rotateClassCode, setLearner } from "@/lib/actions/classes";
 import { formatScheduledTimestamp } from "@/lib/format-time";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 type Result = { ok: true } | { error: string };
 
@@ -24,11 +25,13 @@ function useAction() {
 }
 
 export function ClassForm({ kind }: { kind: "create" | "join" }) {
+  const { ref, ready } = useTypedForm();
   const [value, setValue] = useState("");
   const { message, pending, run } = useAction();
   const label = kind === "create" ? "Class name" : "Class code";
   return (
     <form
+      ref={ref}
       className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -36,7 +39,7 @@ export function ClassForm({ kind }: { kind: "create" | "join" }) {
       }}
     >
       <label className="min-w-52 flex-1 font-semibold">{label}<input className="field" required value={value} onChange={(e) => setValue(e.target.value)} /></label>
-      <Button type="submit" disabled={pending}>{kind === "create" ? "Create class" : "Join class"}</Button>
+      <Button type="submit" disabled={!ready || pending}>{kind === "create" ? "Create class" : "Join class"}</Button>
       {message && <p role="status" className="w-full text-sm font-semibold">{message}</p>}
     </form>
   );
@@ -98,6 +101,7 @@ export function LocalTime({ iso }: { iso: string }) {
 }
 
 export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { id: string; title: string }[] }) {
+  const { ref, ready } = useTypedForm();
   const [quizId, setQuizId] = useState(quizzes[0]?.id ?? "");
   const [due, setDue] = useState("");
   const [lateDays, setLateDays] = useState(0);
@@ -105,6 +109,7 @@ export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { i
   if (!quizzes.length) return <p><Link href="/create" className="font-semibold underline">Build a quiz</Link> first, then assign it here.</p>;
   return (
     <form
+      ref={ref}
       className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -114,19 +119,20 @@ export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { i
       <label className="min-w-52 flex-1 font-semibold">Quiz<select className="field" value={quizId} onChange={(e) => setQuizId(e.target.value)}>{quizzes.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}</select></label>
       <label className="font-semibold">Due<input type="datetime-local" required className="field" value={due} onChange={(e) => setDue(e.target.value)} /></label>
       <label className="font-semibold">Accept late for (days)<input type="number" min={0} max={30} className="field" value={lateDays} onChange={(e) => setLateDays(Number(e.target.value))} /></label>
-      <Button type="submit" disabled={pending}>Assign</Button>
+      <Button type="submit" disabled={!ready || pending}>Assign</Button>
       {message && <p role="status" className="w-full text-sm font-semibold">{message}</p>}
     </form>
   );
 }
 
 export function GradeForm({ answerId, points, max, feedback, rubric }: { answerId: string; points: number; max: number; feedback: string; rubric: { label: string; points: number }[] }) {
+  const { ref, ready } = useTypedForm();
   const [value, setValue] = useState(points);
   const [note, setNote] = useState(feedback);
   const [met, setMet] = useState<boolean[]>([]);
   const { message, pending, run } = useAction();
   return (
-    <form className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => gradeAnswer({ answerId, points: value, feedback: note }), "Saved."); }}>
+    <form ref={ref} className="mt-2 space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => gradeAnswer({ answerId, points: value, feedback: note }), "Saved."); }}>
       {rubric.map((r, i) => (
         <label key={i} className="flex gap-2 text-sm">
           <input type="checkbox" checked={met[i] ?? false} onChange={(e) => {
@@ -141,7 +147,7 @@ export function GradeForm({ answerId, points, max, feedback, rubric }: { answerI
       <div className="flex flex-wrap items-end gap-3">
         <label className="text-sm font-semibold">Points of {max}<input type="number" min={0} max={max} className="field w-28" value={value} onChange={(e) => setValue(Number(e.target.value))} /></label>
         <label className="min-w-52 flex-1 text-sm font-semibold">Feedback<input maxLength={500} className="field" value={note} onChange={(e) => setNote(e.target.value)} /></label>
-        <Button type="submit" disabled={pending}>Save mark</Button>
+        <Button type="submit" disabled={!ready || pending}>Save mark</Button>
         <span role="status" className="text-sm">{message}</span>
       </div>
     </form>

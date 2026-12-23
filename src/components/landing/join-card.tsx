@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight, Radio, Loader2 } from "lucide-react";
@@ -20,6 +20,14 @@ export function JoinCard() {
 
   const code = digits.join("");
   const complete = code.length === 6;
+
+  // Digits typed before React loaded are only in the boxes; press the button too early and the page reloads.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const typed = inputs.current.map((el) => el?.value ?? "").join("").replace(/\D/g, "").slice(0, 6);
+    if (typed) setDigits(Array.from({ length: 6 }, (_, i) => typed[i] ?? ""));
+    setReady(true);
+  }, []);
 
   function setAt(i: number, v: string) {
     const next = [...digits];
@@ -118,7 +126,7 @@ export function JoinCard() {
 
       <button
         type="submit"
-        disabled={joining}
+        disabled={!ready || joining}
         className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         {joining ? (

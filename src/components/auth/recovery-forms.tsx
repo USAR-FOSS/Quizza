@@ -4,15 +4,18 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requestPasswordReset, resetPassword, verifyEmail } from "@/lib/actions/account";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 const card = "w-full max-w-md rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9";
 
 export function ForgotForm() {
+  const { ref, ready } = useTypedForm();
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   return (
     <form
+      ref={ref}
       className={`${card} space-y-4`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -29,7 +32,7 @@ export function ForgotForm() {
       </label>
       <p role="status" className="text-sm font-semibold">{message}</p>
       <div className="flex flex-wrap items-center gap-5">
-        <Button type="submit" disabled={pending}>{pending ? "Sending" : "Send reset link"}</Button>
+        <Button type="submit" disabled={!ready || pending}>{pending ? "Sending" : "Send reset link"}</Button>
         <Link href="/login" className="font-semibold underline underline-offset-4">Back to sign in</Link>
       </div>
     </form>
@@ -37,6 +40,7 @@ export function ForgotForm() {
 }
 
 export function ResetForm({ token }: { token: string }) {
+  const { ref, ready } = useTypedForm();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -50,6 +54,7 @@ export function ResetForm({ token }: { token: string }) {
     );
   return (
     <form
+      ref={ref}
       className={`${card} space-y-4`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -66,7 +71,7 @@ export function ResetForm({ token }: { token: string }) {
         <input className="field" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <p role="alert" className="text-sm font-semibold">{error}</p>
-      <Button type="submit" disabled={pending}>Change password</Button>
+      <Button type="submit" disabled={!ready || pending}>Change password</Button>
     </form>
   );
 }

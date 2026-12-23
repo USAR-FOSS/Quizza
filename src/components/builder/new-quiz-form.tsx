@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
@@ -8,6 +8,7 @@ import { createQuiz } from "@/lib/actions/quiz";
 import { COVER_ICONS, THEMES } from "@/lib/quiz-constants";
 import { coverIcon } from "@/components/ui/quiz-icons";
 import { cn } from "@/lib/utils";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 export function NewQuizForm() {
   const router = useRouter();
@@ -18,8 +19,7 @@ export function NewQuizForm() {
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
 
-  // What was typed before the page finished loading is only in the DOM.
-  const keepTyped = useCallback((el: HTMLInputElement | null) => { if (el?.value) setTitle(el.value); }, []);
+  const { ref, ready } = useTypedForm();
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,6 +46,7 @@ export function NewQuizForm() {
 
   return (
     <motion.form
+      ref={ref}
       onSubmit={submit}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -62,7 +63,6 @@ export function NewQuizForm() {
       </label>
       <input
         id="quiz-title-input"
-        ref={keepTyped}
         aria-label="Quiz title"
         autoFocus
         value={title}
@@ -165,7 +165,7 @@ export function NewQuizForm() {
       </label>
       <button
         type="submit"
-        disabled={!title.trim() || pending}
+        disabled={!ready || !title.trim() || pending}
         className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {pending ? "Creating" : "Start building"}

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { deleteAiSettings, generateDraft, saveAiSettings } from "@/lib/actions/ai";
 import { PROVIDERS, type Provider } from "@/lib/ai/catalog";
+import { useTypedForm } from "@/lib/use-typed-form";
 
 const label = "block text-sm font-bold";
 const legend = "mb-3 font-display text-xl font-extrabold";
@@ -11,6 +12,7 @@ const legend = "mb-3 font-display text-xl font-extrabold";
 export type SavedProvider = { provider: Provider; model: string; baseUrl: string | null; keyHint: string | null };
 
 function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: () => void }) {
+  const { ref, ready } = useTypedForm();
   const [provider, setProvider] = useState<Provider>(saved?.provider ?? "anthropic");
   const [model, setModel] = useState<string>(saved?.model ?? PROVIDERS.anthropic.model);
   const [baseUrl, setBaseUrl] = useState(saved?.baseUrl ?? "");
@@ -20,6 +22,7 @@ function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: 
 
   return (
     <form
+      ref={ref}
       className="space-y-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -69,12 +72,13 @@ function ProviderForm({ saved, onDone }: { saved: SavedProvider | null; onDone: 
       </label>
       <p className="text-sm text-ink-soft">The key is encrypted on this server and used only for your requests. Your provider bills you.</p>
       {error && <p role="alert" className="rounded-xl border-2 border-coral bg-paper p-3 font-semibold">{error}</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Saving" : "Save provider"}</Button>
+      <Button type="submit" disabled={!ready || pending}>{pending ? "Saving" : "Save provider"}</Button>
     </form>
   );
 }
 
 export function Generator({ saved }: { saved: SavedProvider | null }) {
+  const { ref, ready } = useTypedForm();
   const [editing, setEditing] = useState(!saved);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -94,6 +98,7 @@ export function Generator({ saved }: { saved: SavedProvider | null }) {
 
   return (
     <form
+      ref={ref}
       className="space-y-6"
       // Not a form action: React clears those afterwards, and an error must not cost anyone their notes.
       onSubmit={(e) => {
@@ -155,7 +160,7 @@ export function Generator({ saved }: { saved: SavedProvider | null }) {
       </div>
       {error && <p role="alert" className="rounded-xl border-2 border-coral bg-paper p-3 font-semibold">{error}</p>}
       <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" size="lg" disabled={pending}>{pending ? "Writing questions" : "Make a draft"}</Button>
+        <Button type="submit" size="lg" disabled={!ready || pending}>{pending ? "Writing questions" : "Make a draft"}</Button>
         <p role="status" className="min-w-52 flex-1 text-sm text-ink-soft">
           {pending ? "Reading your sources and writing. This can take a minute or two." : "Nothing is published. Check every answer before you present it."}
         </p>
