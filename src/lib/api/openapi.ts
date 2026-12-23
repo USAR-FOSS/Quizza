@@ -16,7 +16,7 @@ type ParamDef = {
 };
 
 type RouteDef = {
-  method: "get" | "post";
+  method: "get" | "post" | "delete";
   path: string;
   tags: string[];
   summary: string;
@@ -182,6 +182,44 @@ const routes: RouteDef[] = [
     },
   },
   {
+    method: "delete",
+    path: "/api/v1/sessions/{code}/participants/{participantId}",
+    tags: ["Participants"],
+    summary: "Remove a participant from the session",
+    description:
+      "Host-only moderation action. Immediately kicks the participant, purges presence, and broadcasts participant removal to the live room.",
+    parameters: [
+      { name: "code", in: "path", required: true, description: "Join code" },
+      { name: "participantId", in: "path", required: true, description: "Participant UUID" },
+      { name: "authorization", in: "header", required: true, description: "Bearer <host token>" },
+    ],
+    responses: {
+      "200": { description: "Participant kicked", schema: "Ok" },
+      "401": { description: "Missing host token", schema: "ApiError" },
+      "403": { description: "Invalid host token", schema: "ApiError" },
+      "404": { description: "Participant or session not found", schema: "ApiError" },
+      "409": { description: "Session has already ended", schema: "ApiError" },
+    },
+  },
+  {
+    method: "get",
+    path: "/api/v1/sessions/{code}/participants/{participantId}/review",
+    tags: ["Results"],
+    summary: "Get detailed participant scorecard and drilldown",
+    description:
+      "Per-question drilldown for a participant including answers submitted, response times, points, and powerup effects. Accessible by the host or by the participant themselves.",
+    parameters: [
+      { name: "code", in: "path", required: true, description: "Join code" },
+      { name: "participantId", in: "path", required: true, description: "Participant UUID" },
+    ],
+    responses: {
+      "200": { description: "Scorecard review" },
+      "401": { description: "Unauthorized", schema: "ApiError" },
+      "403": { description: "Forbidden", schema: "ApiError" },
+      "404": { description: "Session or participant not found", schema: "ApiError" },
+    },
+  },
+  {
     method: "get",
     path: "/api/v1/sessions/{code}/questions",
     tags: ["Play"],
@@ -254,7 +292,7 @@ const routes: RouteDef[] = [
     tags: ["Live"],
     summary: "Control a live session",
     description:
-      "Host-only. Advances the live session: start, reveal, next, or end. Requires the host token as a Bearer credential.",
+      "Host-only. Advances the live session: start, reveal, next, end, extend (+15s), or stop_timer (reveal early). Requires the host token as a Bearer credential.",
     parameters: [
       { name: "code", in: "path", required: true, description: "Join code" },
       {

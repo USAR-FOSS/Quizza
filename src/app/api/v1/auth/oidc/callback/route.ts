@@ -5,7 +5,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { createSessionCookie, oidcEnabled } from "@/lib/auth";
+import { createSessionCookie, oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
 
 function fail(req: NextRequest, reason: string) {
   return NextResponse.redirect(new URL(`/login?error=${reason}`, req.url));
@@ -120,11 +120,8 @@ export async function GET(req: NextRequest) {
       userId = u.id;
     }
 
-    await createSessionCookie(userId);
-    const requestedNext = jar.get("oidc_next")?.value;
-    const next = requestedNext?.startsWith("/") && !requestedNext.startsWith("//") && !requestedNext.includes("\\")
-      ? requestedNext
-      : "/dashboard";
+    await createSessionCookie(userId, account?.sessionVersion ?? 1);
+    const next = sanitizeRedirectPath(jar.get("oidc_next")?.value, "/dashboard");
     jar.delete("oidc_verifier");
     jar.delete("oidc_state");
     jar.delete("oidc_nonce");

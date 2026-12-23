@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Check, Trash2, Clock, Trophy, Minus } from "lucide-react";
+import { Plus, Check, Trash2, Clock, Trophy, Minus, ChevronUp, ChevronDown } from "lucide-react";
 import {
   COLOR_BG,
   DEFAULTS,
@@ -26,6 +26,7 @@ type Props = {
   onUpdateOption: (optionId: string, patch: Partial<OptionRow>) => void;
   onSetCorrect: (optionId: string) => void;
   onDeleteOption: (optionId: string) => void;
+  onReorderOptions?: (orderedIds: string[]) => void;
 };
 
 export function QuestionEditor({
@@ -37,6 +38,7 @@ export function QuestionEditor({
   onUpdateOption,
   onSetCorrect,
   onDeleteOption,
+  onReorderOptions,
 }: Props) {
   const meta = QUESTION_TYPES[question.type];
   const TypeIcon = QUESTION_TYPE_ICON[question.type];
@@ -67,6 +69,7 @@ export function QuestionEditor({
         onChange={(e) => onChange({ prompt: e.target.value })}
         rows={2}
         maxLength={300}
+        aria-label={`Question ${index + 1} prompt`}
         placeholder="Type your question…"
         className="mt-4 w-full resize-none rounded-2xl border-2 border-ink bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-white focus:outline-none"
       />
@@ -81,6 +84,9 @@ export function QuestionEditor({
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <ImageUpload
             quizId={question.quizId}
+            label="Upload picture or audio"
+            allowCrop
+            allowAudio
             onUpload={(url) => {
               setMediaDraft(url);
               onChange({ mediaUrl: url });
@@ -195,6 +201,7 @@ export function QuestionEditor({
             onUpdateOption={onUpdateOption}
             onSetCorrect={onSetCorrect}
             onDeleteOption={onDeleteOption}
+            onReorderOptions={onReorderOptions}
           />
         ) : question.type === "scale" ? (
           <ScaleEditor question={question} onChange={onChange} />
@@ -220,12 +227,14 @@ function OptionsEditor({
   onUpdateOption,
   onSetCorrect,
   onDeleteOption,
+  onReorderOptions,
 }: {
   question: QuestionWithOptions;
   onAddOption: () => void;
   onUpdateOption: (optionId: string, patch: Partial<OptionRow>) => void;
   onSetCorrect: (optionId: string) => void;
   onDeleteOption: (optionId: string) => void;
+  onReorderOptions?: (orderedIds: string[]) => void;
 }) {
   const meta = QUESTION_TYPES[question.type];
   const fixed = question.type === "true_false"; // can't add/remove T/F
@@ -240,7 +249,7 @@ function OptionsEditor({
       )}
 
       <AnimatePresence initial={false}>
-        {question.options.map((opt) => (
+        {question.options.map((opt, i) => (
           <motion.div
             key={opt.id}
             layout
@@ -255,15 +264,48 @@ function OptionsEditor({
                 : "border-ink bg-paper-2",
             )}
           >
+            {!fixed && question.options.length > 1 && onReorderOptions && (
+              <div className="flex shrink-0 flex-col -my-1">
+                <button
+                  type="button"
+                  disabled={i === 0}
+                  onClick={() => {
+                    const next = [...question.options.map((o) => o.id)];
+                    [next[i], next[i - 1]] = [next[i - 1], next[i]];
+                    onReorderOptions(next);
+                  }}
+                  aria-label="Move option up"
+                  title="Move option up"
+                  className="rounded p-0.5 text-ink-soft hover:bg-paper hover:text-ink disabled:opacity-20"
+                >
+                  <ChevronUp className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={i === question.options.length - 1}
+                  onClick={() => {
+                    const next = [...question.options.map((o) => o.id)];
+                    [next[i], next[i + 1]] = [next[i + 1], next[i]];
+                    onReorderOptions(next);
+                  }}
+                  aria-label="Move option down"
+                  title="Move option down"
+                  className="rounded p-0.5 text-ink-soft hover:bg-paper hover:text-ink disabled:opacity-20"
+                >
+                  <ChevronDown className="size-3.5" />
+                </button>
+              </div>
+            )}
+
             {/* color swatch -> cycles palette */}
             <button
               type="button"
               onClick={() => {
-                const i = OPTION_COLORS.indexOf(opt.color as OptionColor);
-                const next = OPTION_COLORS[(i + 1) % OPTION_COLORS.length];
+                const idx = OPTION_COLORS.indexOf(opt.color as OptionColor);
+                const next = OPTION_COLORS[(idx + 1) % OPTION_COLORS.length];
                 onUpdateOption(opt.id, { color: next });
               }}
-              aria-label="Change colour"
+              aria-label={`Change colour for option ${i + 1}`}
               className={cn(
                 "size-9 shrink-0 rounded-xl border-2 border-ink transition-transform hover:scale-110",
                 COLOR_BG[(opt.color as OptionColor) ?? "grape"] ?? "bg-grape",
@@ -275,6 +317,7 @@ function OptionsEditor({
               onChange={(e) =>
                 onUpdateOption(opt.id, { label: e.target.value })
               }
+              aria-label={`Option ${i + 1} answer text`}
               placeholder="Answer option…"
               maxLength={120}
               className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-1.5 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
@@ -284,7 +327,12 @@ function OptionsEditor({
               <button
                 type="button"
                 onClick={() => onSetCorrect(opt.id)}
-                aria-label="Mark correct"
+                aria-label={
+                  opt.isCorrect
+                    ? `Option ${i + 1} marked as correct`
+                    : `Mark option ${i + 1} as correct`
+                }
+                aria-pressed={opt.isCorrect}
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                   opt.isCorrect
@@ -300,7 +348,7 @@ function OptionsEditor({
               <button
                 type="button"
                 onClick={() => onDeleteOption(opt.id)}
-                aria-label="Delete option"
+                aria-label={`Delete option ${i + 1}`}
                 className="shrink-0 rounded-lg p-1.5 text-ink-soft/50 transition-colors hover:bg-coral/15 hover:text-coral"
               >
                 <Trash2 className="size-4" />
@@ -367,6 +415,7 @@ function ScaleEditor({
         <input
           value={s.scaleMinLabel ?? ""}
           onChange={(e) => patchSettings({ scaleMinLabel: e.target.value })}
+          aria-label="Scale minimum label"
           placeholder="Low label (e.g. Nope)"
           maxLength={40}
           className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-white focus:outline-none"
@@ -374,6 +423,7 @@ function ScaleEditor({
         <input
           value={s.scaleMaxLabel ?? ""}
           onChange={(e) => patchSettings({ scaleMaxLabel: e.target.value })}
+          aria-label="Scale maximum label"
           placeholder="High label (e.g. Love it)"
           maxLength={40}
           className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-white focus:outline-none"

@@ -7,6 +7,7 @@ export type RevealJob = {
   sessionId: string;
   questionId: string;
   questionStartedAt: string;
+  force?: boolean;
 };
 export type RevealResult =
   | { status: "revealed" }
@@ -31,8 +32,9 @@ export async function settleDueQuestion(job: RevealJob): Promise<RevealResult> {
     const [question] = await tx.select({ points: questions.points, timeLimitSec: questions.timeLimitSec })
       .from(questions).where(eq(questions.id, job.questionId));
     if (!question) return { status: "stale" } as const;
-    const remaining = startedAt.getTime() + question.timeLimitSec * 1000 - Date.now();
-    if (remaining > 0)
+    const remaining =
+      startedAt.getTime() + (question.timeLimitSec + session.extensionSec) * 1000 - Date.now();
+    if (remaining > 0 && !job.force)
       return { status: "early", retryAfter: Math.max(1, Math.ceil(remaining / 1000)) } as const;
 
     const roundAnswers = await tx.select().from(answers).where(and(

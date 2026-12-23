@@ -24,8 +24,9 @@ function revealUrl(): string {
   return `${appUrl}/api/internal/realtime/reveal`;
 }
 
-export function revealDeduplicationId(job: RevealJob): string {
-  const identity = `${job.sessionId}:${job.questionId}:${job.questionStartedAt}`;
+export function revealDeduplicationId(job: RevealJob, deadlineMs?: number): string {
+  // The deadline is part of the identity so an extended round gets its own callback.
+  const identity = `${job.sessionId}:${job.questionId}:${job.questionStartedAt}:${deadlineMs ?? ""}`;
   return `reveal-${createHash("sha256").update(identity).digest("hex")}`;
 }
 
@@ -41,7 +42,7 @@ export async function scheduleReveal(job: RevealJob, deadlineMs: number) {
     notBefore: Math.ceil(deadlineMs / 1000),
     retries: 5,
     retryDelay: "1000 * (1 + retried)",
-    deduplicationId: revealDeduplicationId(job),
+    deduplicationId: revealDeduplicationId(job, deadlineMs),
   });
   console.info("[realtime] reveal scheduled", {
     sessionId: job.sessionId,

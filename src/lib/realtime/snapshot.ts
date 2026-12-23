@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   answers,
@@ -24,6 +24,8 @@ import type {
   RevealTally,
 } from "./events";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { quizSnapshot: _quizSnapshot, ...sessionColumns } = getTableColumns(sessions);
 const clockGlobal = globalThis as typeof globalThis & {
   quizzaClocks?: Map<
     string,
@@ -55,7 +57,7 @@ export async function buildSnapshots(
   sessionId: string,
 ): Promise<{ player: PlayerSnapshot; host: HostSnapshot }> {
   const [s] = await db
-    .select()
+    .select(sessionColumns)
     .from(sessions)
     .where(eq(sessions.id, sessionId))
     .limit(1);
@@ -100,7 +102,8 @@ export async function buildSnapshots(
     (!usesRedisRealtime() || !process.env.QSTASH_TOKEN)
   ) {
     const deadline =
-      s.questionStartedAt.getTime() + timedQuestion.timeLimitSec * 1000;
+      s.questionStartedAt.getTime() +
+      (timedQuestion.timeLimitSec + s.extensionSec) * 1000;
     if (Date.now() >= deadline) {
       const result = await settleDueQuestion({
         sessionId: s.id,
@@ -117,7 +120,14 @@ export async function buildSnapshots(
   }
 
   const parts = await db
-    .select()
+    .select({
+      id: participants.id,
+      nickname: participants.nickname,
+      teamName: participants.teamName,
+      avatarColor: participants.avatarColor,
+      avatarUrl: participants.avatarUrl,
+      score: participants.score,
+    })
     .from(participants)
     .where(eq(participants.sessionId, sessionId))
     .orderBy(desc(participants.score), asc(participants.joinedAt));
@@ -174,7 +184,7 @@ export async function buildSnapshots(
       prompt: current.prompt,
       mediaUrl: current.mediaUrl,
       settings: current.settings,
-      timeLimitSec: current.timeLimitSec,
+      timeLimitSec: current.timeLimitSec + s.extensionSec,
       startedAt: s.questionStartedAt ? s.questionStartedAt.toISOString() : null,
       index: currentIndex,
       total: qs.length,
@@ -187,7 +197,11 @@ export async function buildSnapshots(
     correctOptionId = current.options.find((o) => o.isCorrect)?.id ?? null;
 
     const ans = await db
-      .select()
+      .select({
+        optionId: answers.optionId,
+        textValue: answers.textValue,
+        numberValue: answers.numberValue,
+      })
       .from(answers)
       .where(
         and(

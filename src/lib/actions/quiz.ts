@@ -1,6 +1,6 @@
 "use server";
 
-import { and, asc, eq, gt, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -12,7 +12,7 @@ import {
   requireQuestionOwner,
   requireOptionOwner,
 } from "@/lib/quiz-access";
-import { isMediaUrl, isUploadUrl } from "@/lib/media";
+import { isMediaUrl, isUploadUrl, uploadId, uploadUrlLike } from "@/lib/media";
 import { MAX_TEAM_EMAIL_LENGTH, MAX_TEAM_MEMBERS, MAX_TEAM_NAME_LENGTH, MAX_TEAM_NAMES, normalizeTeamNames, normalizeTeamRoster } from "@/lib/teams";
 import type {
   OptionRow,
@@ -109,6 +109,7 @@ const quizSettingsSchema = z.object({
   participation: z
     .enum(["anonymous", "one_per_device", "signed_in"])
     .optional(),
+  maxParticipants: z.number().int().min(1).max(10000).optional(),
 });
 
 const updateQuizSchema = z.object({
@@ -284,6 +285,91 @@ export async function deleteQuestion(questionId: string) {
     );
 }
 
+export async function duplicateQuestion(
+  questionId: string,
+): Promise<QuestionWithOptions> {
+  const original = await requireQuestionOwner(questionId);
+  const user = await getCurrentUser();
+  if (!user) throw new Error("Sign in to manage quizzes.");
+
+  return db.transaction(async (tx) => {
+    // 1. Shift subsequent questions down by 1 to make space
+    await tx
+      .update(questions)
+      .set({ position: sql`${questions.position} + 1` })
+      .where(
+        and(
+          eq(questions.quizId, original.quizId),
+          gt(questions.position, original.position),
+        ),
+      );
+
+    // 2. Clone media asset if it's an uploaded asset
+    let mediaUrl = original.mediaUrl;
+    if (mediaUrl && isUploadUrl(mediaUrl)) {
+      const assetId = uploadId(mediaUrl);
+      if (assetId) {
+        const [asset] = await tx
+          .select()
+          .from(uploads)
+          .where(eq(uploads.id, assetId));
+        if (asset) {
+          const [cloned] = await tx
+            .insert(uploads)
+            .values({
+              quizId: original.quizId,
+              ownerId: user.id,
+              contentType: asset.contentType,
+              data: asset.data,
+            })
+            .returning({ id: uploads.id });
+          mediaUrl = uploadUrlLike(cloned.id, mediaUrl);
+        }
+      }
+    }
+
+    // 3. Insert duplicated question right after original (original.position + 1)
+    const [duplicated] = await tx
+      .insert(questions)
+      .values({
+        quizId: original.quizId,
+        type: original.type,
+        position: original.position + 1,
+        prompt: original.prompt,
+        timeLimitSec: original.timeLimitSec,
+        points: original.points,
+        mediaUrl,
+        settings: original.settings ? { ...original.settings } : {},
+      })
+      .returning();
+
+    // 4. Fetch original options in order and insert duplicates
+    const origOptions = await tx
+      .select()
+      .from(options)
+      .where(eq(options.questionId, questionId))
+      .orderBy(asc(options.position));
+
+    let createdOptions: OptionRow[] = [];
+    if (origOptions.length) {
+      createdOptions = await tx
+        .insert(options)
+        .values(
+          origOptions.map((o) => ({
+            questionId: duplicated.id,
+            position: o.position,
+            label: o.label,
+            isCorrect: o.isCorrect,
+            color: o.color,
+          })),
+        )
+        .returning();
+    }
+
+    return { ...duplicated, options: createdOptions } as QuestionWithOptions;
+  });
+}
+
 export async function reorderQuestions(quizId: string, orderedIds: string[]) {
   await requireQuizOwner(quizId);
   z.array(z.string().uuid()).parse(orderedIds);
@@ -298,16 +384,21 @@ export async function reorderQuestions(quizId: string, orderedIds: string[]) {
   ) {
     throw new Error("Question order must contain every question exactly once.");
   }
-  await db.transaction(async (tx) => {
-    for (let i = 0; i < orderedIds.length; i++) {
-      await tx
-        .update(questions)
-        .set({ position: i })
-        .where(
-          and(eq(questions.id, orderedIds[i]), eq(questions.quizId, quizId)),
-        );
-    }
-  });
+  if (orderedIds.length === 0) return;
+  const cases = orderedIds.map(
+    (id, i) => sql`WHEN ${questions.id} = ${id} THEN ${i}`,
+  );
+  await db
+    .update(questions)
+    .set({
+      position: sql`CASE ${sql.join(cases, sql` `)} END`,
+    })
+    .where(
+      and(
+        eq(questions.quizId, quizId),
+        inArray(questions.id, orderedIds),
+      ),
+    );
 }
 
 /* ------------------------------------------------------------------ *
@@ -394,6 +485,40 @@ export async function deleteOption(optionId: string) {
     );
 }
 
+export async function reorderOptions(
+  questionId: string,
+  orderedIds: string[],
+): Promise<void> {
+  await requireQuestionOwner(questionId);
+  z.array(z.string().uuid()).parse(orderedIds);
+  const existing = await db
+    .select({ id: options.id })
+    .from(options)
+    .where(eq(options.questionId, questionId));
+
+  if (
+    new Set(orderedIds).size !== existing.length ||
+    orderedIds.length !== existing.length ||
+    existing.some((o) => !orderedIds.includes(o.id))
+  ) {
+    throw new Error("Option order must contain every option exactly once.");
+  }
+
+  await db.transaction(async (tx) => {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await tx
+        .update(options)
+        .set({ position: i })
+        .where(
+          and(
+            eq(options.id, orderedIds[i]),
+            eq(options.questionId, questionId),
+          ),
+        );
+    }
+  });
+}
+
 /* ------------------------------------------------------------------ *
  *  loader (used by the builder page)
  * ------------------------------------------------------------------ */
@@ -435,7 +560,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
       const [asset] = await tx
         .select()
         .from(uploads)
-        .where(eq(uploads.id, url.split("/").at(-1)!));
+        .where(eq(uploads.id, uploadId(url)));
       if (!asset) return null;
       const [cloned] = await tx
         .insert(uploads)
@@ -446,7 +571,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
           data: asset.data,
         })
         .returning({ id: uploads.id });
-      const next = `/api/v1/uploads/${cloned.id}`;
+      const next = uploadUrlLike(cloned.id, url);
       assetCopies.set(url, next);
       return next;
     }

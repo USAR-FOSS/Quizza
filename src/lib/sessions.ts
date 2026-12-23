@@ -1,4 +1,6 @@
-import { and, asc, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, isNull, sql,
+  getTableColumns,
+} from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
   answers,
@@ -15,6 +17,8 @@ import {
   scheduleRoster,
   scheduleAnswerCount,
 } from "@/lib/realtime/notifications";
+import { publish } from "@/lib/realtime/bus";
+import { removePresence } from "@/lib/realtime/presence";
 import { publishState } from "@/lib/realtime/snapshot";
 import { scheduleReveal } from "@/lib/realtime/scheduler";
 import { settleDueQuestion } from "@/lib/realtime/settlement";
@@ -22,6 +26,7 @@ import { generateJoinCode, generateToken } from "@/lib/codes";
 import { QUESTION_TYPES, OPTION_COLORS } from "@/lib/quiz-constants";
 import { clampResponseMs, computePoints } from "@/lib/scoring";
 import {
+  canDiscloseScorecardAnswer,
   canRevealAnswers,
   canShowLeaderboard,
   participationMode,
@@ -35,14 +40,23 @@ import { applyPowerup, enabledPowerups, powerupUses } from "@/lib/powerups";
 import { matchingTeamName, normalizeTeamNames, normalizeTeamRoster, rosterTeamForEmail } from "@/lib/teams";
 import { getCurrentUser, oidcEnabled } from "@/lib/auth";
 import type { z } from "zod";
-import type { QuizSettings } from "@/lib/db/schema-types";
+import type { QuizSettings, QuizSnapshot } from "@/lib/db/schema-types";
 import type {
   CreateSessionBody,
   JoinBody,
   SubmitAnswerBody,
 } from "@/lib/api/schemas";
 
-type SessionRow = typeof sessions.$inferSelect;
+// The snapshot blob stays out of the hot path; only its settings ride along.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const { quizSnapshot: _quizSnapshot, ...columns } = getTableColumns(sessions);
+const sessionColumns = {
+  ...columns,
+  snapshotSettings: sql<QuizSettings | null>`${sessions.quizSnapshot}->'settings'`,
+};
+type SessionRow = Omit<typeof sessions.$inferSelect, "quizSnapshot"> & {
+  snapshotSettings?: QuizSettings | null;
+};
 
 /** Context the API routes gather from the request for the lib functions. */
 export type JoinContext = { userId: string | null; deviceId: string | null; oidcSubject?: string | null };
@@ -128,6 +142,7 @@ export async function validateQuizForLaunch(quizId: string): Promise<string[]> {
 
 /** Load a session's quiz settings bag. */
 async function sessionSettings(s: SessionRow): Promise<QuizSettings> {
+  if (s.snapshotSettings) return s.snapshotSettings;
   const quiz = await db.query.quizzes.findFirst({
     where: eq(quizzes.id, s.quizId),
     columns: { settings: true },
@@ -157,10 +172,19 @@ function scheduledOpen(s: SessionRow): boolean {
   return now >= opens && now <= closes;
 }
 
+/** The launch-time copy of the quiz. Read on demand: it is too big for the hot path. */
+async function loadSnapshot(sessionId: string): Promise<QuizSnapshot | null> {
+  const [row] = await db
+    .select({ quizSnapshot: sessions.quizSnapshot })
+    .from(sessions)
+    .where(eq(sessions.id, sessionId));
+  return row?.quizSnapshot ?? null;
+}
+
 /** Most recent session for a code (codes are unique among non-ended runs). */
 async function getSessionRow(code: string): Promise<SessionRow | undefined> {
   const [row] = await db
-    .select()
+    .select(sessionColumns)
     .from(sessions)
     .where(eq(sessions.code, code))
     .orderBy(desc(sessions.createdAt))
@@ -368,6 +392,43 @@ export async function createSession(
     status = "active"; // openness is gated by the window, not the status
   }
 
+  const fullQuiz = await db.query.quizzes.findFirst({
+    where: eq(quizzes.id, input.quizId),
+    with: {
+      questions: {
+        orderBy: asc(questions.position),
+        with: { options: { orderBy: asc(options.position) } },
+      },
+    },
+  });
+
+  const quizSnapshot: QuizSnapshot | null = fullQuiz
+    ? {
+        id: fullQuiz.id,
+        title: fullQuiz.title,
+        coverIcon: fullQuiz.coverIcon,
+        theme: fullQuiz.theme,
+        settings: (fullQuiz.settings as QuizSettings) ?? {},
+        questions: fullQuiz.questions.map((q) => ({
+          id: q.id,
+          position: q.position,
+          type: q.type,
+          prompt: q.prompt,
+          mediaUrl: q.mediaUrl,
+          timeLimitSec: q.timeLimitSec,
+          points: q.points,
+          settings: q.settings,
+          options: q.options.map((o) => ({
+            id: o.id,
+            position: o.position,
+            label: o.label,
+            isCorrect: o.isCorrect,
+            color: o.color,
+          })),
+        })),
+      }
+    : null;
+
   const hostToken = generateToken();
   for (let attempt = 0; attempt < 6; attempt++) {
     const code = generateJoinCode();
@@ -382,6 +443,7 @@ export async function createSession(
           code,
           opensAt,
           closesAt,
+          quizSnapshot,
         })
         .returning();
       return {
@@ -409,10 +471,12 @@ export async function createSession(
 
 export async function getPublicSession(code: string) {
   const s = await requireSession(code);
-  const quiz = await db.query.quizzes.findFirst({
-    where: eq(quizzes.id, s.quizId),
-    columns: { title: true, coverIcon: true, theme: true, settings: true },
-  });
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      columns: { title: true, coverIcon: true, theme: true, settings: true },
+    }));
   const teamCounts = await db
     .select({ teamName: participants.teamName, count: sql<number>`count(*)::int` })
     .from(participants)
@@ -523,7 +587,8 @@ export async function joinSession(
   const avatarColor = input.avatarColor ?? colorFor(input.nickname);
   try {
     const values = { sessionId: s.id, nickname: input.nickname, teamName, rosterEmail, avatarColor, clientToken, userId, deviceId };
-    const p = teamName ? await db.transaction(async (tx) => {
+    const needsTransaction = Boolean(teamName || settings.maxParticipants);
+    const p = needsTransaction ? await db.transaction(async (tx) => {
       // Serializes joins for this room, including joins handled by other instances.
       await tx.select({ id: sessions.id }).from(sessions).where(eq(sessions.id, s.id)).for("update");
       const identity = userId ? eq(participants.userId, userId)
@@ -538,10 +603,25 @@ export async function joinSession(
           .where(and(eq(participants.sessionId, s.id), eq(participants.rosterEmail, rosterEmail))).limit(1);
         if (claimed) throw new HttpError(409, "team_email_used", "That email has already been used for this quiz.");
       }
-      const [{ count }] = await tx.select({ count: sql<number>`count(*)::int` }).from(participants)
-        .where(and(eq(participants.sessionId, s.id), eq(participants.teamName, teamName)));
-      if (count >= (settings.teamSize ?? 1))
-        throw new HttpError(409, "team_full", `${teamName} has already used all ${settings.teamSize ?? 1} allowed ${settings.teamSize === 1 || !settings.teamSize ? "attempt" : "attempts"} for this quiz.`);
+      if (teamName) {
+        const [{ count }] = await tx.select({ count: sql<number>`count(*)::int` }).from(participants)
+          .where(and(eq(participants.sessionId, s.id), eq(participants.teamName, teamName)));
+        if (count >= (settings.teamSize ?? 1))
+          throw new HttpError(409, "team_full", `${teamName} has already used all ${settings.teamSize ?? 1} allowed ${settings.teamSize === 1 || !settings.teamSize ? "attempt" : "attempts"} for this quiz.`);
+      }
+      if (settings.maxParticipants && settings.maxParticipants > 0) {
+        const [{ totalCount }] = await tx
+          .select({ totalCount: sql<number>`count(*)::int` })
+          .from(participants)
+          .where(eq(participants.sessionId, s.id));
+        if (totalCount >= settings.maxParticipants) {
+          throw new HttpError(
+            409,
+            "room_full",
+            `This session has reached its capacity of ${settings.maxParticipants} participants`,
+          );
+        }
+      }
       const [joined] = await tx.insert(participants).values(values).returning();
       return joined;
     }) : (await db.insert(participants).values(values).returning())[0];
@@ -634,15 +714,17 @@ export async function listQuestions(code: string, clientToken: string | null) {
     throw new HttpError(401, "invalid_token", "Unknown participant");
   }
 
-  const quiz = await db.query.quizzes.findFirst({
-    where: eq(quizzes.id, s.quizId),
-    with: {
-      questions: {
-        orderBy: asc(questions.position),
-        with: { options: { orderBy: asc(options.position) } },
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
       },
-    },
-  });
+    }));
 
   const settings = (quiz?.settings as QuizSettings) ?? {};
   let qlist = quiz?.questions ?? [];
@@ -906,20 +988,21 @@ export async function submitAnswer(
   } else if (s.questionStartedAt) {
     responseMs = Date.now() - s.questionStartedAt.getTime();
   }
-  if (responseMs == null || responseMs > q.timeLimitSec * 1000 + 1000) {
+  const limitSec = q.timeLimitSec + (s.mode === "live" ? s.extensionSec : 0);
+  if (responseMs == null || responseMs > limitSec * 1000 + 1000) {
     throw new HttpError(
       409,
       "question_expired",
       "Time is up for this question",
     );
   }
-  responseMs = clampResponseMs(responseMs, q.timeLimitSec);
+  responseMs = clampResponseMs(responseMs, limitSec);
 
   const baseScore = computePoints({
     scorable: meta.scorable,
     isCorrect,
     basePoints: q.points,
-    timeLimitSec: q.timeLimitSec,
+    timeLimitSec: limitSec,
     responseMs,
     speedBonus: q.settings?.speedBonus ?? settings.speedBonus ?? false,
   });
@@ -940,7 +1023,8 @@ export async function submitAnswer(
           current.currentQuestionId !== q.id ||
           !current.questionStartedAt ||
           Date.now() >=
-            current.questionStartedAt.getTime() + q.timeLimitSec * 1000
+            current.questionStartedAt.getTime() +
+              (q.timeLimitSec + current.extensionSec) * 1000
         ) {
           throw new HttpError(
             409,
@@ -1031,15 +1115,17 @@ export async function getResults(code: string, ctx: ResultsContext) {
   const isHost = Boolean(ctx.hostToken && ctx.hostToken === s.hostToken);
   const over = isSessionOver(s);
   const settings = await sessionSettings(s);
-  const quiz = await db.query.quizzes.findFirst({
-    where: eq(quizzes.id, s.quizId),
-    with: {
-      questions: {
-        orderBy: asc(questions.position),
-        with: { options: { orderBy: asc(options.position) } },
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
       },
-    },
-  });
+    }));
   let participantFinished = false;
   if (s.mode === "scheduled" && !over && ctx.clientToken) {
     const player = await getParticipant(s.id, ctx.clientToken);
@@ -1159,12 +1245,14 @@ export async function exportCsv(
     throw new HttpError(403, "forbidden", "Host token required");
   }
 
-  const quiz = await db.query.quizzes.findFirst({
-    where: eq(quizzes.id, s.quizId),
-    with: {
-      questions: { orderBy: asc(questions.position), with: { options: true } },
-    },
-  });
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: { orderBy: asc(questions.position), with: { options: true } },
+      },
+    }));
   const parts = await db
     .select()
     .from(participants)
@@ -1186,6 +1274,7 @@ export async function exportCsv(
     "correct",
     "response_ms",
     "points",
+    "powerup",
   ];
   const rows = [header.map(csvField).join(",")];
 
@@ -1206,15 +1295,169 @@ export async function exportCsv(
         csvField(a.isCorrect ? "yes" : "no"),
         csvField(a.responseMs),
         csvField(a.points),
+        csvField(a.powerup ?? ""),
       ].join(","),
     );
   }
   return rows.join("\n");
 }
 
+/** Detailed per-question scorecard and drilldown for a participant. */
+export async function getParticipantReview(
+  code: string,
+  participantId: string,
+  auth: { hostToken?: string | null; clientToken?: string | null },
+) {
+  const s = await requireSession(code);
+  const isHost = Boolean(auth.hostToken && auth.hostToken === s.hostToken);
+
+  const [p] = await db
+    .select()
+    .from(participants)
+    .where(and(eq(participants.id, participantId), eq(participants.sessionId, s.id)))
+    .limit(1);
+
+  if (!p) {
+    throw new HttpError(404, "participant_not_found", "Participant not found");
+  }
+
+  // Authorization: must be host OR the participant themselves with matching clientToken
+  const isSelf = Boolean(auth.clientToken && auth.clientToken === p.clientToken);
+  if (!isHost && !isSelf) {
+    throw new HttpError(403, "forbidden", "You are not authorized to view this scorecard");
+  }
+
+  const over = isSessionOver(s);
+  const settings = await sessionSettings(s);
+  const policy = revealPolicy(settings);
+
+  // Compute rank among all participants
+  const allParts = await db
+    .select({ id: participants.id, score: participants.score })
+    .from(participants)
+    .where(eq(participants.sessionId, s.id))
+    .orderBy(desc(participants.score), asc(participants.joinedAt));
+
+  const rankIdx = allParts.findIndex((item) => item.id === p.id);
+  // A hidden leaderboard must not leak through the scorecard.
+  const rank =
+    !isHost && !canShowLeaderboard(settings, over)
+      ? null
+      : rankIdx !== -1
+        ? rankIdx + 1
+        : 1;
+
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
+      },
+    }));
+
+  const participantAnswers = await db
+    .select()
+    .from(answers)
+    .where(and(eq(answers.sessionId, s.id), eq(answers.participantId, p.id)));
+
+  const answerByQuestion = new Map(participantAnswers.map((a) => [a.questionId, a]));
+
+  const powerupsUsed: string[] = [];
+  let correctCount = 0;
+  let totalResponseMs = 0;
+  let responseCount = 0;
+
+  const qs = quiz?.questions ?? [];
+  const currentLiveIdx = s.mode === "live" && s.currentQuestionId
+    ? qs.findIndex((item) => item.id === s.currentQuestionId)
+    : -1;
+
+  const breakdown = qs.map((q, index) => {
+    const a = answerByQuestion.get(q.id);
+    const answered = Boolean(a);
+    if (a?.powerup) {
+      powerupsUsed.push(a.powerup);
+    }
+    if (a?.responseMs != null) {
+      totalResponseMs += a.responseMs;
+      responseCount++;
+    }
+
+    // Determine whether this specific question's answer can be disclosed
+    const canDisclose = canDiscloseScorecardAnswer({
+      isHost,
+      isOver: over,
+      policy,
+      mode: s.mode as "live" | "scheduled",
+      currentQuestionIndex: currentLiveIdx,
+      questionIndex: index,
+      isRevealed: Boolean(s.revealed),
+      answered,
+    });
+
+    if (canDisclose && a?.isCorrect) {
+      correctCount++;
+    }
+
+    const correctOpt = q.options.find((o) => o.isCorrect);
+    const selectedOpt = a?.optionId ? q.options.find((o) => o.id === a.optionId) : null;
+    const userAnswerText = selectedOpt
+      ? selectedOpt.label
+      : (a?.textValue ?? (a?.numberValue != null ? String(a.numberValue) : null));
+
+    return {
+      questionId: q.id,
+      index,
+      prompt: q.prompt,
+      type: q.type,
+      timeLimitSec: q.timeLimitSec,
+      maxPoints: q.points,
+      answered,
+      userAnswer: userAnswerText,
+      selectedOptionId: a?.optionId ?? null,
+      isCorrect: canDisclose ? (a ? a.isCorrect : false) : null,
+      correctAnswer: canDisclose ? (correctOpt?.label ?? null) : null,
+      pointsAwarded: canDisclose ? (a ? a.points : 0) : null,
+      responseMs: a?.responseMs ?? null,
+      powerup: a?.powerup ?? null,
+      attackStolen: a?.attackStolen ?? 0,
+      attackBlocked: a?.attackBlocked ?? false,
+    };
+  });
+
+  const totalAnswered = participantAnswers.length;
+  const accuracyPct = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+  const avgResponseMs = responseCount > 0 ? Math.round(totalResponseMs / responseCount) : 0;
+
+  return {
+    participant: {
+      id: p.id,
+      nickname: p.nickname,
+      teamName: p.teamName,
+      avatarColor: p.avatarColor,
+      avatarUrl: p.avatarUrl,
+      score: p.score,
+      rank,
+    },
+    summary: {
+      totalQuestions: qs.length,
+      totalAnswered,
+      correctCount,
+      accuracyPct,
+      avgResponseMs,
+      powerupsUsed,
+    },
+    breakdown,
+  };
+}
+
 /* ------------------------- live host control ------------------------ */
 
-export type LiveAction = "start" | "reveal" | "next" | "end";
+export type LiveAction = "start" | "reveal" | "next" | "end" | "extend" | "stop_timer";
 
 /** Host-only control of a live session. Requires the host token. */
 export async function controlSession(
@@ -1241,7 +1484,7 @@ export async function controlSession(
       "already_started",
       "This session has already started",
     );
-  if ((action === "reveal" || action === "next") && s.status !== "active")
+  if ((action === "reveal" || action === "next" || action === "extend" || action === "stop_timer") && s.status !== "active")
     throw new HttpError(409, "not_started", "Start the session first");
   if (action === "next" && !s.revealed)
     throw new HttpError(
@@ -1249,6 +1492,65 @@ export async function controlSession(
       "not_revealed",
       "Wait for the shared reveal before the next round.",
     );
+  if (action === "extend") {
+    if (!s.currentQuestionId || s.revealed || !s.questionStartedAt) {
+      throw new HttpError(409, "not_active_round", "There is no running question to extend");
+    }
+    const question = await db.query.questions.findFirst({
+      where: eq(questions.id, s.currentQuestionId),
+      columns: { timeLimitSec: true },
+    });
+    if (!question) throw new HttpError(404, "question_not_found", "Question not found");
+
+    // Capped so a stuck button cannot hold the room forever.
+    if (s.extensionSec >= 120)
+      throw new HttpError(409, "extension_limit", "This round cannot be extended further");
+    const extensionSec = s.extensionSec + 15;
+    const updated = await db
+      .update(sessions)
+      .set({ extensionSec })
+      .where(
+        and(
+          eq(sessions.id, s.id),
+          eq(sessions.status, "active"),
+          eq(sessions.revealed, false),
+          eq(sessions.currentQuestionId, s.currentQuestionId),
+          eq(sessions.extensionSec, s.extensionSec),
+        ),
+      )
+      .returning({ id: sessions.id });
+
+    if (!updated.length) {
+      throw new HttpError(409, "state_changed", "The round status changed. Please refresh.");
+    }
+
+    await scheduleReveal(
+      {
+        sessionId: s.id,
+        questionId: s.currentQuestionId,
+        questionStartedAt: s.questionStartedAt.toISOString(),
+      },
+      s.questionStartedAt.getTime() + (question.timeLimitSec + extensionSec) * 1000,
+    );
+
+    await publishState(s.id);
+    return { ok: true as const };
+  }
+  if (action === "stop_timer") {
+    if (!s.currentQuestionId || !s.questionStartedAt) {
+      throw new HttpError(409, "not_active_round", "There is no running round to stop");
+    }
+    if (s.revealed) return { ok: true as const };
+
+    const result = await settleDueQuestion({
+      sessionId: s.id,
+      questionId: s.currentQuestionId,
+      questionStartedAt: s.questionStartedAt.toISOString(),
+      force: true,
+    });
+    if (result.status === "revealed") await publishState(s.id);
+    return { ok: true as const };
+  }
   if (action === "reveal" && !s.revealed) {
     const question = s.currentQuestionId
       ? await db.query.questions.findFirst({
@@ -1258,7 +1560,9 @@ export async function controlSession(
     if (
       !question ||
       !s.questionStartedAt ||
-      Date.now() < s.questionStartedAt.getTime() + question.timeLimitSec * 1000
+      Date.now() <
+        s.questionStartedAt.getTime() +
+          (question.timeLimitSec + s.extensionSec) * 1000
     )
       throw new HttpError(
         409,
@@ -1317,6 +1621,7 @@ export async function controlSession(
       status: "active",
       currentQuestionId: qrows[0].id,
       questionStartedAt: startedAt,
+      extensionSec: 0,
       revealed: false,
     };
   } else if (action === "next") {
@@ -1340,6 +1645,7 @@ export async function controlSession(
         status: "active",
         currentQuestionId: qrows[nextIdx].id,
         questionStartedAt: startedAt,
+        extensionSec: 0,
         revealed: false,
       };
     }
@@ -1390,4 +1696,55 @@ export async function controlSession(
 
   await publishState(s.id);
   return { ok: true as const };
+}
+
+/** Kick a participant from an active live session. */
+export async function kickParticipant(
+  code: string,
+  hostToken: string,
+  participantId: string,
+) {
+  const s = await requireSession(code);
+  if (s.hostToken !== hostToken) {
+    throw new HttpError(403, "forbidden", "Invalid host token");
+  }
+  if (s.status === "ended") {
+    throw new HttpError(409, "session_ended", "Session has already ended");
+  }
+
+  const [p] = await db
+    .select()
+    .from(participants)
+    .where(
+      and(
+        eq(participants.id, participantId),
+        eq(participants.sessionId, s.id),
+      ),
+    )
+    .limit(1);
+
+  if (!p) {
+    throw new HttpError(404, "participant_not_found", "Participant not found");
+  }
+
+  await db.delete(participants).where(eq(participants.id, participantId));
+
+  if (s.mode === "live") {
+    await removePresence(s.id, p.id).catch(() => {});
+    await publish(s.id, {
+      kind: "participant_changed",
+      participant: {
+        participantId: p.id,
+        nickname: p.nickname,
+        avatarColor: p.avatarColor,
+        avatarUrl: p.avatarUrl,
+        score: p.score,
+        rank: 0,
+      },
+      joined: false,
+    });
+    await publishState(s.id);
+  }
+
+  return { ok: true as const, kickedParticipantId: participantId };
 }

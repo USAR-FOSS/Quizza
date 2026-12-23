@@ -45,7 +45,13 @@ export function scheduleRosterBatch(
   if (!participantIds.length) return;
   void (async () => {
     const rows = await db
-      .select()
+      .select({
+        id: participants.id,
+        nickname: participants.nickname,
+        avatarColor: participants.avatarColor,
+        avatarUrl: participants.avatarUrl,
+        score: participants.score,
+      })
       .from(participants)
       .where(and(
         eq(participants.sessionId, sessionId),
@@ -88,8 +94,12 @@ export function scheduleAnswerCount(sessionId: string, questionId: string) {
     if (usesRedisRealtime()) {
       const redis = await getRedisPublisher();
       const key = answerCounterKey(sessionId, questionId);
-      count = await redis.incr(key);
-      await redis.expire(key, ANSWER_COUNTER_TTL_SECONDS);
+      const results = await redis
+        .multi()
+        .incr(key)
+        .expire(key, ANSWER_COUNTER_TTL_SECONDS)
+        .exec();
+      count = Number(results[0]);
     } else {
       const [{ count: dbCount }] = await db
         .select({ count: sql<number>`count(*)::int` })

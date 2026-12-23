@@ -84,6 +84,7 @@ describe("shared live reveal", () => {
           revealed: false,
           currentQuestionId: "q1",
           questionStartedAt: new Date(),
+          extensionSec: 0,
         },
       ],
       participants: [
