@@ -278,3 +278,24 @@ Only the last `TRUSTED_PROXY_HOPS` entries of `X-Forwarded-For` are believed. IP
 generous because a whole hall often shares one address; per-player limits key on the token.
 If Redis is unreachable, rate limits fall back to a bounded per-process window so joining and
 sign-in keep working, at N times the limit for N instances.
+
+## 0024 - API tokens and webhooks
+
+Tokens are random, stored hashed, scoped (`quiz:read`, `quiz:write`), expiring and revocable,
+instead of self-contained JWTs that cannot be withdrawn. Webhooks are signed with
+HMAC-SHA256 over `timestamp.body`, sent with up to three in-process retries to a public
+address checked at connect time. Delivery is best effort: a process restart drops pending
+retries, and receivers should deduplicate on `X-Quizza-Delivery-Id`.
+
+## 0025 - Portable quiz format 1.0.0
+
+One JSON document with the app's own limits. Media must be https. Import is all or nothing
+and always creates a private draft.
+
+## 0026 - LMS interoperability: evaluated, not built
+
+LTI 1.3 is the only option worth supporting: OIDC launch, Assignment and Grade Services for
+scores, Names and Roles for rosters. It needs a registered platform to test against, per
+platform key management and grade passback retries, and it should sit on the assignment
+model (0027) once that has real use. Until then the gradebook CSV covers manual import.
+QTI import would be a second, separate adapter into the portable format.

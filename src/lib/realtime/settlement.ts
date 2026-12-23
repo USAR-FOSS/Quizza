@@ -1,3 +1,4 @@
+import { emitSessionWebhook } from "@/lib/webhook-events";
 import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { answers, participants, questions, sessions } from "@/lib/db/schema";
@@ -17,6 +18,12 @@ export type RevealResult =
 
 /** Settle all attacks and reveal once, under the same session row lock. */
 export async function settleDueQuestion(job: RevealJob): Promise<RevealResult> {
+  const result = await settle(job);
+  if (result.status === "revealed") emitSessionWebhook(job.sessionId, "session.question_revealed");
+  return result;
+}
+
+async function settle(job: RevealJob): Promise<RevealResult> {
   const startedAt = new Date(job.questionStartedAt);
   if (Number.isNaN(startedAt.getTime())) return { status: "stale" };
   return db.transaction(async (tx) => {

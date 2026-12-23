@@ -8,6 +8,7 @@ import { quizzes, sessions } from "@/lib/db/schema";
 import { getCurrentUser, isUserAdmin, oidcEnabled } from "@/lib/auth";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
+import { ImportQuiz } from "@/components/dashboard/import-quiz";
 import { QuizLibrary } from "@/components/dashboard/quiz-library";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { EndSession } from "@/components/dashboard/end-session";
@@ -116,6 +117,10 @@ async function Inner() {
           updatedAt: q.updatedAt.toISOString(),
         }))}
       />
+      <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
+        <ImportQuiz />
+        <a href="/account/integrations" className="font-semibold underline">API tokens and webhooks</a>
+      </div>
       {recentSessions.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Recently played</h2>

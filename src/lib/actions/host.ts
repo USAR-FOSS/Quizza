@@ -30,4 +30,6 @@ export async function endOwnedSession(code: string) {
     .where(eq(sessions.id, session.id));
   const { publishState } = await import("@/lib/realtime/snapshot");
   await publishState(session.id);
+  const { emitSessionWebhook } = await import("@/lib/webhook-events");
+  emitSessionWebhook(session.id, "session.ended");
 }

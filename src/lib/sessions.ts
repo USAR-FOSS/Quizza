@@ -35,6 +35,7 @@ import {
 import { seededShuffle } from "@/lib/shuffle";
 import { signViewToken, verifyViewToken } from "@/lib/view-token";
 import { isClean } from "@/lib/moderation";
+import { emitSessionWebhook } from "@/lib/webhook-events";
 import { csvField } from "@/lib/csv";
 import { applyPowerup, enabledPowerups, powerupUses } from "@/lib/powerups";
 import { matchingTeamName, normalizeTeamNames, normalizeTeamRoster, rosterTeamForEmail } from "@/lib/teams";
@@ -448,6 +449,7 @@ export async function createSession(
           quizSnapshot,
         })
         .returning();
+      emitSessionWebhook(s.id, "session.created");
       return {
         id: s.id,
         code: s.code,
@@ -1695,6 +1697,8 @@ export async function controlSession(
       "state_changed",
       "The room moved on. Try again from the current round.",
     );
+  if (action === "start") emitSessionWebhook(s.id, "session.started");
+  if (patch.status === "ended") emitSessionWebhook(s.id, "session.ended");
 
   await publishState(s.id);
   return { ok: true as const };

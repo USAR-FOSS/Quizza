@@ -2,6 +2,7 @@ import { desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { participants, quizzes, sessions, users } from "@/lib/db/schema";
 import { publishState } from "@/lib/realtime/snapshot";
+import { emitSessionWebhook } from "@/lib/webhook-events";
 import { HttpError } from "@/lib/api/http";
 
 export type AdminOverviewData = {
@@ -128,6 +129,8 @@ export async function terminateSessionAsAdmin(sessionId: string) {
   if (s.mode === "live") {
     await publishState(s.id).catch(() => {});
   }
+
+  emitSessionWebhook(sessionId, "session.ended");
 
   return { ok: true as const, terminatedSessionId: sessionId };
 }

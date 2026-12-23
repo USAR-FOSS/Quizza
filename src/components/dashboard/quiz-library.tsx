@@ -203,6 +203,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                     </button>
                   </div>
                   <div className="mt-3">
+                    <a href={`/api/v1/quizzes/${q.id}/export`} className="mr-4 text-sm font-semibold underline">Export</a>
                     <DeleteQuiz quizId={q.id} title={q.title} />
                   </div>
                 </div>
