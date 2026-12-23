@@ -28,7 +28,12 @@ const EXPECTED = /WebGL|Navigated away from page|Error in input stream|Importing
 export function watch(page: Page, problems: string[], who = "page") {
   const note = (text: string) => EXPECTED.test(text) || problems.push(`${who}: ${text}`);
   page.on("pageerror", (e) => note(e.message));
-  page.on("console", (m) => m.type() === "error" && note(m.text()));
+  page.on("console", async (m) => {
+    if (m.type() !== "error") return;
+    // Firefox prints a logged Error as "JSHandle@object", which says nothing.
+    const said = await Promise.all(m.args().map((arg) => arg.evaluate((v) => (v instanceof Error ? `${v.name}: ${v.message}` : String(v))).catch(() => "")));
+    note(m.text().includes("JSHandle@") && said.some(Boolean) ? said.join(" ") : m.text());
+  });
 }
 
 /** A browser of its own, with its own address so sign-up rate limits do not add up across specs. */
