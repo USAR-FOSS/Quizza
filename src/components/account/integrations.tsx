@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { createApiToken, createWebhook, deleteWebhook, revokeApiToken } from "@/lib/actions/integrations";
 
-const field = "w-full rounded-xl border-2 border-ink bg-paper px-4 py-2.5 font-semibold text-ink";
+const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 
 type Token = { id: string; name: string; scopes: string[]; expires: string; lastUsed: string | null };
 type Hook = { id: string; url: string; lastStatus: string | null };

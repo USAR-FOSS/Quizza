@@ -1,8 +1,10 @@
+import { RoomTheme } from "@/components/live/room-theme";
 import { Logo } from "@/components/site/logo";
 
 export function Footer() {
   return (
-    <footer className="mt-auto border-t-2 border-ink/10 bg-paper-2">
+    <footer className="mt-auto">
+      <RoomTheme theme="grape">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 sm:flex-row">
         <Logo className="h-7" />
         <p className="text-sm text-ink-soft">
@@ -17,6 +19,7 @@ export function Footer() {
           GitHub
         </a>
       </div>
+      </RoomTheme>
     </footer>
   );
 }

@@ -166,7 +166,7 @@ export function Host({ code }: { code: string }) {
             type="button"
             onClick={() => setShowQR(true)}
             title="Display QR code"
-            className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-none"
           >
             <QrCode className="size-4 text-grape" />
             <span className="hidden sm:inline">QR Code</span>
@@ -180,14 +180,14 @@ export function Host({ code }: { code: string }) {
             type="button"
             onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
             aria-label="Projector full screen"
-            className="hidden size-11 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink shadow-pop sm:flex"
+            className="hidden size-11 items-center justify-center rounded-xl border-2 border-edge bg-paper text-ink shadow-pop sm:flex"
           >
             <Maximize2 className="size-5" />
           </button>
           {snap.phase !== "ended" && snap.phase !== "lobby" && (
             <button
               onClick={() => control("end")}
-              className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
             >
               <Square className="size-4" />
               End
@@ -213,7 +213,7 @@ export function Host({ code }: { code: string }) {
             <button
               type="button"
               onClick={copyJoinUrl}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-2.5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-edge bg-grape px-5 py-2.5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none"
             >
               {copied ? (
                 <>
@@ -485,7 +485,7 @@ function Lobby({
           <button
             type="button"
             onClick={onCopy}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="mt-2 inline-flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[1px] active:shadow-none"
           >
             {copied ? (
               <>
@@ -518,7 +518,7 @@ function Lobby({
       <button
         onClick={onStart}
         disabled={snap.participantCount === 0}
-        className="mx-auto mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-8 font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mx-auto mt-2 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-8 font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         <Play className="size-5 fill-current" />
         Start quiz
@@ -543,7 +543,7 @@ function MiniBoard({
       {list.map((e) => (
         <div
           key={e.participantId}
-          className="group flex items-center gap-3 rounded-2xl border-2 border-ink bg-paper p-2.5 shadow-pop"
+          className="group flex items-center gap-3 rounded-2xl border-2 border-edge bg-paper p-2.5 shadow-pop"
         >
           <span className="w-6 text-center font-display font-extrabold text-ink-soft">
             {e.rank}
@@ -656,7 +656,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <div className="w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop-lg">
+    <div className="w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg">
       {children}
     </div>
   );

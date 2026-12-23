@@ -346,3 +346,6 @@ The host snapshot carries each player's pick so the right character can walk to 
 
 ## 0035 - Webhook retries live in Postgres
 One row per pending delivery, claimed with `for update skip locked` and a lease, swept every 15 seconds by each process. It survives restarts and needs no queue service. A receiver can see an event twice after a crash; events carry an id for that.
+
+## 0036 - Purple is the room, yellow is you
+The site wears the default room colour, so the home page, the big screen and the phones look like one place. Yellow marks the reader's own character and their next step. The answer inks appear only where there are answers. The home page's first picture is the real stage playing a real round that waits for the visitor's pick.

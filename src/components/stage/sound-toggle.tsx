@@ -36,7 +36,7 @@ export function SoundToggle({ sound }: { sound: ReturnType<typeof useSound> }) {
       onClick={sound.toggle}
       aria-pressed={sound.on}
       aria-label="Sound"
-      className="flex size-11 items-center justify-center rounded-xl border-2 border-ink bg-paper text-ink shadow-pop"
+      className="flex size-11 items-center justify-center rounded-xl border-2 border-edge bg-paper text-ink shadow-pop"
     >
       <Icon className="size-5" />
     </button>

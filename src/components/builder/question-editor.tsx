@@ -50,11 +50,11 @@ export function QuestionEditor({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="rounded-3xl border-2 border-ink bg-paper p-5 shadow-pop sm:p-7"
+      className="rounded-3xl border-2 border-edge bg-paper p-5 shadow-pop sm:p-7"
     >
       {/* header */}
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-paper-2 px-3 py-1 font-display text-xs font-bold text-ink">
+        <span className="inline-flex items-center gap-2 rounded-full border-2 border-edge bg-paper-2 px-3 py-1 font-display text-xs font-bold text-ink">
           <TypeIcon className="size-3.5" />
           {meta.label}
         </span>
@@ -71,7 +71,7 @@ export function QuestionEditor({
         maxLength={300}
         aria-label={`Question ${index + 1} prompt`}
         placeholder="Type your question…"
-        className="mt-4 w-full resize-none rounded-2xl border-2 border-ink bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-paper focus:outline-none"
+        className="mt-4 w-full resize-none rounded-2xl border-2 border-edge bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-paper focus:outline-none"
       />
 
       <label className="mt-4 block text-sm font-bold">
@@ -81,7 +81,7 @@ export function QuestionEditor({
           onChange={(e) => onChange({ explanation: e.target.value })}
           rows={2}
           maxLength={1000}
-          className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+          className="mt-1 w-full rounded-xl border-2 border-edge bg-paper-2 p-3 font-medium"
         />
       </label>
       {question.type === "open_text" && (
@@ -99,7 +99,7 @@ export function QuestionEditor({
               })
             }
             rows={2}
-            className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+            className="mt-1 w-full rounded-xl border-2 border-edge bg-paper-2 p-3 font-medium"
           />
         </label>
       )}
@@ -121,7 +121,7 @@ export function QuestionEditor({
               })
             }
             rows={3}
-            className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+            className="mt-1 w-full rounded-xl border-2 border-edge bg-paper-2 p-3 font-medium"
           />
         </label>
       )}
@@ -312,7 +312,7 @@ function OptionsEditor({
               "flex items-center gap-2.5 rounded-2xl border-2 p-2.5",
               opt.isCorrect && meta.scorable
                 ? "border-mint bg-mint/10"
-                : "border-ink bg-paper-2",
+                : "border-edge bg-paper-2",
             )}
           >
             {!fixed && question.options.length > 1 && onReorderOptions && (
@@ -358,7 +358,7 @@ function OptionsEditor({
               }}
               aria-label={`Change colour for option ${i + 1}`}
               className={cn(
-                "size-9 shrink-0 rounded-xl border-2 border-ink transition-transform hover:scale-110",
+                "size-9 shrink-0 rounded-xl border-2 border-edge transition-transform hover:scale-110",
                 COLOR_BG[(opt.color as OptionColor) ?? "grape"] ?? "bg-grape",
               )}
             />
@@ -469,7 +469,7 @@ function ScaleEditor({
           aria-label="Scale minimum label"
           placeholder="Low label (e.g. Nope)"
           maxLength={40}
-          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
+          className="rounded-xl border-2 border-edge bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
         />
         <input
           value={s.scaleMaxLabel ?? ""}
@@ -477,7 +477,7 @@ function ScaleEditor({
           aria-label="Scale maximum label"
           placeholder="High label (e.g. Love it)"
           maxLength={40}
-          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
+          className="rounded-xl border-2 border-edge bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
         />
       </div>
       {/* preview */}
@@ -485,7 +485,7 @@ function ScaleEditor({
         {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => (
           <span
             key={n}
-            className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-paper-2 font-display font-bold text-ink"
+            className="flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-paper-2 font-display font-bold text-ink"
           >
             {n}
           </span>
@@ -550,7 +550,7 @@ function Stepper({
 }) {
   const clamp = (v: number) => Math.max(min, Math.min(max, v));
   return (
-    <div className="flex items-center gap-2 rounded-2xl border-2 border-ink bg-paper-2 px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-2xl border-2 border-edge bg-paper-2 px-3 py-1.5">
       {icon && <span className="text-ink-soft">{icon}</span>}
       <span className="font-display text-sm font-bold text-ink-soft">
         {label}

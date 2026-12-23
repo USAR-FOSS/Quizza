@@ -24,7 +24,7 @@ export function Reactions({ code, token }: { code: string; token: string }) {
           type="button"
           disabled={busy}
           onClick={() => send(r)}
-          className="min-h-12 rounded-xl border-2 border-ink bg-paper px-1 text-sm font-bold text-ink shadow-pop active:translate-y-1 active:shadow-none disabled:opacity-50"
+          className="min-h-12 rounded-xl border-2 border-edge bg-paper px-1 text-sm font-bold text-ink shadow-pop active:translate-y-1 active:shadow-none disabled:opacity-50"
         >
           {r}
         </button>

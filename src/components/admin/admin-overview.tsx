@@ -96,7 +96,7 @@ export function AdminOverviewClient() {
             type="button"
             onClick={loadData}
             aria-label="Refresh metrics"
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-xs font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className="size-3.5" /> Refresh
           </button>
@@ -124,7 +124,7 @@ export function AdminOverviewClient() {
           <div className="space-y-8">
             {/* Telemetry Metrics Grid */}
             <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Active Rooms
@@ -140,7 +140,7 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">Live right now</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Total Sessions
@@ -153,7 +153,7 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">All-time hosted</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Quizzes
@@ -166,7 +166,7 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">Created quizzes</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Registered Hosts
@@ -179,7 +179,7 @@ export function AdminOverviewClient() {
                 <p className="text-xs text-ink-soft">User accounts</p>
               </div>
 
-              <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
+              <div className="rounded-2xl border-2 border-edge bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Players Joined
@@ -194,7 +194,7 @@ export function AdminOverviewClient() {
             </section>
 
             {/* Active Sessions List */}
-            <section className="rounded-3xl border-2 border-ink bg-paper p-6 shadow-pop">
+            <section className="rounded-3xl border-2 border-edge bg-paper p-6 shadow-pop">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="font-display text-lg font-bold text-ink">

@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { assignQuiz, createClass, deleteClass, gradeAnswer, joinClass, leaveClass, setLearner } from "@/lib/actions/classes";
 
-const field = "w-full rounded-xl border-2 border-ink bg-paper px-4 py-2.5 font-semibold text-ink";
+const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 type Result = { ok: true } | { error: string };
 
 function useAction() {
@@ -65,7 +65,7 @@ export function LearnerRow({ classId, learner }: { classId: string; learner: { i
       <b className="min-w-40 flex-1">{learner.name}</b>
       <label className="text-sm font-semibold">
         Extra time %
-        <input type="number" min={0} max={200} className="ml-2 w-20 rounded-lg border-2 border-ink px-2 py-1" value={extra}
+        <input type="number" min={0} max={200} className="ml-2 w-20 rounded-lg border-2 border-edge px-2 py-1" value={extra}
           onChange={(e) => setExtra(Number(e.target.value))} onBlur={() => run(() => setLearner(classId, learner.id, extra), "Saved")} />
       </label>
       <button type="button" className="text-sm font-semibold underline" onClick={() => run(() => setLearner(classId, learner.id, null))}>Remove</button>
@@ -116,8 +116,8 @@ export function GradeForm({ answerId, points, max, feedback, rubric }: { answerI
         </label>
       ))}
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm font-semibold">Points of {max}<input type="number" min={0} max={max} className="ml-2 w-24 rounded-lg border-2 border-ink px-2 py-1" value={value} onChange={(e) => setValue(Number(e.target.value))} /></label>
-        <label className="min-w-52 flex-1 text-sm font-semibold">Feedback<input maxLength={500} className="ml-2 w-3/4 rounded-lg border-2 border-ink px-2 py-1" value={note} onChange={(e) => setNote(e.target.value)} /></label>
+        <label className="text-sm font-semibold">Points of {max}<input type="number" min={0} max={max} className="ml-2 w-24 rounded-lg border-2 border-edge px-2 py-1" value={value} onChange={(e) => setValue(Number(e.target.value))} /></label>
+        <label className="min-w-52 flex-1 text-sm font-semibold">Feedback<input maxLength={500} className="ml-2 w-3/4 rounded-lg border-2 border-edge px-2 py-1" value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <Button type="submit" disabled={pending}>Save mark</Button>
         <span role="status" className="text-sm">{message}</span>
       </div>

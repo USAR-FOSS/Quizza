@@ -5,6 +5,7 @@ import { GithubIcon } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/logo";
 import { getCurrentUser } from "@/lib/auth";
+import { RoomTheme } from "@/components/live/room-theme";
 import { NavLogout } from "@/components/site/nav-logout";
 
 async function NavAccount() {
@@ -25,7 +26,8 @@ async function NavAccount() {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-ink/10 bg-paper">
+    <header className="sticky top-0 z-50">
+      <RoomTheme theme="grape">
       <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-5">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-auto" />
@@ -68,6 +70,7 @@ export function Navbar() {
           </Button>
         </div>
       </nav>
+      </RoomTheme>
     </header>
   );
 }

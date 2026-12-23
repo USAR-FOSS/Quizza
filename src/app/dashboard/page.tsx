@@ -55,7 +55,7 @@ async function Inner() {
           <ImportQuiz />
           <Link
             href="/create"
-            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-edge bg-grape px-5 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Plus className="size-4" />
             New quiz

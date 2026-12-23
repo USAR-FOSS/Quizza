@@ -62,7 +62,7 @@ export function RoundClock({
   }, [deadline, seconds]);
 
   return (
-    <div className="mt-6 rounded-3xl border-2 border-ink bg-paper p-4 shadow-pop">
+    <div className="mt-6 rounded-3xl border-2 border-edge bg-paper p-4 shadow-pop">
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>

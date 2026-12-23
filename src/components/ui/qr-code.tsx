@@ -31,7 +31,7 @@ export function QRCode({
   return (
     <div
       className={cn(
-        "inline-flex flex-col items-center justify-center rounded-2xl border-2 border-ink bg-white p-4 shadow-pop",
+        "inline-flex flex-col items-center justify-center rounded-2xl border-2 border-edge bg-white p-4 shadow-pop",
         className,
       )}
     >
@@ -88,7 +88,7 @@ export function QRShareWidget({ url, code, className }: ShareCardProps) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-3xl border-2 border-ink bg-paper p-6 text-center shadow-pop-lg",
+        "flex flex-col items-center rounded-3xl border-2 border-edge bg-paper p-6 text-center shadow-pop-lg",
         className,
       )}
     >
@@ -102,7 +102,7 @@ export function QRShareWidget({ url, code, className }: ShareCardProps) {
       </p>
       <button
         onClick={copyLink}
-        className="mt-4 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-paper px-4 py-2 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+        className="mt-4 inline-flex items-center gap-2 rounded-xl border-2 border-edge bg-paper px-4 py-2 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none"
       >
         {copied ? (
           <>

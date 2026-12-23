@@ -72,7 +72,7 @@ export function QuizPreview({ quiz }: { quiz: QuizWithQuestions }) {
             </div>
           </>
         ) : (
-          <div className="rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop">
+          <div className="rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop">
             <QuizBuddy className="mx-auto w-36" />
             <h1 className="mt-4 font-display text-3xl font-extrabold">
               {quiz.questions.length
@@ -106,7 +106,7 @@ function PreviewQuestion({ question: q }: { question: QuestionWithOptions }) {
   const [submitted, setSubmitted] = useState(false);
   const meta = QUESTION_TYPES[q.type];
   return (
-    <section className="page-enter rounded-3xl border-2 border-ink bg-paper p-6 shadow-pop sm:p-8">
+    <section className="page-enter rounded-3xl border-2 border-edge bg-paper p-6 shadow-pop sm:p-8">
       <p className="eyebrow text-grape">{meta.label}</p>
       <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight tracking-tight">
         {q.prompt || "Your question goes here…"}

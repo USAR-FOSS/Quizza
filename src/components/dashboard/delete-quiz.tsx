@@ -38,14 +38,14 @@ export function DeleteQuiz({
           <button
             onClick={remove}
             disabled={pending}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-coral px-3 font-display text-sm font-bold text-[#16130f] shadow-pop"
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-edge bg-coral px-3 font-display text-sm font-bold text-[#16130f] shadow-pop"
           >
             {pending ? <Loader2 className="size-4 animate-spin" /> : "Delete"}
           </button>
           <button
             onClick={() => setConfirming(false)}
             disabled={pending}
-            className="flex h-10 flex-1 items-center justify-center rounded-xl border-2 border-ink bg-paper px-3 font-display text-sm font-bold text-ink shadow-pop"
+            className="flex h-10 flex-1 items-center justify-center rounded-xl border-2 border-edge bg-paper px-3 font-display text-sm font-bold text-ink shadow-pop"
           >
             Cancel
           </button>

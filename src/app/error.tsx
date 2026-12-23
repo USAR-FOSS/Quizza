@@ -21,13 +21,13 @@ export default function ErrorPage({
       <div className="mt-7 flex gap-4">
         <button
           onClick={() => retry()}
-          className="rounded-xl border-2 border-ink bg-grape px-5 py-3 font-bold text-paper shadow-pop"
+          className="rounded-xl border-2 border-edge bg-grape px-5 py-3 font-bold text-paper shadow-pop"
         >
           Try again
         </button>
         <Link
           href="/"
-          className="rounded-xl border-2 border-ink px-5 py-3 font-bold"
+          className="rounded-xl border-2 border-edge px-5 py-3 font-bold"
         >
           Go home
         </Link>

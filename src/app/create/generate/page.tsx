@@ -29,14 +29,14 @@ export default function Page() {
     <>
       <Navbar />
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-start gap-8 px-5 py-9 lg:grid-cols-[1fr_1.1fr]">
-        <section className="rounded-3xl border-2 border-ink bg-[#f2b705] p-6 text-[#1c1305] sm:p-8">
+        <section className="rounded-3xl bg-[#43247a] p-6 text-[#fbf4ff] sm:p-8">
           <h1 className="stencil text-6xl sm:text-7xl">Notes in, questions out</h1>
           <p className="mt-4 max-w-md text-lg font-semibold">
             Paste a lesson or upload a PDF. Your own model writes a draft, and each question keeps the sentence it came from so you can check it.
           </p>
           <QuizBuddy className="mt-6 w-40" mood="thinking" />
         </section>
-        <section className="rounded-3xl border-2 border-ink bg-paper p-5 shadow-pop sm:p-8">
+        <section className="rounded-3xl border-2 border-edge bg-paper p-5 shadow-pop sm:p-8">
           <Suspense fallback={<p>Loading</p>}><Inner /></Suspense>
         </section>
       </main>

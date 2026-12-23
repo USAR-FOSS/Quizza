@@ -157,7 +157,7 @@ export function ResultsView({ code }: { code: string }) {
             <button
               disabled={exporting}
               onClick={() => void download("csv")}
-              className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
             >
               <Download className="size-4" />
               CSV
@@ -168,7 +168,7 @@ export function ResultsView({ code }: { code: string }) {
               setRefreshing(true);
               load();
             }}
-            className="flex items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="flex items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-3 py-1.5 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
             Refresh
@@ -252,7 +252,7 @@ export function ResultsView({ code }: { code: string }) {
             )}
 
             {/* leaderboard */}
-            <section className="mt-5 rounded-3xl border-2 border-ink bg-paper p-4 shadow-pop">
+            <section className="mt-5 rounded-3xl border-2 border-edge bg-paper p-4 shadow-pop">
               <h2 className="px-1 font-display text-sm font-bold text-ink-soft">
                 Leaderboard
               </h2>
@@ -275,7 +275,7 @@ export function ResultsView({ code }: { code: string }) {
                       key={e.participantId}
                       type="button"
                       onClick={() => setSelectedParticipantId(e.participantId)}
-                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-ink bg-paper-2 p-2.5 text-left transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px]"
+                      className="group flex w-full items-center gap-3 rounded-2xl border-2 border-edge bg-paper-2 p-2.5 text-left transition-transform hover:-translate-y-0.5 active:translate-y-[2px]"
                       title={`View ${e.nickname}’s scorecard`}
                     >
                       <span className="w-6 text-center font-display font-extrabold text-ink-soft">
@@ -305,7 +305,7 @@ export function ResultsView({ code }: { code: string }) {
               {results.questionStats.map((q, i) => (
                 <div
                   key={q.questionId}
-                  className="rounded-3xl border-2 border-ink bg-paper p-5 shadow-pop"
+                  className="rounded-3xl border-2 border-edge bg-paper p-5 shadow-pop"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-lg font-bold text-ink">
@@ -341,7 +341,7 @@ export function ResultsView({ code }: { code: string }) {
                                 {o.count} ({pct}%)
                               </span>
                             </div>
-                            <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-ink bg-paper-2">
+                            <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full border-2 border-edge bg-paper-2">
                               <div
                                 className={cn(
                                   "h-full",
@@ -392,7 +392,7 @@ export function ResultsView({ code }: { code: string }) {
                       {q.textValues.map((t, j) => (
                         <span
                           key={j}
-                          className="rounded-lg border-2 border-ink bg-paper-2 px-2.5 py-1 text-sm font-semibold text-ink"
+                          className="rounded-lg border-2 border-edge bg-paper-2 px-2.5 py-1 text-sm font-semibold text-ink"
                         >
                           {t}
                         </span>
@@ -428,7 +428,7 @@ export function ResultsView({ code }: { code: string }) {
                 ) : scorecard ? (
                   <div className="space-y-6">
                     {/* Participant Summary Header */}
-                    <div className="flex items-center justify-between rounded-2xl border-2 border-ink bg-paper-2 p-4">
+                    <div className="flex items-center justify-between rounded-2xl border-2 border-edge bg-paper-2 p-4">
                       <div className="flex items-center gap-3">
                         <Avatar
                           src={scorecard.participant.avatarUrl}

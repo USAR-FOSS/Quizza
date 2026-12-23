@@ -77,7 +77,7 @@ export function ImageCropDialog({
   return (
     <Dialog title="Crop and adjust image" onClose={onCancel}>
       <div className="space-y-5">
-        <div className="flex justify-center overflow-hidden rounded-2xl border-2 border-ink bg-paper-2 p-2 shadow-pop">
+        <div className="flex justify-center overflow-hidden rounded-2xl border-2 border-edge bg-paper-2 p-2 shadow-pop">
           <canvas
             ref={canvasRef}
             className="max-h-72 w-auto max-w-full rounded-xl object-contain shadow-sm"
@@ -162,14 +162,14 @@ export function ImageCropDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-paper px-4 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-paper px-4 font-display text-sm font-bold text-ink shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <X className="size-4" /> Cancel
           </button>
           <button
             type="button"
             onClick={handleApply}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-grape px-5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Check className="size-4" /> Apply crop & upload
           </button>

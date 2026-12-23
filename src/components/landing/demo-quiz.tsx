@@ -4,9 +4,10 @@ import { useState } from "react";
 import { ArrowRight, Check, RotateCcw, Trophy } from "lucide-react";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { Button } from "@/components/ui/button";
+import { COLOR_BG } from "@/lib/quiz-constants";
 import { cn } from "@/lib/utils";
 
-const questions = [
+export const questions = [
   {
     prompt: "Which of these is actually a berry?",
     options: ["Strawberry", "Banana", "Raspberry", "Blackberry"],
@@ -26,7 +27,7 @@ const questions = [
     fact: "FOSS means Free and Open Source Software.",
   },
 ];
-const colors = ["bg-[#e9e2ff]", "bg-[#e9f4ce]", "bg-[#ffe7d9]", "bg-[#deedf9]"];
+const colors = Object.values(COLOR_BG);
 
 export function DemoQuiz() {
   const [index, setIndex] = useState(0);
@@ -49,7 +50,7 @@ export function DemoQuiz() {
       {q ? (
         <section
           key={index}
-          className="page-enter rounded-3xl border-2 border-ink bg-paper p-6 shadow-pop-lg sm:p-9"
+          className="page-enter rounded-3xl border-2 border-edge bg-paper p-6 shadow-pop-lg sm:p-9"
         >
           <div className="flex items-center justify-between text-xs font-bold text-ink-soft">
             <span>NO ACCOUNT NEEDED</span>
@@ -78,7 +79,7 @@ export function DemoQuiz() {
                 disabled={picked !== null}
                 onClick={() => pick(i)}
                 className={cn(
-                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-ink px-4 py-4 text-left font-display text-lg font-bold transition-transform enabled:hover:-translate-y-1",
+                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-edge px-4 py-4 text-left font-display text-lg font-bold transition-transform enabled:hover:-translate-y-1",
                   colors[i],
                   picked !== null &&
                     i === q.correct &&
@@ -119,7 +120,7 @@ export function DemoQuiz() {
           )}
         </section>
       ) : (
-        <section className="page-enter rounded-3xl border-2 border-ink bg-paper p-9 text-center shadow-pop-lg">
+        <section className="page-enter rounded-3xl border-2 border-edge bg-paper p-9 text-center shadow-pop-lg">
           <QuizBuddy className="mx-auto w-40" />
           <span className="eyebrow text-grape">
             <Trophy className="size-4" />

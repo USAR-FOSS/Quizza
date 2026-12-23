@@ -1,25 +1,27 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- *  quizza design system: a floor of printed blocks.
- *  Flat food-coloured inks, one stencil poster face, chunky edges
- *  that read as the side of a block.
+ *  quizza design system: a purple room and four answer inks.
+ *  Purple is the room, yellow is you and your next step, and the
+ *  answer inks appear only where there are answers.
  * ------------------------------------------------------------------ */
 
 @theme {
   /* surfaces */
-  --color-paper: #fbfcfc;
-  --color-paper-2: #e9eeec;
-  --color-ink: #16130f;
-  --color-ink-soft: #4d4a44;
-  --color-line: #d5dcd9;
+  --color-paper: #ffffff;
+  --color-paper-2: #f3eefb;
+  --color-ink: #1f1036;
+  --color-ink-soft: #574a6d;
+  --color-line: #ddd3ec;
+  /* outline and side face of a block */
+  --color-edge: #cfc1e6;
 
   /* inks. "grape" is the accent slot a room theme overrides */
-  --color-grape: #8f2d14;
-  --color-grape-dark: #6f220e;
+  --color-grape: #5b2ea6;
+  --color-grape-dark: #43247a;
   --color-coral: #e4572e;
   --color-lime: #b7d334;
-  --color-sun: #f2b705;
+  --color-sun: #ffc23d;
   --color-sky: #4fa3e3;
   --color-mint: #2fb37c;
 
@@ -93,6 +95,12 @@ select {
     border-color 150ms,
     box-shadow 150ms;
 }
+/* a field needs a stronger outline than a card */
+input,
+textarea,
+select {
+  border-color: color-mix(in oklab, var(--color-ink) 55%, var(--color-paper));
+}
 textarea,
 input,
 button,
@@ -138,7 +146,7 @@ h3 {
   animation: loader-bounce 1.2s ease-in-out infinite;
 }
 .skeleton {
-  background: linear-gradient(100deg, #e1e7e5 30%, #eef2f1 50%, #e1e7e5 70%);
+  background: linear-gradient(100deg, #e6def3 30%, #f3eefb 50%, #e6def3 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -150,10 +158,10 @@ h3 {
 
 /* the visible side face of a block */
 @utility shadow-pop {
-  box-shadow: 0 4px 0 0 var(--color-ink);
+  box-shadow: 0 4px 0 0 var(--side, var(--color-edge));
 }
 @utility shadow-pop-lg {
-  box-shadow: 0 8px 0 0 var(--color-ink);
+  box-shadow: 0 6px 0 0 var(--side, var(--color-edge));
 }
 
 /* kept as a no-op name so older markup stays flat */
@@ -203,4 +211,43 @@ h3 {
   outline: 3px solid var(--color-grape);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* four answers travelling down the line */
+.ribbon path {
+  stroke-dasharray: 26 14;
+  animation: ribbon 2.4s linear infinite;
+}
+@keyframes ribbon {
+  to {
+    stroke-dashoffset: -80;
+  }
+}
+
+/* one question as a stack of plates */
+.plates {
+  position: relative;
+  width: 300px;
+  height: 200px;
+  transform: rotateX(56deg) rotateZ(-36deg);
+  transform-style: preserve-3d;
+}
+.plate {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  transform: translate3d(0, 0, var(--z));
+  transition: transform 420ms var(--ease-out-soft);
+  box-shadow: -5px 5px 0 0 rgb(31 16 54 / 0.28);
+}
+.plate[data-up="true"] {
+  transform: translate3d(70px, -70px, var(--z));
+}
+
+/* solid purple blocks get a side face of their own colour */
+.bg-grape {
+  --side: color-mix(in oklab, var(--color-grape), black 35%);
+}
+.bg-grape.border-edge {
+  border-color: transparent;
 }

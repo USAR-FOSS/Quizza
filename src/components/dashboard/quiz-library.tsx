@@ -111,13 +111,13 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             return (
               <li
                 key={q.id}
-                className="flex flex-col overflow-hidden rounded-2xl border-2 border-ink shadow-pop sm:flex-row"
+                className="flex flex-col overflow-hidden rounded-2xl border-2 border-edge shadow-pop sm:flex-row"
                 style={{ backgroundColor: room.ground, color: room.ink }}
               >
                 <Link href={`/build/${q.id}`} className="flex min-w-0 flex-1 items-center gap-4 p-5">
                   {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-xl border-2 border-ink object-cover" />
+                    <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-xl border-2 border-edge object-cover" />
                   ) : (
                     <Icon className="size-14 shrink-0" />
                   )}
@@ -129,15 +129,15 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                     </span>
                   </span>
                 </Link>
-                <div className="flex flex-wrap items-center gap-2 bg-paper p-4 text-ink sm:w-80 sm:border-l-2 sm:border-ink">
+                <div className="flex flex-wrap items-center gap-2 bg-paper p-4 text-ink sm:w-80 sm:border-l-2 sm:border-edge">
                   <Link
                     href={`/present/${q.id}`}
-                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-grape text-sm font-bold text-paper"
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge bg-grape text-sm font-bold text-paper"
                   >
                     <Play className="size-4" />
                     Launch
                   </Link>
-                  <Link href={`/build/${q.id}`} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink text-sm font-bold">
+                  <Link href={`/build/${q.id}`} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge text-sm font-bold">
                     <Pencil className="size-4" />
                     Edit
                   </Link>

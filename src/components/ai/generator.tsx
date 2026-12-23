@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { deleteAiSettings, generateDraft, saveAiSettings } from "@/lib/actions/ai";
 import { PROVIDERS, type Provider } from "@/lib/ai/catalog";
 
-const field = "w-full rounded-xl border-2 border-ink bg-paper px-4 py-2.5 font-semibold text-ink";
+const field = "w-full rounded-xl border-2 border-edge bg-paper px-4 py-2.5 font-semibold text-ink";
 const label = "block text-sm font-bold";
 
 export type SavedProvider = { provider: Provider; model: string; baseUrl: string | null; keyHint: string | null };

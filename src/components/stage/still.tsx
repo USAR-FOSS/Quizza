@@ -28,7 +28,7 @@ export function NameTag({ actor, onKick, ref }: { actor: Player; onKick?: (id: s
           type="button"
           onClick={() => onKick(actor.id, actor.name!)}
           aria-label={`Remove ${actor.name}`}
-          className="w-0 overflow-hidden text-[#8f2d14] focus:w-4 group-hover:w-4"
+          className="w-0 overflow-hidden text-[#5b2ea6] focus:w-4 group-hover:w-4"
         >
           ×
         </button>

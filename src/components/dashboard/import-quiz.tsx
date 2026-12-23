@@ -38,7 +38,7 @@ export function ImportQuiz() {
 
   return (
     <div className="space-y-2">
-      <label className="inline-flex h-12 cursor-pointer items-center rounded-xl border-2 border-ink bg-paper px-4 font-display font-bold focus-within:outline-3 focus-within:outline-grape">
+      <label className="inline-flex h-12 cursor-pointer items-center rounded-xl border-2 border-edge bg-paper px-4 font-display font-bold focus-within:outline-3 focus-within:outline-grape">
         Import a quiz file
         <input
           type="file"

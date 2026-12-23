@@ -2,72 +2,101 @@
 
 import { useEffect, useState } from "react";
 import { Stage, useVerdict } from "@/components/stage/stage";
+import { Button } from "@/components/ui/button";
+import { questions } from "@/components/landing/demo-quiz";
 import { COLOR_HEX } from "@/lib/quiz-constants";
 import { cn } from "@/lib/utils";
 
 const inks = Object.values(COLOR_HEX);
-const room = Array.from({ length: 36 }, (_, i) => ({ id: `guest-${i}`, color: inks[(i * 7 + Math.floor(i / 5)) % inks.length] }));
+const guests = Array.from({ length: 29 }, (_, i) => ({ id: `guest-${i}`, color: inks[(i * 7 + Math.floor(i / 5)) % inks.length] }));
+const you = { id: "you", name: "You", color: "#ffc23d" };
+// The visitor stands in the middle of the front row.
+const room = [...guests.slice(0, 5), you, ...guests.slice(5)];
 
-export function LandingCrowd() {
-  return <Stage className="h-56 w-full sm:h-72" label="A crowd of quiz players waiting for the question" scene={{ mode: "crowd", players: room }} />;
-}
+/** About half the room is right; the rest spread out. */
+const guess = (i: number, correct: number) => (i % 2 ? correct : (Math.floor(i / 2) + correct + 1) % 4);
 
-const options = ["Venus", "Mercury", "Mars", "Jupiter"];
-const picks = room.map((_, i) => (i % 9 === 0 ? 2 : i % 7 === 0 ? 3 : i % 3 === 0 ? 0 : 1));
-const steps = [
-  ["Ask", "Your question fills the wall. Phones turn into big buttons."],
-  ["Lock in", "Each answer makes its player hop, so the room sees who is still thinking."],
-  ["Reveal", "Everyone walks to their answer. The wrong platforms give way."],
-] as const;
+/** A real round: the room locks in, then waits for the visitor. */
+export function LandingRoom() {
+  const [round, setRound] = useState(0);
+  const [locked, setLocked] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const q = questions[round % questions.length];
+  const verdict = useVerdict(picked === null ? null : String(round));
 
-/** A sample round on a loop, played exactly as the projector plays it. */
-export function LandingRound() {
-  const [tick, setTick] = useState(0);
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => (t + 1) % 24), 500);
+    const id = setInterval(() => setLocked((n) => Math.min(guests.length, n + 1)), 320);
     return () => clearInterval(id);
-  }, []);
-  const step = tick < 4 ? 0 : tick < 12 ? 1 : 2;
-  const answered = step === 0 ? 0 : Math.min(room.length, (tick - 3) * 5);
-  const verdict = useVerdict(step === 2 ? "demo" : null);
+  }, [round]);
+
+  const picks = guests.map((_, i) => guess(i, q.correct));
+  const count = (pad: number) => picks.filter((p) => p === pad).length + (picked === pad ? 1 : 0);
 
   return (
     <div>
-      <div className="rounded-3xl bg-[#0a4f6e] p-4 text-[#eefcff] sm:p-6">
-        <p className="stencil text-3xl sm:text-5xl">Which planet is closest to the Sun?</p>
-        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {options.map((o, i) => (
-            <p
-              key={o}
-              className={cn(
-                "rounded-xl px-3 py-2 text-lg font-bold text-[#16130f] transition-opacity",
-                verdict && i !== 1 && "opacity-40",
-                verdict && i === 1 && "ring-4 ring-[#eefcff]",
-              )}
-              style={{ backgroundColor: inks[i] }}
-            >
-              {String.fromCharCode(65 + i)} {o}
-            </p>
-          ))}
-        </div>
-        <Stage
-          className="h-64 sm:h-96"
-          label="Animation: the crowd answers, walks to four platforms and the wrong ones drop"
-          scene={
-            step < 2
-              ? { mode: "crowd", players: room, answered: room.slice(0, answered).map((p) => p.id) }
-              : { mode: "bins", correct: 1, pads: options.map((_, i) => ({ label: String(i), color: inks[i] })), players: room.map((p, i) => ({ ...p, pad: picks[i] })) }
-          }
-        />
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 className="stencil text-4xl sm:text-5xl">{q.prompt}</h2>
+        <p role="status" className="text-lg font-semibold text-ink-soft">
+          {picked === null
+            ? locked < guests.length ? "Pick one. The room is locking in." : "29 of 30 are in. Waiting for you."
+            : !verdict ? "All in." : picked === q.correct
+              ? `Right, with ${count(q.correct) - 1} others.`
+              : `${count(q.correct)} people had it. You did not.`}
+        </p>
       </div>
-      <ol className="mt-5 grid gap-4 sm:grid-cols-3">
-        {steps.map(([name, text], i) => (
-          <li key={name} className={cn("border-t-4 pt-3", i === step ? "border-grape" : "border-ink/15")}>
-            <h3 className="stencil text-3xl text-grape">{name}</h3>
-            <p className="mt-1 text-lg">{text}</p>
-          </li>
+      <Stage
+        className="h-60 w-full sm:h-72"
+        label="A crowd of quiz players waiting for the question"
+        scene={
+          picked === null
+            ? { mode: "crowd", players: room, answered: guests.slice(0, locked).map((p) => p.id) }
+            : {
+                mode: "bins",
+                correct: q.correct,
+                pads: q.options.map((_, i) => ({ label: String(i), color: inks[i] })),
+                players: room.map((p) => ({ ...p, pad: p === you ? picked : picks[guests.indexOf(p)] })),
+              }
+        }
+      />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {q.options.map((option, i) => (
+          <button
+            key={option}
+            type="button"
+            disabled={picked !== null}
+            aria-pressed={picked === i}
+            onClick={() => setPicked(i)}
+            className={cn(
+              "flex min-h-20 items-center gap-2 rounded-2xl px-3 text-left text-base font-bold text-[#1f1036] shadow-pop-lg transition enabled:hover:-translate-y-1 enabled:active:translate-y-1 enabled:active:shadow-none sm:gap-3 sm:px-4 sm:text-xl",
+              picked === i && "outline-4 outline-offset-2 outline-[#ffc23d]",
+              verdict && i !== q.correct && "opacity-45",
+            )}
+            style={{ backgroundColor: inks[i], "--side": `color-mix(in oklab, ${inks[i]}, black 40%)` } as React.CSSProperties}
+          >
+            <span className="stencil text-2xl sm:text-4xl">{String.fromCharCode(65 + i)}</span>
+            <span className="min-w-0 flex-1">{option}</span>
+            {verdict && <span className="stencil text-2xl sm:text-4xl">{count(i)}</span>}
+          </button>
         ))}
-      </ol>
+      </div>
+      <div className="mt-5 flex min-h-11 flex-wrap items-center gap-4">
+        {verdict && (
+          <>
+            <p className="text-lg">{q.fact}</p>
+            <Button onClick={() => { setPicked(null); setLocked(0); setRound((n) => n + 1); }}>Next question</Button>
+          </>
+        )}
+      </div>
     </div>
+  );
+}
+
+export function LandingPodium() {
+  return (
+    <Stage
+      className="h-72 w-full sm:h-96"
+      label="Three players on the podium with the room behind them"
+      scene={{ mode: "podium", top: [{ ...you, note: "2,840" }, { ...guests[1], name: "Asha", note: "2,610" }, { ...guests[2], name: "Dev", note: "2,455" }], rest: guests.slice(3) }}
+    />
   );
 }
