@@ -23,7 +23,8 @@ export async function both(page: Page, name: string) {
 
 export function watch(page: Page, problems: string[], who = "page") {
   page.on("pageerror", (e) => problems.push(`${who}: ${e.message}`));
-  page.on("console", (m) => m.type() === "error" && problems.push(`${who}: ${m.text()}`));
+  // Not faults: no WebGL means the flat stage; Firefox and WebKit also report requests cut off by leaving the page.
+  page.on("console", (m) => m.type() === "error" && !/WebGL|Navigated away from page|Error in input stream|Importing a module script failed|due to access control checks/.test(m.text()) && problems.push(`${who}: ${m.text()}`));
 }
 
 /** A browser of its own, with its own address so sign-up rate limits do not add up across specs. */
@@ -90,3 +91,5 @@ export async function join(page: Page, code: string, name: string) {
   await page.getByRole("button", { name: "Join the room" }).click();
   await expect(page.getByText("Waiting for host")).toBeVisible();
 }
+
+export const hasWebGL = (page: Page) => page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));

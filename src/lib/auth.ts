@@ -56,7 +56,8 @@ export async function createSessionCookie(
   jar.set(COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Safari drops Secure cookies on a plain-http localhost, where there is nothing to protect.
+    secure: process.env.NODE_ENV === "production" && !/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(process.env.APP_URL ?? ""),
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

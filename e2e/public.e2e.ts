@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { both, desk, shot, visitor, watch } from "./helpers";
+import { both, desk, hasWebGL, shot, visitor, watch } from "./helpers";
 
 test("public pages render at phone and projector sizes", async ({ browser }) => {
   const page = await visitor(browser);
@@ -24,6 +24,8 @@ test("reduced motion gets a stage that stands still", async ({ browser }) => {
   const page = await visitor(browser, desk);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  // Without WebGL the flat cards stand in, and those never move.
+  if (!(await hasWebGL(page))) return void (await expect(page.getByRole("img", { name: /crowd of quiz players/ })).toBeAttached());
   const stage = page.locator("canvas").first();
   await expect(stage).toBeVisible();
   await page.waitForTimeout(1500);

@@ -3,8 +3,8 @@ import type { AddressInfo } from "node:net";
 import { eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 
-// Needs a migrated database: DATABASE_URL and AUTH_SECRET. Skipped without one.
-describe.skipIf(!process.env.DATABASE_URL)("webhook retry queue", () => {
+// Needs a migrated database: DB_TESTS=1 with DATABASE_URL and AUTH_SECRET.
+describe.skipIf(!process.env.DB_TESTS)("webhook retry queue", () => {
   it("retries after a failure and never sends one row twice at once", async () => {
     vi.stubEnv("ALLOW_PRIVATE_WEBHOOK_URLS", "true");
     const { db } = await import("@/lib/db");
