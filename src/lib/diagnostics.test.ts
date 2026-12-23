@@ -1,12 +1,12 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import {
   formatBytesToMb,
   toMemoryMetric,
   measureProbe,
   evaluateHealthAuth,
-} from "./diagnostics-metrics.ts";
-import { presenceKey, answerCounterKey, stateChannel } from "./realtime/channels.ts";
+} from "./diagnostics-metrics";
+import { presenceKey, answerCounterKey, stateChannel } from "./realtime/channels";
 
 describe("Diagnostics and Performance Probes", () => {
   it("formats bytes to megabytes accurately", () => {

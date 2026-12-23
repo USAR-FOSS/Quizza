@@ -16,7 +16,7 @@ type ParamDef = {
 };
 
 type RouteDef = {
-  method: "get" | "post";
+  method: "get" | "post" | "delete";
   path: string;
   tags: string[];
   summary: string;

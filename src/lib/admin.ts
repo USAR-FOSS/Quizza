@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { participants, quizzes, sessions, users } from "@/lib/db/schema";
 import { publishState } from "@/lib/realtime/snapshot";

@@ -1,6 +1,6 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { isUserAdmin } from "./admin-auth.ts";
+import { isUserAdmin } from "./admin-auth";
 
 describe("Platform Admin Privileges", () => {
   const origAdminEmails = process.env.ADMIN_EMAILS;
@@ -19,7 +19,6 @@ describe("Platform Admin Privileges", () => {
         avatarUrl: null,
         role: "admin",
         createdAt: new Date(),
-        updatedAt: new Date(),
       }),
       true,
     );
@@ -35,10 +34,14 @@ describe("Platform Admin Privileges", () => {
         avatarUrl: null,
         role: "host",
         createdAt: new Date(),
-        updatedAt: new Date(),
       }),
       false,
     );
+  });
+
+  it("ignores ADMIN_EMAILS for password accounts, whose email is unverified", () => {
+    process.env.ADMIN_EMAILS = "admin@quizza.io";
+    assert.equal(isUserAdmin({ email: "admin@quizza.io", role: "host", subject: null }), false);
   });
 
   it("grants access when user email matches ADMIN_EMAILS list case-insensitively", () => {
@@ -46,24 +49,24 @@ describe("Platform Admin Privileges", () => {
     assert.equal(
       isUserAdmin({
         id: "usr_3",
+        subject: "oidc-3",
         email: "ADMIN@quizza.io",
         name: "Env Admin",
         avatarUrl: null,
         role: "host",
         createdAt: new Date(),
-        updatedAt: new Date(),
       }),
       true,
     );
     assert.equal(
       isUserAdmin({
         id: "usr_4",
+        subject: "oidc-4",
         email: "ops-lead@quizza.io",
         name: "Ops Lead",
         avatarUrl: null,
         role: "host",
         createdAt: new Date(),
-        updatedAt: new Date(),
       }),
       true,
     );
@@ -79,7 +82,6 @@ describe("Platform Admin Privileges", () => {
         avatarUrl: null,
         role: "host",
         createdAt: new Date(),
-        updatedAt: new Date(),
       }),
       false,
     );

@@ -582,20 +582,6 @@ export async function joinSession(
     );
   }
 
-  if (settings.maxParticipants && settings.maxParticipants > 0) {
-    const [{ totalCount }] = await db
-      .select({ totalCount: sql<number>`count(*)::int` })
-      .from(participants)
-      .where(eq(participants.sessionId, s.id));
-    if (totalCount >= settings.maxParticipants) {
-      throw new HttpError(
-        409,
-        "room_full",
-        `This session has reached its capacity of ${settings.maxParticipants} participants`,
-      );
-    }
-  }
-
   const clientToken = generateToken();
   const avatarColor = input.avatarColor ?? colorFor(input.nickname);
   try {
@@ -604,19 +590,6 @@ export async function joinSession(
     const p = needsTransaction ? await db.transaction(async (tx) => {
       // Serializes joins for this room, including joins handled by other instances.
       await tx.select({ id: sessions.id }).from(sessions).where(eq(sessions.id, s.id)).for("update");
-      if (settings.maxParticipants && settings.maxParticipants > 0) {
-        const [{ totalCount }] = await tx
-          .select({ totalCount: sql<number>`count(*)::int` })
-          .from(participants)
-          .where(eq(participants.sessionId, s.id));
-        if (totalCount >= settings.maxParticipants) {
-          throw new HttpError(
-            409,
-            "room_full",
-            `This session has reached its capacity of ${settings.maxParticipants} participants`,
-          );
-        }
-      }
       const identity = userId ? eq(participants.userId, userId)
         : deviceId ? eq(participants.deviceId, deviceId) : null;
       if (identity) {
@@ -634,6 +607,19 @@ export async function joinSession(
           .where(and(eq(participants.sessionId, s.id), eq(participants.teamName, teamName)));
         if (count >= (settings.teamSize ?? 1))
           throw new HttpError(409, "team_full", `${teamName} has already used all ${settings.teamSize ?? 1} allowed ${settings.teamSize === 1 || !settings.teamSize ? "attempt" : "attempts"} for this quiz.`);
+      }
+      if (settings.maxParticipants && settings.maxParticipants > 0) {
+        const [{ totalCount }] = await tx
+          .select({ totalCount: sql<number>`count(*)::int` })
+          .from(participants)
+          .where(eq(participants.sessionId, s.id));
+        if (totalCount >= settings.maxParticipants) {
+          throw new HttpError(
+            409,
+            "room_full",
+            `This session has reached its capacity of ${settings.maxParticipants} participants`,
+          );
+        }
       }
       const [joined] = await tx.insert(participants).values(values).returning();
       return joined;

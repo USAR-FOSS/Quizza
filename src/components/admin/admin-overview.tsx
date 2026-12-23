@@ -46,9 +46,12 @@ export function AdminOverviewClient() {
   };
 
   useEffect(() => {
-    loadData();
+    const first = setTimeout(loadData, 0);
     const interval = setInterval(loadData, 10000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(first);
+      clearInterval(interval);
+    };
   }, []);
 
   const handleTerminate = (sessionId: string, code: string) => {

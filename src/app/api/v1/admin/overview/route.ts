@@ -1,9 +1,8 @@
-import type { NextRequest } from "next/server";
 import { handle, json, HttpError } from "@/lib/api/http";
 import { requireAdminUser } from "@/lib/auth";
 import { getAdminOverview } from "@/lib/admin";
 
-export const GET = handle(async (_req: NextRequest) => {
+export const GET = handle(async () => {
   try {
     await requireAdminUser();
   } catch (err) {

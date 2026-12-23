@@ -84,7 +84,8 @@ export function oidcEnabled(): boolean {
   return Boolean(process.env.OIDC_CLIENT_ID && process.env.OIDC_CLIENT_SECRET);
 }
 
-export { isUserAdmin } from "./admin-auth";
+import { isUserAdmin } from "./admin-auth";
+export { isUserAdmin };
 
 /** Requires an authenticated user with administrative role or throws. */
 export async function requireAdminUser(): Promise<SessionUser> {
