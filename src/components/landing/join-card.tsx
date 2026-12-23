@@ -111,7 +111,7 @@ export function JoinCard() {
             autoComplete="one-time-code"
             maxLength={6}
             aria-label={`Code digit ${i + 1}`}
-            className="h-14 w-full min-w-0 rounded-xl border-2 border-ink/20 bg-paper-2/60 text-center font-mono text-2xl font-bold text-ink caret-grape transition-colors focus:border-grape focus:bg-white sm:h-16 sm:text-3xl"
+            className="h-14 w-full min-w-0 rounded-xl border-2 border-ink/20 bg-paper-2/60 text-center font-mono text-2xl font-bold text-ink caret-grape transition-colors focus:border-grape focus:bg-paper sm:h-16 sm:text-3xl"
           />
         ))}
       </div>
@@ -119,7 +119,7 @@ export function JoinCard() {
       <button
         type="submit"
         disabled={joining}
-        className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         {joining ? (
           <>

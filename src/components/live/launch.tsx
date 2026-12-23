@@ -117,7 +117,7 @@ export function Launch({
               type="datetime-local"
               value={opensAt}
               onChange={(e) => setOpensAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
             />
           </label>
           <label className="block">
@@ -128,7 +128,7 @@ export function Launch({
               type="datetime-local"
               value={closesAt}
               onChange={(e) => setClosesAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
             />
           </label>
         </div>
@@ -161,7 +161,7 @@ export function Launch({
         <button
           onClick={create}
           disabled={busy || noQuestions}
-          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {busy
             ? "Opening…"
@@ -193,10 +193,10 @@ function ModeCard({
       aria-pressed={active}
       className={cn(
         "rounded-2xl border-2 p-4 text-left transition-transform hover:-translate-y-0.5",
-        active ? "border-ink bg-white shadow-pop" : "border-ink/20 bg-paper-2",
+        active ? "border-ink bg-paper shadow-pop" : "border-ink/20 bg-paper-2",
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-white">
+      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-paper">
         {icon}
       </span>
       <span className="mt-2 block font-display font-bold text-ink">
@@ -253,10 +253,10 @@ function Created({
       animate={{ opacity: 1, scale: 1 }}
       className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop-lg"
     >
-      <p className="font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+      <p className="font-display text-sm font-bold text-ink-soft">
         {title}
       </p>
-      <p className="mt-6 font-display text-sm font-bold uppercase tracking-widest text-grape">
+      <p className="mt-6 font-display text-sm font-bold text-grape">
         Join at this code
       </p>
       <p className="mt-2 font-mono text-6xl font-extrabold tracking-wider text-ink">
@@ -332,7 +332,7 @@ function Created({
         </Link>
         <Link
           href={`/results/${session.code}`}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
         >
           <BarChart3 className="size-4" />
           Results

@@ -35,7 +35,7 @@ export function QuestionSidebar({
     <aside className="w-full shrink-0 lg:w-72">
       <div className="rounded-3xl border-2 border-ink bg-paper p-3 shadow-pop">
         <div className="flex items-center justify-between px-2 py-1">
-          <h2 className="font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+          <h2 className="font-display text-sm font-bold text-ink-soft">
             Questions
           </h2>
           <span className="rounded-full bg-paper-2 px-2 py-0.5 text-xs font-bold text-ink-soft">
@@ -56,7 +56,7 @@ export function QuestionSidebar({
               className={cn(
                 "group flex cursor-pointer items-center gap-2 rounded-2xl border-2 bg-paper-2 p-2.5 transition-colors",
                 selectedId === q.id
-                  ? "border-ink bg-white shadow-pop"
+                  ? "border-ink bg-paper shadow-pop"
                   : "border-transparent hover:border-ink/20",
               )}
               onClick={() => onSelect(q.id)}
@@ -164,7 +164,7 @@ export function QuestionSidebar({
                         onAdd(type);
                         setMenuOpen(false);
                       }}
-                      className="flex w-full items-start gap-3 rounded-2xl border-2 border-ink/15 bg-paper-2 p-4 text-left transition hover:border-grape hover:bg-white"
+                      className="flex w-full items-start gap-3 rounded-2xl border-2 border-ink/15 bg-paper-2 p-4 text-left transition hover:border-grape hover:bg-paper"
                     >
                       <Icon className="mt-0.5 size-5 shrink-0 text-ink" />
                       <span className="min-w-0">

@@ -438,6 +438,19 @@ export const webhooks = pgTable(
   (t) => [index("webhooks_owner_idx").on(t.ownerId)],
 );
 
+/* events still owed to an endpoint; a row is removed once delivered or given up */
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    webhookId: uuid("webhook_id").notNull().references(() => webhooks.id, { onDelete: "cascade" }),
+    event: jsonb("event").notNull(),
+    attempts: integer("attempts").default(0).notNull(),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("webhook_deliveries_due_idx").on(t.nextAttemptAt)],
+);
+
 /* a teacher's private group of learners */
 export const classes = pgTable(
   "classes",

@@ -1,3 +1,4 @@
+import { ROOMS } from "@/lib/rooms";
 import type { QuestionType } from "@/lib/db/schema-types";
 
 /** Human-facing metadata for each question type, used across builder and player. */
@@ -68,33 +69,36 @@ export const OPTION_COLORS = [
 ] as const;
 export type OptionColor = (typeof OPTION_COLORS)[number];
 export const COLOR_TEXT: Record<OptionColor, string> = {
-  grape: "text-white",
-  coral: "text-ink",
-  sky: "text-ink",
-  mint: "text-ink",
-  sun: "text-ink",
-  lime: "text-ink",
+  grape: "text-[#16130f]",
+  coral: "text-[#16130f]",
+  sky: "text-[#16130f]",
+  mint: "text-[#16130f]",
+  sun: "text-[#16130f]",
+  lime: "text-[#16130f]",
+};
+
+/** Answer inks are fixed so they read the same in every room. */
+export const COLOR_HEX: Record<OptionColor, string> = {
+  grape: "#c3a6ff",
+  coral: "#ff8a66",
+  sky: "#6cc4ff",
+  mint: "#4fe0a5",
+  sun: "#ffcc33",
+  lime: "#cbec52",
 };
 
 /** Tailwind background classes per palette key (kept static so JIT picks them up). */
 export const COLOR_BG: Record<OptionColor, string> = {
-  grape: "bg-grape",
-  coral: "bg-coral",
-  sky: "bg-sky",
-  mint: "bg-mint",
-  sun: "bg-sun",
-  lime: "bg-lime",
+  grape: "bg-[#c3a6ff]",
+  coral: "bg-[#ff8a66]",
+  sky: "bg-[#6cc4ff]",
+  mint: "bg-[#4fe0a5]",
+  sun: "bg-[#ffcc33]",
+  lime: "bg-[#cbec52]",
 };
 
 /** Themes a quiz can wear (drives the player and host accent). */
-export const THEMES = [
-  { key: "grape", label: "After-school club", swatch: "bg-grape" },
-  { key: "coral", label: "Pink lemonade", swatch: "bg-coral" },
-  { key: "mint", label: "Field notes", swatch: "bg-mint" },
-  { key: "sky", label: "Blue-sky thinking", swatch: "bg-sky" },
-  { key: "sun", label: "Golden hour", swatch: "bg-sun" },
-  { key: "lime", label: "Fresh squeeze", swatch: "bg-lime" },
-] as const;
+export const THEMES = Object.entries(ROOMS).map(([key, room]) => ({ key, label: room.label, swatch: room.ground }));
 
 /**
  * Cover icon keys for quizzes. Each maps to a lucide icon in

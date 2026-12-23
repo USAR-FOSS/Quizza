@@ -32,7 +32,7 @@ export function QuizAppearance({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 p-3 text-left transition hover:border-grape hover:bg-white"
+        className="mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 p-3 text-left transition hover:border-grape hover:bg-paper"
       >
         <Palette className="size-5 text-grape" />
         <span className="flex-1">
@@ -118,15 +118,13 @@ export function QuizAppearance({
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border-2 p-3 text-left text-sm font-bold",
                   theme === t.key
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-ink/15",
                 )}
               >
                 <span
-                  className={cn(
-                    "size-7 rounded-full border-2 border-ink",
-                    t.swatch,
-                  )}
+                  className="size-7 rounded-full border-2 border-ink"
+              style={{ backgroundColor: t.swatch }}
                 />
                 {t.label}
               </button>

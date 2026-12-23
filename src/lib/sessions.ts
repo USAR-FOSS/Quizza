@@ -18,6 +18,7 @@ import {
   scheduleRoster,
   scheduleAnswerCount,
 } from "@/lib/realtime/notifications";
+import { sharedRead } from "@/lib/shared-read";
 import { publish } from "@/lib/realtime/bus";
 import { removePresence } from "@/lib/realtime/presence";
 import { publishState } from "@/lib/realtime/snapshot";
@@ -863,19 +864,18 @@ export async function submitAnswer(
   code: string,
   input: z.infer<typeof SubmitAnswerBody>,
 ) {
-  const s = await requireSession(code);
+  const s = await sharedRead(`session:${code}`, () => requireSession(code));
   const participant = await getParticipant(s.id, input.clientToken);
   if (!participant) {
     throw new HttpError(404, "participant_not_found", "Unknown participant");
   }
 
-  const q = await db.query.questions.findFirst({
-    where: and(
-      eq(questions.id, input.questionId),
-      eq(questions.quizId, s.quizId),
-    ),
-    with: { options: true },
-  });
+  const q = await sharedRead(`question:${s.quizId}:${input.questionId}`, () =>
+    db.query.questions.findFirst({
+      where: and(eq(questions.id, input.questionId), eq(questions.quizId, s.quizId)),
+      with: { options: true },
+    }),
+  );
   if (!q)
     throw new HttpError(
       404,
@@ -903,7 +903,7 @@ export async function submitAnswer(
   }
 
   const meta = QUESTION_TYPES[q.type];
-  const settings = await sessionSettings(s);
+  const settings = await sharedRead(`settings:${s.id}`, () => sessionSettings(s));
   const scorable = meta.scorable || (q.type === "open_text" && Boolean(q.settings.accepted?.length));
   if (input.powerup && (!scorable || !enabledPowerups(settings, s.mode).includes(input.powerup))) {
     throw new HttpError(
@@ -1115,7 +1115,7 @@ export async function submitAnswer(
 
   // live: tell the host how many have answered this question (host connection only)
   if (s.mode === "live") {
-    scheduleAnswerCount(s.id, q.id);
+    scheduleAnswerCount(s.id, q.id, settings.polling ? undefined : participant.id);
   }
 
   // reveal gating: only return correctness when the quiz reveals it per-question.

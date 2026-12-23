@@ -1,10 +1,11 @@
 "use client";
 
+import { useVerdict } from "@/components/stage/stage";
 import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, X, Clock, Loader2, Trophy, LogIn } from "lucide-react";
+import { Check, Clock, Loader2, Trophy, LogIn } from "lucide-react";
 import {
   api,
   ApiClientError,
@@ -32,6 +33,8 @@ import { WordCloud } from "@/components/ui/word-cloud";
 import { AvatarChoice } from "@/components/ui/avatar-choice";
 import { uploadImage } from "@/lib/upload-client";
 import { LobbyCrowd } from "./lobby-crowd";
+import { Reactions } from "./reactions";
+import { SoundToggle, useSound } from "@/components/stage/sound-toggle";
 import { QuizCover, RoomTheme } from "./room-theme";
 import { TeamPicker } from "./team-picker";
 import { restorePlayerIdentity, savePlayerIdentity, type PlayerIdentity } from "@/lib/player-identity";
@@ -134,7 +137,7 @@ export function LivePlayer({ code }: { code: string }) {
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <LogIn className="size-5" />
             Sign in
@@ -163,6 +166,9 @@ function Connected({ code, me }: { code: string; me: Identity }) {
   const [usedPowerups, setUsedPowerups] = useState<Powerup[]>([]);
   const [previousAnswers, setPreviousAnswers] = useState<string[]>([]);
   const startRef = useRef<number>(0);
+  const sound = useSound("player");
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const [streak, setStreak] = useState<{ questionId: string; run: number }>({ questionId: "", run: 0 });
 
   useEffect(() => {
     let left = false;
@@ -221,6 +227,8 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     if (!q || answeredFor === q.id) return;
     setAnsweredFor(q.id);
     setAnswerError("");
+    sound.cue("lock");
+    if (payload.optionId) setPicks((all) => ({ ...all, [q.id]: payload.optionId! }));
     try {
       const res = await api.submitAnswer(code, {
         questionId: q.id,
@@ -267,6 +275,20 @@ function Connected({ code, me }: { code: string; me: Identity }) {
     }
   }
 
+  // A live room only says who was right at the reveal, so the phone keeps its own run.
+  const correctNow = snap?.phase === "reveal" ? (snap.reveal?.correctOptionId ?? null) : null;
+  // The wall keeps the room waiting before it gives the answer; the phone does not spoil it.
+  const shown = useVerdict(snap?.phase === "reveal" ? (q?.id ?? null) : null);
+  const verdict = q && shown && correctNow && picks[q.id] ? picks[q.id] === correctNow : null;
+  if (q && verdict !== null && streak.questionId !== q.id)
+    setStreak({ questionId: q.id, run: verdict ? streak.run + 1 : 0 });
+  const played = useRef("");
+  useEffect(() => {
+    if (!q || verdict === null || played.current === q.id) return;
+    played.current = q.id;
+    sound.cue(verdict ? "right" : "wrong");
+  });
+
   if (!snap) {
     return (
       <Screen>
@@ -309,6 +331,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
           {snap.quiz.title}
         </span>
         <span className="flex items-center gap-2">
+          <SoundToggle sound={sound} />
           <Avatar
             name={me.nickname}
             color={me.avatarColor}
@@ -357,10 +380,13 @@ function Connected({ code, me }: { code: string; me: Identity }) {
 
           {snap.phase === "reveal" && q && (
             <RevealLive
+              shown={shown}
               key={`r-${q.id}`}
               snap={snap}
               result={results[q.id] ?? null}
               meId={me.participantId}
+              verdict={verdict}
+              run={streak.run}
             />
           )}
 
@@ -374,6 +400,7 @@ function Connected({ code, me }: { code: string; me: Identity }) {
             />
           )}
         </AnimatePresence>
+        {snap.phase !== "question" && <Reactions code={code} token={me.clientToken} />}
         <div className="mt-8"><AudienceQna code={code} clientToken={me.clientToken} /></div>
       </main>
     </RoomTheme>
@@ -475,7 +502,7 @@ function QuestionLive({
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10" role="progressbar" aria-label="Quiz progress" aria-valuenow={q.index + 1} aria-valuemin={0} aria-valuemax={q.total}>
         <div className="h-full rounded-full bg-mint transition-[width]" style={{ width: `${((q.index + 1) / q.total) * 100}%` }} />
       </div>
-      <h1 className="mt-6 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-3xl">
+      <h1 className="stencil mt-6 text-4xl sm:text-5xl">
         {q.prompt}
       </h1>
       <QuestionMedia url={q.mediaUrl} />
@@ -525,20 +552,21 @@ function QuestionLive({
         >
           {q.options.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
-              {q.options.map((o) => (
+              {q.options.map((o, i) => (
                 <button
                   key={o.id}
                   onClick={() => setSelection({ optionId: o.id })}
                   aria-pressed={selection?.optionId === o.id}
                   className={cn(
-                    "flex min-h-16 items-center rounded-2xl border-2 border-ink px-4 py-3 text-left font-display text-lg font-bold text-white shadow-pop transition-all duration-150 hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none",
+                    "flex min-h-20 items-center gap-4 rounded-2xl border-2 border-ink px-4 py-3 text-left text-xl font-bold shadow-pop transition-transform duration-100 active:translate-y-1 active:shadow-none",
                     COLOR_BG[(o.color as OptionColor) ?? "grape"] ?? "bg-grape",
                     COLOR_TEXT[(o.color as OptionColor) ?? "grape"] ??
                       "text-white",
                     selection?.optionId === o.id &&
-                      "scale-[1.01] ring-2 ring-white ring-offset-2 ring-offset-ink",
+                      "translate-y-1 shadow-none outline-4 outline-offset-2 outline-ink",
                   )}
                 >
+                  <span className="stencil text-4xl">{String.fromCharCode(65 + i)}</span>
                   {o.label}
                 </button>
               ))}
@@ -578,12 +606,12 @@ function QuestionLive({
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Type your answer"
                 maxLength={280}
-                className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+                className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={!text.trim()}
-                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop disabled:opacity-50"
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop disabled:opacity-50"
               >
                 Lock in my answer
               </button>
@@ -594,7 +622,7 @@ function QuestionLive({
               <button
                 disabled={!selection || remaining <= 0}
                 onClick={() => selection && lock(selection)}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink font-display text-lg font-bold text-white shadow-pop disabled:opacity-40"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink font-display text-lg font-bold text-paper shadow-pop disabled:opacity-40"
               >
                 <Check className="size-5" />
                 Lock in my answer
@@ -620,15 +648,28 @@ function RevealLive({
   snap,
   result,
   meId,
+  verdict,
+  run,
+  shown,
 }: {
+  shown: boolean;
   snap: PlayerSnapshot;
   result: AnswerResult | null;
   meId: string;
+  verdict: boolean | null;
+  run: number;
 }) {
   const q = snap.question!;
   const correctId = snap.reveal?.correctOptionId ?? null;
-  const scored = correctId !== null;
+  const right = correctId !== null && result?.revealed ? result.isCorrect : verdict;
   const mine = snap.leaderboard.find((e) => e.participantId === meId);
+
+  if (correctId !== null && !shown)
+    return (
+      <p role="status" className="stencil py-24 text-center text-5xl">
+        Eyes on the big screen
+      </p>
+    );
 
   return (
     <motion.div
@@ -636,30 +677,21 @@ function RevealLive({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0 }}
     >
-      <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.2em] text-ink-soft">
-        Round {q.index + 1} · the room reveal
-      </p>
+      {right !== null && (
+        <div
+          role="status"
+          className={cn(
+            "mb-5 rounded-2xl border-2 border-[#16130f] px-4 py-8 text-center text-[#16130f] shadow-pop-lg",
+            right ? "bg-[#cbec52]" : "bg-[#ff8a66]",
+          )}
+        >
+          <p className="stencil text-6xl">{right ? "Got it" : "Not this one"}</p>
+          {right && result?.revealed && <p className="mt-2 text-2xl font-bold">+{result.pointsAwarded}</p>}
+          {right && run > 1 && <p className="mt-1 text-lg font-bold">{run} in a row</p>}
+        </div>
+      )}
       {snap.reveal?.explanation && (
         <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
-      )}
-      {scored && result?.revealed && (
-        <div className="mb-5 text-center">
-          <div
-            className={cn(
-              "mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-ink",
-              result.isCorrect ? "bg-mint" : "bg-coral",
-            )}
-          >
-            {result.isCorrect ? (
-              <Check className="size-8 text-white" strokeWidth={3} />
-            ) : (
-              <X className="size-8 text-white" strokeWidth={3} />
-            )}
-          </div>
-          <h2 className="mt-3 font-display text-2xl font-extrabold text-ink">
-            {result.isCorrect ? `Correct · +${result.pointsAwarded}` : "Incorrect"}
-          </h2>
-        </div>
       )}
 
       {result && (result.attackStolen || result.attackBlocked || result.attackedLoss) ? (
@@ -733,7 +765,7 @@ function RevealLive({
         </p>
       )}
       {snap.leaderboard.length > 0 && (
-        <div className="mt-6 rounded-2xl border-2 border-ink/15 bg-white/70 p-4">
+        <div className="mt-6 rounded-2xl border-2 border-ink/15 bg-paper p-4">
           <h3 className="font-display text-lg font-extrabold">Standings after this round</h3>
           <div className="mt-2 space-y-1.5">
             {snap.leaderboard.slice(0, 5).map((entry) => (
@@ -866,7 +898,7 @@ function JoinForm({
       className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
     >
       <QuizCover quiz={session.quiz} />
-      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-grape">
+      <p className="mb-2 text-xs font-bold text-grape">
         Live room · {session.quiz.title}
       </p>
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
@@ -883,7 +915,7 @@ function JoinForm({
           onChange={(e) => setNickname(e.target.value)}
           placeholder="Your nickname"
           maxLength={40}
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -914,14 +946,14 @@ function JoinForm({
         <label htmlFor="live-team-email" className="mb-2 block text-sm font-bold text-ink">Email listed for your team</label>
         <input id="live-team-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.org" maxLength={160}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-white focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       </div>}
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop disabled:opacity-50"
       >
-        {busy ? "Making room for you…" : "I’m in — join the room"}
+        {busy ? "Making room for you…" : "Join the room"}
       </button>
       <p className="mt-4 text-center text-sm text-ink-soft">
         <Link className="font-bold text-grape underline-offset-4 hover:underline" href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}>Sign in</Link>

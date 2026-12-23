@@ -49,7 +49,7 @@ export function NewQuizForm() {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg sm:p-9"
     >
-      <span className="inline-flex items-center rounded-full border-2 border-ink bg-sun px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
+      <span className="inline-flex items-center rounded-full border-2 border-ink bg-sun px-3 py-1 font-display text-xs font-bold text-ink">
         New quiz
       </span>
 
@@ -67,7 +67,7 @@ export function NewQuizForm() {
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Friday trivia"
         maxLength={120}
-        className="mt-2 w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-xl font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+        className="mt-2 w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-xl font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
       />
       {error && (
         <p role="alert" className="mt-3 text-sm text-grape-dark">
@@ -104,7 +104,7 @@ export function NewQuizForm() {
                 className={cn(
                   "flex size-11 items-center justify-center rounded-xl border-2 transition-transform hover:-translate-y-0.5",
                   isSelected
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-transparent bg-paper-2",
                 )}
               >
@@ -140,15 +140,13 @@ export function NewQuizForm() {
                 className={cn(
                   "flex items-center gap-2 rounded-xl border-2 px-3 py-2 font-display text-sm font-bold transition-transform hover:-translate-y-0.5",
                   isSelected
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-transparent bg-paper-2 text-ink-soft",
                 )}
               >
                 <span
-                  className={cn(
-                    "size-4 rounded-full border-2 border-ink",
-                    t.swatch,
-                  )}
+                  className="size-4 rounded-full border-2 border-ink"
+              style={{ backgroundColor: t.swatch }}
                 />
                 {t.label}
               </button>
@@ -166,7 +164,7 @@ export function NewQuizForm() {
       <button
         type="submit"
         disabled={!title.trim() || pending}
-        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {pending ? "Creating" : "Start building"}
         {!pending && (

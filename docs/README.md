@@ -22,6 +22,7 @@ architecture specification before making a focused contribution.
 | Live and scheduled play | [System design](sdd.md), [realtime runbook](runbooks/realtime.md) | `src/lib/sessions.ts`, `src/lib/realtime/`, `src/components/live/` |
 | Scoring and powerups | [Design decisions](decisions.md) and adjacent tests | `src/lib/scoring.ts`, `src/lib/powerups.ts`, `src/lib/realtime/settlement.ts` |
 | Accounts and OIDC | [OIDC setup](oidc.md), [threat model](threat-model.md) | `src/lib/auth.ts`, `src/lib/actions/auth.ts`, `src/app/api/v1/auth/oidc/` |
+| Capacity | [Load results](load.md) | |
 | Running a room, scoring, recipes | [Player and host guide](guide.md) | |
 | Team eligibility | [Team roster behavior](team-roster.md) | `src/lib/teams.ts`, `src/lib/sessions.ts`, `src/components/live/team-picker.tsx` |
 | Database and migrations | [Data dictionary](data-dictionary.md), [database workflow](development.md#database-changes) | `src/lib/db/schema.ts`, `src/lib/db/schema-types.ts`, `drizzle/` |

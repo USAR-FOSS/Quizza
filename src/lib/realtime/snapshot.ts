@@ -1,3 +1,4 @@
+import { OPTION_COLORS } from "@/lib/quiz-constants";
 import { and, asc, desc, eq, getTableColumns } from "drizzle-orm";
 import { publicSettings } from "@/lib/scoring";
 import { db } from "@/lib/db";
@@ -171,6 +172,8 @@ export async function buildSnapshots(
   let tallies: RevealTally[] = [];
   let totalAnswers = 0;
   let answeredCount = 0;
+  let answeredIds: string[] = [];
+  let picks: Record<string, string> = {};
   let textValues: string[] = [];
   let numberAverage: number | null = null;
 
@@ -189,16 +192,18 @@ export async function buildSnapshots(
       startedAt: s.questionStartedAt ? s.questionStartedAt.toISOString() : null,
       index: currentIndex,
       total: qs.length,
-      options: displayOptions.map((o) => ({
+      options: displayOptions.map((o, i) => ({
         id: o.id,
         label: o.label,
-        color: o.color,
+        // Imported or API-made options may have no colour; the wall and phones still need four apart.
+        color: o.color ?? OPTION_COLORS[i % OPTION_COLORS.length],
       })),
     };
     correctOptionId = current.options.find((o) => o.isCorrect)?.id ?? null;
 
     const ans = await db
       .select({
+        participantId: answers.participantId,
         optionId: answers.optionId,
         textValue: answers.textValue,
         numberValue: answers.numberValue,
@@ -211,6 +216,10 @@ export async function buildSnapshots(
         ),
       );
     answeredCount = ans.length;
+    if (!settings.polling) {
+      answeredIds = ans.map((a) => a.participantId);
+      if (phase === "reveal") picks = Object.fromEntries(ans.flatMap((a) => (a.optionId ? [[a.participantId, a.optionId]] : [])));
+    }
     textValues = ans.flatMap((a) => (a.textValue ? [a.textValue] : []));
     const numbers = ans.flatMap((a) =>
       a.numberValue == null ? [] : [a.numberValue],
@@ -275,6 +284,8 @@ export async function buildSnapshots(
     ...player,
     leaderboard, // host always sees standings
     answeredCount,
+    answeredIds,
+    picks,
     correctOptionId,
   };
 

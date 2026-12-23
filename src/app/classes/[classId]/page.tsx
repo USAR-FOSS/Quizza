@@ -22,7 +22,7 @@ async function Inner({ params }: { params: Promise<{ classId: string }> }) {
   return (
     <div className="space-y-10">
       <header>
-        <h1 className="font-display text-4xl font-extrabold">{room.name}</h1>
+        <h1 className="stencil border-b-4 border-ink pb-3 text-6xl sm:text-7xl">{room.name}</h1>
         <p>Learners join with the code <code className="rounded bg-ink px-2 py-1 text-paper">{room.joinCode}</code></p>
       </header>
       <section className="space-y-3">

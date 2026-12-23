@@ -3,12 +3,13 @@
 // Start the server with TRUSTED_PROXY_HOPS=1 so each simulated player has its own address,
 // as real players do (otherwise the per-address limits answer 429).
 import http from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { seedRoom } from "../lib/seed-room.mjs";
 
 const base = new URL(process.env.BASE_URL ?? "http://127.0.0.1:3100");
 const players = Number(process.env.PLAYERS ?? 50);
 const rooms = Number(process.env.ROOMS ?? 1);
+const offset = Number(process.env.ROOM_OFFSET ?? 0); // lets several generator processes share a test
 const rounds = Number(process.env.ROUNDS ?? 3);
 const pid = process.env.SERVER_PID;
 const agent = new http.Agent({ keepAlive: true, maxSockets: 256 });
@@ -61,7 +62,10 @@ function listen(path, n, onPhase) {
           if (!frame.startsWith("data: ")) continue;
           const phase = /"phase":"(\w+)"/.exec(frame)?.[1];
           if (phase) onPhase(phase, frame);
-          if (first) (first = false), resolve(req);
+          if (first) {
+            first = false;
+            resolve(req);
+          }
         }
       });
       res.on("error", () => fail("stream broke"));
@@ -98,7 +102,7 @@ async function runRoom(r) {
     if (state.seen.size === state.total) waiters.shift()?.();
   };
 
-  const ids = Array.from({ length: players }, (_, i) => r * 100_000 + i + 1);
+  const ids = Array.from({ length: players }, (_, i) => (r + offset) * 100_000 + i + 1);
   const joined = [];
   await pool(ids, 50, async (n) => {
     const t = performance.now();
@@ -107,12 +111,16 @@ async function runRoom(r) {
     if (res.status !== 201) return fail(`join ${res.status}`);
     joined.push({ n, token: JSON.parse(res.text).clientToken });
   });
-  const streams = [await listen(`${path}/stream?host=${room.hostToken}`, r * 100_000, () => {})];
+  const streams = [await listen(`${path}/stream?host=${room.hostToken}`, (r + offset) * 100_000, () => {})];
   await pool(joined, 100, async (p) => streams.push(await listen(`${path}/stream?player=${p.token}`, p.n, onPhase(p.n))));
   state.total = joined.length;
 
   const control = (action) => post(`${path}/control`, { action }, { authorization: `Bearer ${room.hostToken}` });
-  const within = (promise, what) => Promise.race([promise, sleep(30_000).then(() => fail(`${what} not seen by all`))]);
+  const within = (promise, what) => {
+    let timer;
+    const late = new Promise((done) => (timer = setTimeout(() => done(fail(`${what} not seen by all`)), 30_000)));
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+  };
 
   for (let round = 0; round < rounds; round++) {
     await sleep(1000);
@@ -125,20 +133,22 @@ async function runRoom(r) {
     const q = state.question;
     if (!q) break;
     waiters.length = 0;
-    state.want = undefined;
+    // Listen before answering in case the reveal arrives early.
+    const revealSeen = reached("reveal", round);
     await Promise.all(joined.map(async (p, i) => {
       // Everyone answers inside five seconds, the worst realistic burst.
       await sleep(Math.random() * 5000);
-      const t = performance.now();
+      const t = (state.since = performance.now());
       const res = await post(`${path}/answers`, { questionId: q.id, clientToken: p.token, optionId: q.options[i % 4].id }, { "x-forwarded-for": address(p.n) });
       metrics.answer.push(performance.now() - t);
       if (res.status !== 200) fail(`answer ${res.status}`);
     }));
     await sleep(500);
-    const revealSeen = reached("reveal", round);
-    state.since = performance.now();
-    const revealed = await control("reveal");
-    if (revealed.status !== 200 && revealed.status !== 409) fail(`reveal ${revealed.status}`);
+    if (state.seen.size < state.total) {
+      if (!state.seen.size) state.since = performance.now();
+      const revealed = await control("stop_timer");
+      if (revealed.status !== 200) fail(`reveal ${revealed.status}`);
+    }
     await within(revealSeen, "reveal");
     waiters.length = 0;
   }
@@ -161,6 +171,7 @@ const pct = (list, p) => {
   const s = [...list].sort((a, b) => a - b);
   return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]) : null;
 };
+if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ metrics, errors, bytes }));
 console.log(JSON.stringify({
   rooms, playersPerRoom: players, rounds,
   seconds: Math.round((performance.now() - began) / 1000),
@@ -171,3 +182,4 @@ console.log(JSON.stringify({
 }));
 for (const req of streams) req.destroy();
 agent.destroy();
+process.exit(0);

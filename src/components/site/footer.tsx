@@ -6,7 +6,7 @@ export function Footer() {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 sm:flex-row">
         <Logo className="h-7" />
         <p className="text-sm text-ink-soft">
-          Stay curious. Play together. Always open source.
+          Open source quiz software.
         </p>
         <a
           href="https://github.com/USAR-FOSS/Quizza"

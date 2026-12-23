@@ -86,7 +86,7 @@ export function ImageCropDialog({
 
         {/* Aspect Ratio Presets */}
         <div>
-          <label className="mb-2 block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+          <label className="mb-2 block font-display text-xs font-bold tracking-wider text-ink-soft">
             Aspect Ratio
           </label>
           <div className="flex gap-2">
@@ -98,7 +98,7 @@ export function ImageCropDialog({
                 aria-pressed={aspect === r}
                 className={`rounded-xl border-2 px-3 py-1.5 font-display text-xs font-bold transition-transform ${
                   aspect === r
-                    ? "border-ink bg-grape text-white shadow-pop"
+                    ? "border-ink bg-grape text-paper shadow-pop"
                     : "border-ink/20 bg-paper text-ink hover:border-ink"
                 }`}
               >
@@ -111,7 +111,7 @@ export function ImageCropDialog({
         {/* Zoom Slider */}
         <div>
           <div className="flex items-center justify-between font-display text-xs font-bold text-ink-soft">
-            <span className="flex items-center gap-1.5 uppercase tracking-wider">
+            <span className="flex items-center gap-1.5 tracking-wider">
               <ZoomIn className="size-3.5" /> Zoom
             </span>
             <span>{zoom.toFixed(1)}x</span>
@@ -130,7 +130,7 @@ export function ImageCropDialog({
         {/* Pan Sliders */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <label className="block font-display text-xs font-bold tracking-wider text-ink-soft">
               Pan Horizontal
             </label>
             <input
@@ -143,7 +143,7 @@ export function ImageCropDialog({
             />
           </div>
           <div>
-            <label className="block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <label className="block font-display text-xs font-bold tracking-wider text-ink-soft">
               Pan Vertical
             </label>
             <input
@@ -169,7 +169,7 @@ export function ImageCropDialog({
           <button
             type="button"
             onClick={handleApply}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-5 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Check className="size-4" /> Apply crop & upload
           </button>

@@ -120,6 +120,13 @@
       "when": 1798036509268,
       "tag": "0016_orange_sharon_carter",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798039984854,
+      "tag": "0017_furry_captain_stacy",
+      "breakpoints": true
     }
   ]
 }

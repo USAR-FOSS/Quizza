@@ -76,11 +76,17 @@ export interface PlayerSnapshot {
 export interface HostSnapshot extends PlayerSnapshot {
   answeredCount: number;
   correctOptionId: string | null; // the host always knows the answer
+  /** Who has locked in, and at the reveal what each chose. Never sent for polls. */
+  answeredIds?: string[];
+  picks?: Record<string, string>;
+  /** The last reaction from each player; kept by the browser only. */
+  reactions?: Record<string, { text: string; at: number }>;
 }
 
 export type LiveEvent =
   | { kind: "state"; player: PlayerSnapshot; host: HostSnapshot }
-  | { kind: "tick"; answeredCount: number }
+  | { kind: "tick"; answeredCount: number; by?: string }
+  | { kind: "reaction"; by: string; reaction: string }
   | {
       kind: "participant_changed";
       participant: LiveLeaderboardEntry;

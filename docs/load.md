@@ -1,0 +1,54 @@
+# Live room load results
+
+Measured 2026-12-23 with `scripts/load/node-load.mjs` against one production server process
+(`node .next/standalone/server.js`), local Postgres 16 and Redis 7 in containers, pool of 20.
+Machine: 16 threads, about 24 GB RAM. **The load generator, the server and both databases
+shared this one machine**, so the figures include the generator's own cost and are not a
+statement about a production network. Everyone answers within five seconds of each question,
+three rounds. Latencies in milliseconds as p50 / p95 / p99.
+
+| Players | Answer request | Question reaches phones | Reveal reaches phones | Errors | Stream data | Server memory peak |
+|---|---|---|---|---|---|---|
+| 200 | 18 / 69 / 118 | 34 / 46 / 46 | 32 / 38 / 38 | 0 | 17 MB | 325 MB |
+| 1,000 (before) | 45 / 116 / 163 | 54 / 82 / 84 | 101 / 173 / 175 | 0 | 343 MB | 647 MB |
+| 1,000 (after) | 81 / 302 / 360 | 63 / 98 / 100 | 76 / 86 / 88 | 0 | 193 MB | 700 MB |
+| 10 rooms x 1,000 (before) | 10158 / 53505 / 55236 | 4029 / 21651 / 47540 | 8254 / 50310 / 52709 | 3,493 | 3.4 GB | 2.7 GB |
+| 10 rooms x 1,000 (after) | 14302 / 31660 / 35532 | 1538 / 14115 / 22854 | 2310 / 8086 / 19435 | 0 | 2.0 GB | 2.7 GB |
+
+A second 1,000-player run after the redesign: answer 47 / 165 / 225, question 137 / 169 / 171,
+reveal 62 / 134 / 135, 0 errors, 193 MB, 688 MB peak.
+
+The 50-player run was done with an earlier version of the script and only its join, answer and
+first-question numbers were valid, so it is left out.
+
+## Bottleneck found and fixed
+Every phone received the whole leaderboard at every reveal. Phones now get the top ten and their
+own row (`src/lib/realtime/tailor.ts`). Stream data fell 44% at 1,000 players. Answer latency in
+the single-room run went up between runs; one run each was taken, so treat differences of this
+size as noise until repeated.
+
+## What one instance can do
+One 1,000-player room works with every request under half a second. Ten such rooms at once on one
+process do not: nothing is lost, but answers queue for tens of seconds. Run more instances behind
+a load balancer (they share state through Redis and Postgres) for more than one large room.
+The lobby is the other large cost: each arrival is announced to every phone already there.
+
+## Several instances behind a load balancer (2026-12-23)
+
+`scripts/load/cluster.sh INSTANCES ROOMS PLAYERS` starts that many app processes behind nginx, sharing Postgres and Redis, with one load generator per room. Same 16-thread machine, which also ran the database, the generators and unrelated work. Two rounds; every player answers within five seconds. Milliseconds, p50/p95/p99, three runs each. No request errors in any run.
+
+"Before" and "after" are one build without and with shared reads (`src/lib/shared-read.ts`: the session, question, settings and stream snapshot reads that a whole room asks for at once).
+
+| Instances, rooms x 1,000 | Build | Answer, runs 1 / 2 / 3 | Question on screen, runs 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| 1, 5 | before | 5854/14060/14922, 4625/7795/8613, 4409/5942/6140 | 2026/9796/9802, 2713/9134/9137, 786/2016/2019 |
+| 1, 5 | after | 5109/9331/9516, 1902/3125/3486, 5144/9479/9634 | 1999/7373/7378, 228/4597/4602, 278/4268/4270 |
+| 4, 5 | after | 56/152/185, 44/89/123, 141/265/315 | 103/202/211, 73/143/149, 75/132/139 |
+| 4, 10 | after | 1324/1777/1901, 1184/1625/1731, 1868/2495/2642 | 430/4082/4121, 141/2982/2997, 395/2556/2569 |
+
+What this shows:
+
+- One Node process is the limit at 5,000 players: one core does socket writes, streams and request handling. A CPU profile had no single hot function.
+- Shared reads alone did not clearly help on one process. The spread between runs is as large as the difference.
+- Four processes answer 5,000 players with p95 under 300 ms in all three runs. Scaling out is the fix.
+- Four processes at 10,000 players do not meet one second. One further run sampled CPU at its peak: app processes about 4.7 cores, Postgres about 3.2, nginx and its Docker path about 1.2, plus the load generators and about 2 cores of unrelated browsers. The machine was close to full, so this run cannot say where the software's own limit is. A test from separate load machines is still needed.

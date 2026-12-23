@@ -71,7 +71,7 @@ export function QuestionEditor({
         maxLength={300}
         aria-label={`Question ${index + 1} prompt`}
         placeholder="Type your question…"
-        className="mt-4 w-full resize-none rounded-2xl border-2 border-ink bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-white focus:outline-none"
+        className="mt-4 w-full resize-none rounded-2xl border-2 border-ink bg-paper-2 p-4 font-display text-2xl font-extrabold leading-tight tracking-tight text-ink placeholder:text-ink-soft/40 focus:bg-paper focus:outline-none"
       />
 
       <label className="mt-4 block text-sm font-bold">
@@ -371,7 +371,7 @@ function OptionsEditor({
               aria-label={`Option ${i + 1} answer text`}
               placeholder="Answer option…"
               maxLength={120}
-              className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-1.5 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-1.5 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
             />
 
             {meta.scorable && (
@@ -469,7 +469,7 @@ function ScaleEditor({
           aria-label="Scale minimum label"
           placeholder="Low label (e.g. Nope)"
           maxLength={40}
-          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-white focus:outline-none"
+          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
         />
         <input
           value={s.scaleMaxLabel ?? ""}
@@ -477,7 +477,7 @@ function ScaleEditor({
           aria-label="Scale maximum label"
           placeholder="High label (e.g. Love it)"
           maxLength={40}
-          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-white focus:outline-none"
+          className="rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 text-sm font-semibold text-ink focus:bg-paper focus:outline-none"
         />
       </div>
       {/* preview */}
@@ -559,7 +559,7 @@ function Stepper({
         <button
           type="button"
           onClick={() => onChange(clamp(value - step))}
-          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-white disabled:opacity-30"
+          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-paper disabled:opacity-30"
           disabled={value <= min}
           aria-label={`Decrease ${label}`}
         >
@@ -572,7 +572,7 @@ function Stepper({
         <button
           type="button"
           onClick={() => onChange(clamp(value + step))}
-          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-white disabled:opacity-30"
+          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-paper disabled:opacity-30"
           disabled={value >= max}
           aria-label={`Increase ${label}`}
         >

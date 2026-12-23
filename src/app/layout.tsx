@@ -3,25 +3,25 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { MotionProvider } from "@/components/ui/motion-provider";
 
-const geistSans = localFont({
-  src: "./fonts/geist.ttf",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+const body = localFont({
+  src: "./fonts/atkinson-hyperlegible-next.woff2",
+  variable: "--font-body",
+  weight: "200 800",
   display: "swap",
 });
 
-const geistMono = localFont({
-  src: "./fonts/geist-mono.ttf",
-  variable: "--font-geist-mono",
+const mono = localFont({
+  src: "./fonts/geist-mono.woff2",
+  variable: "--font-code",
   weight: "100 900",
   display: "swap",
   preload: false,
 });
 
-const bricolage = localFont({
-  src: "./fonts/bricolage-grotesque.ttf",
-  variable: "--font-bricolage",
-  weight: "600 800",
+const stencil = localFont({
+  src: "./fonts/big-shoulders-stencil.woff2",
+  variable: "--font-poster",
+  weight: "600 900",
   display: "swap",
 });
 
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#7c5cff",
+  themeColor: "#f2b705",
 };
 
 export default function RootLayout({
@@ -52,7 +52,7 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${body.variable} ${mono.variable} ${stencil.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <MotionProvider>{children}</MotionProvider>

@@ -13,11 +13,11 @@ export function PowerupIntro({ types, uses }: { types: Powerup[]; uses: number }
   if (!types.length) return null;
   return (
     <div className="mt-5 rounded-2xl border-2 border-ink/15 bg-sun/10 p-4 text-left">
-      <p className="text-xs font-extrabold uppercase tracking-widest text-ink-soft">Powerups · {uses} {uses === 1 ? "use" : "uses"} across the quiz</p>
+      <p className="text-xs font-extrabold text-ink-soft">Powerups · {uses} {uses === 1 ? "use" : "uses"} across the quiz</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {POWERUP_ORDER.filter((item) => types.includes(item)).map((item) => {
           const Icon = icons[item];
-          return <div key={item} className="flex gap-2 rounded-xl bg-white/80 p-3">
+          return <div key={item} className="flex gap-2 rounded-xl bg-paper p-3">
             <Icon className="mt-0.5 size-5 shrink-0 text-grape" />
             <div><strong className="font-display text-sm">{POWERUP_INFO[item].name}</strong><p className="text-xs leading-relaxed text-ink-soft">{POWERUP_INFO[item].description}</p></div>
           </div>;
@@ -59,8 +59,8 @@ export function PowerupPicker({
 
   if (!available.length || powerupsLeft(uses, used) === 0) return null;
   return (
-    <fieldset disabled={disabled} className="mt-5 rounded-2xl border border-ink/15 bg-white/60 p-3 disabled:opacity-50">
-      <legend className="px-1 text-xs font-bold uppercase tracking-wider text-ink-soft">Powerup · {powerupsLeft(uses, used)} left</legend>
+    <fieldset disabled={disabled} className="mt-5 rounded-2xl border border-ink/15 bg-paper p-3 disabled:opacity-50">
+      <legend className="px-1 text-xs font-bold tracking-wider text-ink-soft">Powerup · {powerupsLeft(uses, used)} left</legend>
       <div className="grid gap-2 sm:grid-cols-2">
         {POWERUP_ORDER.filter((item) => available.includes(item)).map((item) => {
           const Icon = icons[item];
@@ -75,14 +75,14 @@ export function PowerupPicker({
       {selected && <p role="status" className="mt-3 text-xs text-ink-soft">{POWERUP_INFO[selected].description}</p>}
       {selected === "attack" && code && clientToken && (
         <div className="mt-3 rounded-xl border border-ink/15 bg-paper p-3">
-          <label htmlFor="attack-target-search" className="text-xs font-bold uppercase tracking-wider text-ink-soft">Choose who to attack</label>
+          <label htmlFor="attack-target-search" className="text-xs font-bold tracking-wider text-ink-soft">Choose who to attack</label>
           <input id="attack-target-search" value={search} onChange={(event) => setSearch(event.target.value)}
             placeholder="Search players" maxLength={40}
-            className="mt-2 h-11 w-full rounded-xl border border-ink/20 bg-white px-3 text-sm focus:outline-2 focus:outline-grape" />
+            className="mt-2 h-11 w-full rounded-xl border border-ink/20 bg-paper px-3 text-sm focus:outline-2 focus:outline-grape" />
           <div className="mt-2 max-h-44 space-y-1 overflow-y-auto">
             {targets.map((target) => <button key={target.id} type="button" aria-pressed={targetId === target.id}
               onClick={() => onTargetChange?.(target.id)}
-              className={cn("flex w-full items-center gap-2 rounded-xl border px-2 py-1.5 text-left text-sm font-semibold", targetId === target.id ? "border-grape bg-grape/10" : "border-transparent hover:bg-white")}
+              className={cn("flex w-full items-center gap-2 rounded-xl border px-2 py-1.5 text-left text-sm font-semibold", targetId === target.id ? "border-grape bg-grape/10" : "border-transparent hover:bg-paper")}
             ><Avatar name={target.nickname} color={target.avatarColor} src={target.avatarUrl} size="sm" />{target.nickname}</button>)}
             {!targets.length && !targetError && <p className="p-2 text-xs text-ink-soft">No matching players yet.</p>}
             {targetError && <p role="alert" className="p-2 text-xs text-coral">{targetError}</p>}

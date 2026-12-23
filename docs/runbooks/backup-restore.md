@@ -298,5 +298,6 @@ rankings match pre-backup values.
 `bash scripts/rehearsal/backup-restore.sh` starts a throwaway Postgres container, applies
 every migration, seeds a quiz with a database-stored upload, runs `pg_dump -Fc` and
 `pg_restore` into a second database and compares row counts and upload bytes. It does not
-touch any real database. It proves the procedure, not your production backups: rehearse
+touch any real database. It also restores a played session and checks its scores, and prints the time taken.
+It proves the procedure, not your production backups: rehearse
 against a copy of those too.

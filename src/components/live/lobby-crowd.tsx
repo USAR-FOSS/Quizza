@@ -21,11 +21,8 @@ export function LobbyCrowd({
   return (
     <section
       aria-label="Players in the room"
-      className="relative mt-5 overflow-hidden rounded-[2rem] border-2 border-ink/10 bg-gradient-to-br from-grape/10 via-paper to-lime/25 px-4 py-5"
+      className="mt-5 px-4"
     >
-      <div className="pointer-events-none absolute -right-6 -top-3 rotate-12 opacity-30">
-        <QuizBuddy className="w-32" mood="wave" />
-      </div>
       <div className="relative flex max-h-80 min-h-32 flex-wrap items-center justify-center gap-x-4 gap-y-4 overflow-y-auto py-2 sm:gap-x-5">
         {players.length === 0 ? (
           <div className="py-4 text-center">

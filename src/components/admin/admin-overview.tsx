@@ -126,7 +126,7 @@ export function AdminOverviewClient() {
             <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
               <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Active Rooms
                   </span>
                   <span className="relative flex size-2.5">
@@ -142,7 +142,7 @@ export function AdminOverviewClient() {
 
               <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Total Sessions
                   </span>
                   <Radio className="size-4 text-grape" />
@@ -155,7 +155,7 @@ export function AdminOverviewClient() {
 
               <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Quizzes
                   </span>
                   <Layers className="size-4 text-sun" />
@@ -168,7 +168,7 @@ export function AdminOverviewClient() {
 
               <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Registered Hosts
                   </span>
                   <Users className="size-4 text-sky-500" />
@@ -181,7 +181,7 @@ export function AdminOverviewClient() {
 
               <div className="rounded-2xl border-2 border-ink bg-paper p-4 shadow-pop">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Players Joined
                   </span>
                   <Trophy className="size-4 text-mint" />
@@ -223,7 +223,7 @@ export function AdminOverviewClient() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left">
                     <thead>
-                      <tr className="border-b-2 border-ink/10 text-xs font-bold uppercase tracking-wider text-ink-soft">
+                      <tr className="border-b-2 border-ink/10 text-xs font-bold tracking-wider text-ink-soft">
                         <th className="pb-3 pr-4">Code</th>
                         <th className="pb-3 pr-4">Quiz Title</th>
                         <th className="pb-3 pr-4">Host</th>
@@ -246,13 +246,13 @@ export function AdminOverviewClient() {
                             {s.ownerEmail ?? "Anonymous"}
                           </td>
                           <td className="py-3.5 pr-4">
-                            <span className="rounded-lg bg-paper-2 px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                            <span className="rounded-lg bg-paper-2 px-2 py-0.5 font-display text-xs font-bold tracking-wider text-ink-soft">
                               {s.mode}
                             </span>
                           </td>
                           <td className="py-3.5 pr-4">
                             <span
-                              className={`rounded-lg px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wider ${
+                              className={`rounded-lg px-2 py-0.5 font-display text-xs font-bold tracking-wider ${
                                 s.status === "active"
                                   ? "bg-mint/20 text-mint-dark"
                                   : "bg-sun/30 text-ink"

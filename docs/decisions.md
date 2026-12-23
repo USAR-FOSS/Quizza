@@ -309,3 +309,40 @@ Work after the due date is accepted until the late cutoff and marked late. Extra
 per-learner percentage, copied onto the attempt when it starts and never shown to others.
 Removing a learner stops new attempts; past attempts stay with the session. Deleting a
 class closes its open assignments. Deleting a quiz deletes its sessions and answers.
+
+## 0028 - AI drafts use the host's own key over plain HTTP
+
+Five providers speak three wire formats, so `src/lib/ai/providers.ts` calls them through
+`safeFetch` instead of five SDKs; the cost is no automatic retries. Keys are sealed with
+`secret-box` and only a hint is shown again. PDF text is extracted on the server (unpdf),
+which works with every provider and lets a quoted source passage be checked against the
+material; scanned pages and figures are lost. A draft is never published automatically.
+
+## 0029 - Typed answers are scored against a host-written list
+
+`settings.accepted` holds the answers. Matching ignores case and spacing only; no fuzzy or
+model-based marking. The list is removed from every payload a player receives.
+
+## 0030 - Each phone gets the top ten and its own row
+
+The full leaderboard on every phone was most of the stream traffic (see `load.md`).
+
+## 0031 - The room is the interface
+
+Flat room colours (`src/lib/rooms.ts`), Big Shoulders Stencil for posters, Atkinson
+Hyperlegible Next for reading, one block per player in three.js (instanced, lazy-loaded,
+static under reduced motion or without WebGL), synthesized cues. Motion stays on the
+installed `motion` library; no second animation library.
+
+## 0032 - Load test in plain Node
+
+`scripts/load/node-load.mjs` needs nothing installed; the k6 harness stays for CI-like use.
+
+## 0033 - Every player is one instanced character
+Body, fold, feet, hands, faces and hats are each one instanced mesh, so 1,000 players cost the same handful of draw calls as two. Layout is a pure function (`src/lib/stage-layout.ts`) and the camera frames whatever box it returns. Name tags are DOM and stop above 36 players, where they would overlap anyway.
+
+## 0034 - The wall learns who picked what, polls stay anonymous
+The host snapshot carries each player's pick so the right character can walk to the right platform. For polls it carries counts only. Reactions are four fixed words, rate limited, never stored.
+
+## 0035 - Webhook retries live in Postgres
+One row per pending delivery, claimed with `for update skip locked` and a lease, swept every 15 seconds by each process. It survives restarts and needs no queue service. A receiver can see an event twice after a crash; events carry an id for that.

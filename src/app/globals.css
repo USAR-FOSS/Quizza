@@ -1,36 +1,37 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- *  quizza design system
- *  playful, FOSS, high-energy but friendly.
- *  soft paper backgrounds + candy accents + chunky display type.
+ *  quizza design system: a floor of printed blocks.
+ *  Flat food-coloured inks, one stencil poster face, chunky edges
+ *  that read as the side of a block.
  * ------------------------------------------------------------------ */
 
 @theme {
   /* surfaces */
-  --color-paper: #faf9f6;
-  --color-paper-2: #f0eee9;
-  --color-ink: #201c35;
-  --color-ink-soft: #615d70;
-  --color-line: #e4e0e9;
+  --color-paper: #fbfcfc;
+  --color-paper-2: #e9eeec;
+  --color-ink: #16130f;
+  --color-ink-soft: #4d4a44;
+  --color-line: #d5dcd9;
 
-  /* candy accents */
-  --color-grape: #6746d9;
-  --color-grape-dark: #5131b7;
-  --color-coral: #ff5c8a;
-  --color-lime: #d5f48a;
-  --color-sun: #ffb020;
-  --color-sky: #38bdf8;
-  --color-mint: #22d3a7;
+  /* inks. "grape" is the accent slot a room theme overrides */
+  --color-grape: #8f2d14;
+  --color-grape-dark: #6f220e;
+  --color-coral: #e4572e;
+  --color-lime: #b7d334;
+  --color-sun: #f2b705;
+  --color-sky: #4fa3e3;
+  --color-mint: #2fb37c;
 
   /* semantic */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
 
   /* type */
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  --font-stencil: var(--font-poster), var(--font-body), sans-serif;
 
   /* motion */
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
@@ -74,7 +75,7 @@ html {
   scroll-padding-top: 6rem;
 }
 ::selection {
-  background: #dcd0ff;
+  background: var(--color-sun);
   color: var(--color-ink);
 }
 button:not(:disabled),
@@ -106,17 +107,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 750;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.hero-grid {
-  background-image:
-    linear-gradient(#201c3505 1px, transparent 1px),
-    linear-gradient(90deg, #201c3505 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to right, transparent, #000);
+  font-weight: 700;
 }
 .page-enter {
   animation: page-in 280ms var(--ease-out-soft) both;
@@ -147,7 +138,7 @@ h3 {
   animation: loader-bounce 1.2s ease-in-out infinite;
 }
 .skeleton {
-  background: linear-gradient(100deg, #e8e5ed 30%, #f6f3f8 50%, #e8e5ed 70%);
+  background: linear-gradient(100deg, #e1e7e5 30%, #eef2f1 50%, #e1e7e5 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -157,21 +148,26 @@ h3 {
   }
 }
 
-/* chunky retro-ish card shadow used across the app */
+/* the visible side face of a block */
 @utility shadow-pop {
-  box-shadow: 4px 4px 0 0 var(--color-ink);
+  box-shadow: 0 4px 0 0 var(--color-ink);
 }
 @utility shadow-pop-lg {
-  box-shadow: 7px 7px 0 0 var(--color-ink);
+  box-shadow: 0 8px 0 0 var(--color-ink);
 }
 
-/* subtle dotted grid background for sections */
+/* kept as a no-op name so older markup stays flat */
 @utility bg-dots {
-  background-image: radial-gradient(
-    color-mix(in srgb, var(--color-ink) 12%, transparent) 1.4px,
-    transparent 1.4px
-  );
-  background-size: 22px 22px;
+  background-image: none;
+}
+
+/* poster text: the words are the picture */
+@utility stencil {
+  font-family: var(--font-stencil);
+  font-weight: 800;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
 /* floaty idle animation for decorative shapes */

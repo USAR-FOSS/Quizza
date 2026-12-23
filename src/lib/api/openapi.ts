@@ -182,6 +182,24 @@ const routes: RouteDef[] = [
     },
   },
   {
+    method: "post",
+    path: "/api/v1/sessions/{code}/reactions",
+    tags: ["Participants"],
+    summary: "React from a phone",
+    description: "Shows one of a fixed set of words on the host screen. Nothing is stored. Limited to 10 a minute per player.",
+    parameters: [
+      { name: "code", in: "path", required: true },
+      { name: "x-client-token", in: "header", required: true },
+    ],
+    responses: {
+      "200": { description: "Sent to the host", schema: "Ok" },
+      "401": { description: "Invalid participant", schema: "ApiError" },
+      "404": { description: "Live session not found", schema: "ApiError" },
+      "422": { description: "Unknown reaction", schema: "ApiError" },
+      "429": { description: "Too many reactions", schema: "ApiError" },
+    },
+  },
+  {
     method: "delete",
     path: "/api/v1/sessions/{code}/participants/{participantId}",
     tags: ["Participants"],

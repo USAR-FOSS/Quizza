@@ -1,10 +1,12 @@
 import type { NextRequest } from "next/server";
 import { buildSnapshots } from "@/lib/realtime/snapshot";
+import { sharedRead } from "@/lib/shared-read";
 import { subscribe } from "@/lib/realtime/bus";
 import { resolveSession, getParticipantByToken } from "@/lib/sessions";
 import { onRedisSubscriberReconnect, usesRedisRealtime } from "@/lib/redis/client";
 import { scheduleRoster, scheduleRosterBatch } from "@/lib/realtime/notifications";
 import { refreshPresence } from "@/lib/realtime/presence";
+import { playerFrame } from "@/lib/realtime/tailor";
 import { acquireStreamLease } from "@/lib/realtime/stream-limit";
 import { HttpError } from "@/lib/api/http";
 
@@ -72,16 +74,20 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   const stream = new ReadableStream({
     async start(controller) {
       controller.enqueue(encoder.encode("retry: 1500\n\n"));
-      const send = (obj: unknown) => {
+      const write = (json: string) => {
         if (closed) return;
         try {
-          controller.enqueue(
-            encoder.encode(`data: ${JSON.stringify(obj)}\n\n`),
-          );
+          controller.enqueue(encoder.encode(`data: ${json}\n\n`));
         } catch {
           cleanup();
         }
       };
+
+      const send = (obj: unknown) => write(JSON.stringify(obj));
+      const sendState = (state: unknown) =>
+        role === "player"
+          ? write(playerFrame(state as Parameters<typeof playerFrame>[0], participant!.id))
+          : send(state);
 
       let initializing = true;
       let newerState: unknown;
@@ -98,10 +104,12 @@ export async function GET(req: NextRequest, { params }: Ctx) {
           playerPhase = state.phase;
           latestTick = undefined;
           if (initializing) newerState = state;
-          else send(state);
+          else sendState(state);
         } else if (event.kind === "tick" && role === "host") {
           if (initializing) latestTick = event.answeredCount;
-          else send({ tick: event.answeredCount });
+          else send({ tick: event.answeredCount, by: event.by });
+        } else if (event.kind === "reaction") {
+          if (role === "host" && !initializing) send({ reaction: event.reaction, by: event.by });
         } else if (event.kind === "participant_changed") {
           if (!initializing && role === "player" && playerPhase !== "lobby") return;
           const rosterEvent = {
@@ -128,11 +136,12 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         return;
       }
       try {
-        const snap = await buildSnapshots(session.id);
+        // A room arriving at once would otherwise rebuild the same state once per phone.
+        const snap = await sharedRead(`snapshot:${session.id}`, () => buildSnapshots(session.id));
         if (closed) return;
         const firstState = (newerState ?? (role === "host" ? snap.host : snap.player)) as typeof snap.player;
         playerPhase = firstState.phase;
-        send(firstState);
+        sendState(firstState);
         if (latestTick !== undefined) send({ tick: latestTick });
         if (role === "host" || playerPhase === "lobby")
           for (const event of pendingRoster)

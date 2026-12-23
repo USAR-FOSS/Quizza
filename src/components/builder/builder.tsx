@@ -327,7 +327,7 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
               event.preventDefault();
               if (await flush()) router.push(`/present/${quiz.id}`);
             }}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-4 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-ink bg-grape px-4 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
           >
             <Play className="size-4 fill-current" />
             Launch

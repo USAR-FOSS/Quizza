@@ -83,7 +83,7 @@ export function AuthForm({
             onClick={() => setMode(m)}
             className={cn(
               "flex-1 rounded-xl py-2 font-display text-sm font-bold transition-colors",
-              mode === m ? "bg-grape text-white" : "text-ink-soft",
+              mode === m ? "bg-grape text-paper" : "text-ink-soft",
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -100,7 +100,7 @@ export function AuthForm({
             onChange={(e) => setName(e.target.value)}
             placeholder="Name (optional)"
             maxLength={80}
-            className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+            className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
           />
         )}
         <input
@@ -113,7 +113,7 @@ export function AuthForm({
           placeholder="Email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
         <input
           type="password"
@@ -130,7 +130,7 @@ export function AuthForm({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
 
         <div
@@ -150,7 +150,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {pending
             ? "Please wait"

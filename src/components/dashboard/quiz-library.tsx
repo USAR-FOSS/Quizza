@@ -7,7 +7,7 @@ import { coverIcon } from "@/components/ui/quiz-icons";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { DeleteQuiz } from "@/components/dashboard/delete-quiz";
 import { duplicateQuiz } from "@/lib/actions/quiz";
-import { cn } from "@/lib/utils";
+import { roomFor } from "@/lib/rooms";
 import { isMediaUrl } from "@/lib/media";
 
 type Quiz = {
@@ -20,15 +20,6 @@ type Quiz = {
   questionCount: number;
   updatedAt: string;
 };
-const covers: Record<string, string> = {
-  grape: "bg-[#e9e2ff]",
-  coral: "bg-[#ffe0e9]",
-  mint: "bg-[#d7f2e8]",
-  sky: "bg-[#deedf9]",
-  sun: "bg-[#faedce]",
-  lime: "bg-[#e9f4ce]",
-};
-
 export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -59,14 +50,9 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="font-display text-xl font-bold">
-          Your collection{" "}
-          <span className="ml-2 rounded-full bg-grape/10 px-2.5 py-1 text-sm text-grape">
-            {quizzes.length}
-          </span>
-        </h2>
+        <h2 className="stencil text-4xl">On the shelf</h2>
         <div className="flex w-full gap-2 sm:w-auto">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink/20 bg-white px-3 py-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink/20 bg-paper px-3 py-2">
             <Search className="size-4 shrink-0 text-ink-soft" />
             <input
               type="search"
@@ -81,7 +67,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             aria-label="Sort quizzes"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="rounded-xl border border-ink/20 bg-white px-3 text-sm"
+            className="rounded-xl border border-ink/20 bg-paper px-3 text-sm"
           >
             <option value="recent">Recent first</option>
             <option value="name">A → Z</option>
@@ -94,7 +80,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
         </p>
       )}
       {!filtered.length ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-ink/25 bg-white/50 p-10 text-center">
+        <div className="mt-6 rounded-3xl border border-dashed border-ink/25 bg-paper p-10 text-center">
           <QuizBuddy className="mx-auto w-32" />
           <h3 className="mt-3 font-display text-xl font-bold">
             {quizzes.length
@@ -117,100 +103,57 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
           )}
         </div>
       ) : (
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-5 space-y-4">
           {filtered.map((q) => {
             const Icon = coverIcon(q.coverIcon);
+            const room = roomFor(q.theme);
+            const picture = [q.iconImage, q.coverImage].find((src) => src && isMediaUrl(src));
             return (
-              <article
+              <li
                 key={q.id}
-                className="group overflow-hidden rounded-3xl border border-ink/15 bg-white transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_10px_30px_#201c3510]"
+                className="flex flex-col overflow-hidden rounded-2xl border-2 border-ink shadow-pop sm:flex-row"
+                style={{ backgroundColor: room.ground, color: room.ink }}
               >
-                <Link
-                  href={`/build/${q.id}`}
-                  className={cn(
-                    "relative flex h-32 items-center justify-center overflow-hidden border-b border-ink/10",
-                    covers[q.theme] ?? covers.grape,
-                  )}
-                >
-                  {q.coverImage && isMediaUrl(q.coverImage) ? (
+                <Link href={`/build/${q.id}`} className="flex min-w-0 flex-1 items-center gap-4 p-5">
+                  {picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={q.coverImage}
-                      alt=""
-                      loading="lazy"
-                      className="absolute inset-0 size-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
+                    <img src={picture} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-16 shrink-0 rounded-xl border-2 border-ink object-cover" />
                   ) : (
-                    <span className="absolute -right-5 -top-8 size-32 rounded-full border-[22px] border-white/35" />
+                    <Icon className="size-14 shrink-0" />
                   )}
-                  {q.iconImage && isMediaUrl(q.iconImage) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={q.iconImage}
-                      alt=""
-                      loading="lazy"
-                      className="relative size-16 rounded-2xl border-2 border-ink bg-white object-cover shadow-pop"
-                      referrerPolicy="no-referrer"
-                    />
-                  ) : (
-                    <Icon className="relative size-13 rounded-xl bg-white/70 p-2 text-ink transition-transform group-hover:-rotate-6 group-hover:scale-110" />
-                  )}
-                  <span className="absolute bottom-3 left-4 rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
-                    {q.questionCount}{" "}
-                    {q.questionCount === 1 ? "question" : "questions"}
+                  <span className="min-w-0">
+                    <span className="stencil block truncate text-4xl sm:text-5xl">{q.title}</span>
+                    <span className="block text-sm font-bold" style={{ color: room.soft }}>
+                      {q.questionCount} {q.questionCount === 1 ? "question" : "questions"}, updated{" "}
+                      {new Date(q.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+                    </span>
                   </span>
                 </Link>
-                <div className="p-5">
-                  <h3 className="truncate font-display text-xl font-bold">
-                    {q.title}
-                  </h3>
-                  <p className="mt-1 text-xs text-ink-soft">
-                    Updated{" "}
-                    {new Date(q.updatedAt).toLocaleDateString("en", {
-                      month: "short",
-                      day: "numeric",
-                      year: "numeric",
-                      timeZone: "UTC",
-                    })}
-                  </p>
-                  <div className="mt-5 flex gap-2">
-                    <Link
-                      href={`/build/${q.id}`}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-ink/20 py-2.5 text-sm font-bold hover:bg-paper-2"
-                    >
-                      <Pencil className="size-4" />
-                      Edit
-                    </Link>
-                    <Link
-                      href={`/present/${q.id}`}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-grape py-2.5 text-sm font-bold text-white hover:bg-grape-dark"
-                    >
-                      <Play className="size-4" />
-                      Launch
-                    </Link>
-                    <button
-                      disabled={pending}
-                      onClick={() => copy(q.id)}
-                      aria-label={`Duplicate ${q.title}`}
-                      className="rounded-xl border border-ink/20 px-3 hover:bg-paper-2 disabled:opacity-50"
-                    >
-                      {pending && copying === q.id ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Copy className="size-4" />
-                      )}
+                <div className="flex flex-wrap items-center gap-2 bg-paper p-4 text-ink sm:w-80 sm:border-l-2 sm:border-ink">
+                  <Link
+                    href={`/present/${q.id}`}
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink bg-grape text-sm font-bold text-paper"
+                  >
+                    <Play className="size-4" />
+                    Launch
+                  </Link>
+                  <Link href={`/build/${q.id}`} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-ink text-sm font-bold">
+                    <Pencil className="size-4" />
+                    Edit
+                  </Link>
+                  <div className="flex w-full items-center justify-between gap-3 text-sm font-semibold">
+                    <button type="button" disabled={pending} onClick={() => copy(q.id)} aria-label={`Duplicate ${q.title}`} className="inline-flex items-center gap-1 underline disabled:opacity-50">
+                      {pending && copying === q.id ? <Loader2 className="size-4 animate-spin" /> : <Copy className="size-4" />}
+                      Duplicate
                     </button>
-                  </div>
-                  <div className="mt-3">
-                    <a href={`/api/v1/quizzes/${q.id}/export`} className="mr-4 text-sm font-semibold underline">Export</a>
+                    <a href={`/api/v1/quizzes/${q.id}/export`} className="underline">Export</a>
                     <DeleteQuiz quizId={q.id} title={q.title} />
                   </div>
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
     </section>
   );

@@ -38,14 +38,14 @@ export function DeleteQuiz({
           <button
             onClick={remove}
             disabled={pending}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-coral font-display text-sm font-bold text-white shadow-pop"
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-ink bg-coral px-3 font-display text-sm font-bold text-[#16130f] shadow-pop"
           >
             {pending ? <Loader2 className="size-4 animate-spin" /> : "Delete"}
           </button>
           <button
             onClick={() => setConfirming(false)}
             disabled={pending}
-            className="flex h-10 flex-1 items-center justify-center rounded-xl border-2 border-ink bg-paper font-display text-sm font-bold text-ink shadow-pop"
+            className="flex h-10 flex-1 items-center justify-center rounded-xl border-2 border-ink bg-paper px-3 font-display text-sm font-bold text-ink shadow-pop"
           >
             Cancel
           </button>
@@ -63,7 +63,7 @@ export function DeleteQuiz({
     <button
       onClick={() => setConfirming(true)}
       aria-label={`Delete ${title}`}
-      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border-2 border-ink/20 bg-paper font-display text-sm font-bold text-ink-soft transition-colors hover:border-ink hover:text-coral"
+      className="inline-flex items-center gap-1 underline"
     >
       <Trash2 className="size-4" />
       Delete

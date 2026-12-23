@@ -44,7 +44,7 @@ function channelFor(sessionId: string, audience: Audience): string {
 }
 
 function audienceFor(event: LiveEvent): Audience {
-  if (event.kind === "tick") return "host";
+  if (event.kind === "tick" || event.kind === "reaction") return "host";
   if (event.kind === "participant_changed") return "roster";
   return "state";
 }
@@ -52,7 +52,7 @@ function audienceFor(event: LiveEvent): Audience {
 function isLiveEvent(value: unknown): value is LiveEvent {
   if (!value || typeof value !== "object") return false;
   const kind = (value as { kind?: unknown }).kind;
-  return kind === "state" || kind === "tick" || kind === "participant_changed";
+  return kind === "state" || kind === "tick" || kind === "reaction" || kind === "participant_changed";
 }
 
 function decode(raw: string): Envelope | null {

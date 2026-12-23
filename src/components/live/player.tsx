@@ -311,7 +311,7 @@ export function Player({ code }: { code: string }) {
             >
               <button
                 onClick={() => window.location.reload()}
-                className="mt-5 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-bold text-white shadow-pop"
+                className="mt-5 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-bold text-paper shadow-pop"
               >
                 Check the room again
               </button>
@@ -339,7 +339,7 @@ export function Player({ code }: { code: string }) {
               </p>
               <Link
                 href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
               >
                 <LogIn className="size-5" />
                 Sign in
@@ -522,7 +522,7 @@ function JoinCard({
       className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
     >
       {session && <QuizCover quiz={session.quiz} />}
-      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-grape">
+      <p className="mb-2 text-xs font-bold text-grape">
         Scheduled · play at your pace
       </p>
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
@@ -539,7 +539,7 @@ function JoinCard({
           onChange={(e) => setNickname(e.target.value)}
           placeholder="Your nickname"
           maxLength={40}
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -570,12 +570,12 @@ function JoinCard({
         <label htmlFor="team-email" className="mb-2 block text-sm font-bold text-ink">Email listed for your team</label>
         <input id="team-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.org" maxLength={160}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-white focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       </div>}
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session?.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {busy ? "Getting you ready…" : "Get started"}
       </button>
@@ -620,7 +620,7 @@ function Intro({
       <PowerupIntro types={powerupTypes} uses={powerupUses} />
       <button
         onClick={onStart}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         Start
       </button>
@@ -814,12 +814,12 @@ function QuestionView({
               onChange={(e) => setText(e.target.value)}
               placeholder="Type your answer"
               maxLength={280}
-              className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+              className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
             >
               Submit
             </button>
@@ -880,7 +880,7 @@ function Feedback({
       )}
       <button
         onClick={onNext}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         {last ? "See results" : "Next question"}
       </button>
@@ -964,7 +964,7 @@ function Done({
           setRefreshError("");
           void onRefresh().catch(() => setRefreshError("Couldn’t load results."));
         }}
-          className="mt-5 min-h-11 rounded-xl border-2 border-ink bg-white px-4 font-display font-bold shadow-pop transition-transform hover:-translate-y-0.5">
+          className="mt-5 min-h-11 rounded-xl border-2 border-ink bg-paper px-4 font-display font-bold shadow-pop transition-transform hover:-translate-y-0.5">
           Check for final results
         </button>
       )}
