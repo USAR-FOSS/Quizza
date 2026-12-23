@@ -14,6 +14,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
     "test:load:live": "k6 run scripts/load/live.js",
     "test:integration:realtime": "node scripts/integration/two-instance.mjs",
     "db:generate": "drizzle-kit generate",

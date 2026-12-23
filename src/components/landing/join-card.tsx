@@ -111,7 +111,7 @@ export function JoinCard() {
             autoComplete="one-time-code"
             maxLength={6}
             aria-label={`Code digit ${i + 1}`}
-            className="h-14 w-full min-w-0 rounded-xl border-2 border-ink/20 bg-paper-2/60 text-center font-mono text-2xl font-bold text-ink caret-grape transition-colors focus:border-grape focus:bg-white sm:h-16 sm:text-3xl"
+            className="h-14 w-full min-w-0 rounded-xl border-2 border-ink/20 bg-paper-2/60 text-center font-mono text-2xl font-bold text-ink caret-grape transition-colors focus:border-grape focus:bg-paper sm:h-16 sm:text-3xl"
           />
         ))}
       </div>

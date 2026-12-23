@@ -67,7 +67,7 @@ export function NewQuizForm() {
         onChange={(e) => setTitle(e.target.value)}
         placeholder="Friday trivia"
         maxLength={120}
-        className="mt-2 w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-xl font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+        className="mt-2 w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-xl font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
       />
       {error && (
         <p role="alert" className="mt-3 text-sm text-grape-dark">

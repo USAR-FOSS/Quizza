@@ -117,7 +117,7 @@ export function Launch({
               type="datetime-local"
               value={opensAt}
               onChange={(e) => setOpensAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
             />
           </label>
           <label className="block">
@@ -128,7 +128,7 @@ export function Launch({
               type="datetime-local"
               value={closesAt}
               onChange={(e) => setClosesAt(e.target.value)}
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-white focus:outline-none"
+              className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 px-3 py-2 font-semibold text-ink focus:bg-paper focus:outline-none"
             />
           </label>
         </div>
@@ -193,7 +193,7 @@ function ModeCard({
       aria-pressed={active}
       className={cn(
         "rounded-2xl border-2 p-4 text-left transition-transform hover:-translate-y-0.5",
-        active ? "border-ink bg-white shadow-pop" : "border-ink/20 bg-paper-2",
+        active ? "border-ink bg-paper shadow-pop" : "border-ink/20 bg-paper-2",
       )}
     >
       <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-paper">

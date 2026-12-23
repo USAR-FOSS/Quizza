@@ -1,0 +1,24 @@
+import { defineConfig } from "@playwright/test";
+
+/**
+ * Needs a built app, Postgres and Redis: set DATABASE_URL, AUTH_SECRET and REDIS_URL, run
+ * `pnpm build`, then `pnpm e2e`. CHROME_PATH picks a system browser.
+ */
+export default defineConfig({
+  testDir: "e2e",
+  testMatch: "*.e2e.ts",
+  timeout: 120_000,
+  workers: 1,
+  reporter: "list",
+  use: {
+    baseURL: "http://localhost:3100",
+    launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
+  },
+  webServer: {
+    // The standalone bundle leaves static files out; copy them as the Dockerfile does.
+    command: "cp -r .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+    url: "http://localhost:3100/login",
+    env: { ...(process.env as Record<string, string>), PORT: "3100", HOSTNAME: "127.0.0.1", AI_ALLOW_PRIVATE_URLS: "true" },
+    reuseExistingServer: false,
+  },
+});

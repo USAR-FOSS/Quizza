@@ -4,7 +4,7 @@ import { AudienceQna } from "./qna";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, X, Clock, Loader2, Trophy, LogIn } from "lucide-react";
+import { Check, Clock, Loader2, Trophy, LogIn } from "lucide-react";
 import {
   api,
   ApiClientError,
@@ -600,7 +600,7 @@ function QuestionLive({
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Type your answer"
                 maxLength={280}
-                className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+                className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
               />
               <button
                 type="submit"
@@ -653,7 +653,7 @@ function RevealLive({
 }) {
   const q = snap.question!;
   const correctId = snap.reveal?.correctOptionId ?? null;
-  const scored = correctId !== null;
+  const right = correctId !== null && result?.revealed ? result.isCorrect : verdict;
   const mine = snap.leaderboard.find((e) => e.participantId === meId);
 
   return (
@@ -662,39 +662,21 @@ function RevealLive({
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0 }}
     >
-      {!result?.revealed && verdict !== null && (
+      {right !== null && (
         <div
           role="status"
           className={cn(
             "mb-5 rounded-2xl border-2 border-[#16130f] px-4 py-8 text-center text-[#16130f] shadow-pop-lg",
-            verdict ? "bg-[#cbec52]" : "bg-[#ff8a66]",
+            right ? "bg-[#cbec52]" : "bg-[#ff8a66]",
           )}
         >
-          <p className="stencil text-6xl">{verdict ? "Got it" : "Not this one"}</p>
-          {verdict && run > 1 && <p className="mt-2 text-lg font-bold">{run} in a row</p>}
+          <p className="stencil text-6xl">{right ? "Got it" : "Not this one"}</p>
+          {right && result?.revealed && <p className="mt-2 text-2xl font-bold">+{result.pointsAwarded}</p>}
+          {right && run > 1 && <p className="mt-1 text-lg font-bold">{run} in a row</p>}
         </div>
       )}
       {snap.reveal?.explanation && (
         <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
-      )}
-      {scored && result?.revealed && (
-        <div className="mb-5 text-center">
-          <div
-            className={cn(
-              "mx-auto flex size-16 items-center justify-center rounded-2xl border-2 border-ink",
-              result.isCorrect ? "bg-mint" : "bg-coral",
-            )}
-          >
-            {result.isCorrect ? (
-              <Check className="size-8 text-white" strokeWidth={3} />
-            ) : (
-              <X className="size-8 text-white" strokeWidth={3} />
-            )}
-          </div>
-          <h2 className="mt-3 font-display text-2xl font-extrabold text-ink">
-            {result.isCorrect ? `Correct · +${result.pointsAwarded}` : "Incorrect"}
-          </h2>
-        </div>
       )}
 
       {result && (result.attackStolen || result.attackBlocked || result.attackedLoss) ? (
@@ -918,7 +900,7 @@ function JoinForm({
           onChange={(e) => setNickname(e.target.value)}
           placeholder="Your nickname"
           maxLength={40}
-          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -949,14 +931,14 @@ function JoinForm({
         <label htmlFor="live-team-email" className="mb-2 block text-sm font-bold text-ink">Email listed for your team</label>
         <input id="live-team-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.org" maxLength={160}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-white focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       </div>}
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session.teamEmailVerification && !email.trim()) || busy}
         className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop disabled:opacity-50"
       >
-        {busy ? "Making room for you…" : "I’m in — join the room"}
+        {busy ? "Making room for you…" : "Join the room"}
       </button>
       <p className="mt-4 text-center text-sm text-ink-soft">
         <Link className="font-bold text-grape underline-offset-4 hover:underline" href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}>Sign in</Link>

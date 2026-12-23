@@ -100,7 +100,7 @@ export function AuthForm({
             onChange={(e) => setName(e.target.value)}
             placeholder="Name (optional)"
             maxLength={80}
-            className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+            className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
           />
         )}
         <input
@@ -113,7 +113,7 @@ export function AuthForm({
           placeholder="Email"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
         <input
           type="password"
@@ -130,7 +130,7 @@ export function AuthForm({
           }
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "auth-error-region" : undefined}
-          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-white focus:outline-none"
+          className="w-full rounded-2xl border-2 border-ink bg-paper-2 px-4 py-3 font-semibold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
 
         <div
