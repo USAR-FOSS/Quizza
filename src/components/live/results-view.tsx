@@ -42,12 +42,9 @@ export function ResultsView({ code }: { code: string }) {
   const [scorecardError, setScorecardError] = useState("");
 
   useEffect(() => {
-    if (!selectedParticipantId) {
-      setScorecard(null);
-      setScorecardError("");
-      return;
-    }
+    if (!selectedParticipantId) return;
     let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setScorecardLoading(true);
     setScorecardError("");
     const storedClient =
@@ -432,7 +429,7 @@ export function ResultsView({ code }: { code: string }) {
                       </div>
                       <div className="text-right">
                         <span className="inline-block rounded-xl border border-ink/20 bg-grape/10 px-2.5 py-1 font-display text-xs font-extrabold text-grape">
-                          Rank #{scorecard.participant.rank}
+                          {scorecard.participant.rank ? `Rank #${scorecard.participant.rank}` : "Rank hidden"}
                         </span>
                         <p className="mt-1 font-display text-xl font-extrabold text-ink">
                           {scorecard.participant.score} pts

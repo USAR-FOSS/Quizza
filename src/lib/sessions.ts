@@ -1339,17 +1339,25 @@ export async function getParticipantReview(
     .orderBy(desc(participants.score), asc(participants.joinedAt));
 
   const rankIdx = allParts.findIndex((item) => item.id === p.id);
-  const rank = rankIdx !== -1 ? rankIdx + 1 : 1;
+  // A hidden leaderboard must not leak through the scorecard.
+  const rank =
+    !isHost && !canShowLeaderboard(settings, over)
+      ? null
+      : rankIdx !== -1
+        ? rankIdx + 1
+        : 1;
 
-  const quiz = await db.query.quizzes.findFirst({
-    where: eq(quizzes.id, s.quizId),
-    with: {
-      questions: {
-        orderBy: asc(questions.position),
-        with: { options: { orderBy: asc(options.position) } },
+  const quiz =
+    (s.snapshotSettings ? await loadSnapshot(s.id) : null) ??
+    (await db.query.quizzes.findFirst({
+      where: eq(quizzes.id, s.quizId),
+      with: {
+        questions: {
+          orderBy: asc(questions.position),
+          with: { options: { orderBy: asc(options.position) } },
+        },
       },
-    },
-  });
+    }));
 
   const participantAnswers = await db
     .select()

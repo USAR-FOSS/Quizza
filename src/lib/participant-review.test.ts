@@ -1,6 +1,6 @@
-import test, { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { canDiscloseScorecardAnswer } from "./quiz-policy.ts";
+import { canDiscloseScorecardAnswer } from "./quiz-policy";
 
 describe("Participant Review & Drilldown", () => {
   it("calculates accuracy percentage and avg speed accurately", () => {

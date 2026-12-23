@@ -21,3 +21,13 @@ export function isUploadUrl(value: string): boolean {
     value,
   );
 }
+
+/** Row id behind an upload URL; the optional extension only hints at the media kind. */
+export function uploadId(url: string): string {
+  return url.split("/").at(-1)!.split(".")[0];
+}
+
+/** URL for a copied upload, keeping the original's extension. */
+export function uploadUrlLike(id: string, original: string): string {
+  return `/api/v1/uploads/${id}${/\.[a-z0-9]+$/.exec(original)?.[0] ?? ""}`;
+}

@@ -213,7 +213,7 @@ const routes: RouteDef[] = [
       { name: "participantId", in: "path", required: true, description: "Participant UUID" },
     ],
     responses: {
-      "200": { description: "Scorecard review", schema: "ParticipantReview" },
+      "200": { description: "Scorecard review" },
       "401": { description: "Unauthorized", schema: "ApiError" },
       "403": { description: "Forbidden", schema: "ApiError" },
       "404": { description: "Session or participant not found", schema: "ApiError" },

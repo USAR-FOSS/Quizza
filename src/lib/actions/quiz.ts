@@ -12,7 +12,7 @@ import {
   requireQuestionOwner,
   requireOptionOwner,
 } from "@/lib/quiz-access";
-import { isMediaUrl, isUploadUrl } from "@/lib/media";
+import { isMediaUrl, isUploadUrl, uploadId, uploadUrlLike } from "@/lib/media";
 import { MAX_TEAM_EMAIL_LENGTH, MAX_TEAM_MEMBERS, MAX_TEAM_NAME_LENGTH, MAX_TEAM_NAMES, normalizeTeamNames, normalizeTeamRoster } from "@/lib/teams";
 import type {
   OptionRow,
@@ -307,7 +307,7 @@ export async function duplicateQuestion(
     // 2. Clone media asset if it's an uploaded asset
     let mediaUrl = original.mediaUrl;
     if (mediaUrl && isUploadUrl(mediaUrl)) {
-      const assetId = mediaUrl.split("/").at(-1);
+      const assetId = uploadId(mediaUrl);
       if (assetId) {
         const [asset] = await tx
           .select()
@@ -323,7 +323,7 @@ export async function duplicateQuestion(
               data: asset.data,
             })
             .returning({ id: uploads.id });
-          mediaUrl = `/api/v1/uploads/${cloned.id}`;
+          mediaUrl = uploadUrlLike(cloned.id, mediaUrl);
         }
       }
     }
@@ -555,7 +555,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
       const [asset] = await tx
         .select()
         .from(uploads)
-        .where(eq(uploads.id, url.split("/").at(-1)!));
+        .where(eq(uploads.id, uploadId(url)));
       if (!asset) return null;
       const [cloned] = await tx
         .insert(uploads)
@@ -566,7 +566,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
           data: asset.data,
         })
         .returning({ id: uploads.id });
-      const next = `/api/v1/uploads/${cloned.id}`;
+      const next = uploadUrlLike(cloned.id, url);
       assetCopies.set(url, next);
       return next;
     }

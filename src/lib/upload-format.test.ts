@@ -1,13 +1,12 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import {
   audioContentType,
   extensionForContentType,
   imageContentType,
   isSameUploadOrigin,
-  mediaContentType,
-} from "./upload-format.ts";
-import { isMediaUrl, mediaKind } from "./media.ts";
+} from "./upload-format";
+import { mediaKind } from "./media";
 
 describe("image and audio uploads", () => {
   it("checks the browser-visible host and safely rejects invalid origins", () => {

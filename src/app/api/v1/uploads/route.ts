@@ -9,6 +9,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import {
   extensionForContentType,
   isSameUploadOrigin,
+  MAX_IMAGE_BYTES,
   MAX_MEDIA_BYTES,
   mediaContentType,
 } from "@/lib/upload-format";
@@ -87,6 +88,11 @@ export const POST = handle(async (req: NextRequest) => {
   }
   const bytes = Buffer.concat(chunks);
   const contentType = mediaContentType(bytes);
+  // Audio is for question authors. Player photos and all images keep the 2 MB image cap.
+  if (contentType?.startsWith("audio/") && participantId)
+    throw new HttpError(415, "invalid_media", "Choose a PNG, JPEG or WebP image.");
+  if (contentType?.startsWith("image/") && bytes.length > MAX_IMAGE_BYTES)
+    throw new HttpError(413, "too_large", "Use an image smaller than 2 MB.");
   if (!contentType)
     throw new HttpError(
       415,

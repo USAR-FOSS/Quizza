@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Crop, ZoomIn, Check, X } from "lucide-react";
+import { ZoomIn, Check, X } from "lucide-react";
 import { Dialog } from "@/components/ui/dialog";
 
 type AspectRatio = "16:9" | "1:1" | "free";

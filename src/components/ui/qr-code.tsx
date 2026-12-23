@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { generateQRMatrix, qrToSvgPath } from "@/lib/qr";
+import { qrPath } from "@/lib/qr";
 import { cn } from "@/lib/utils";
 
 interface QRCodeProps {
@@ -26,18 +26,7 @@ export function QRCode({
   background = "#ffffff",
   label = "Scan QR code to join room",
 }: QRCodeProps) {
-  const { path, matrixSize } = useMemo(() => {
-    try {
-      const matrix = generateQRMatrix(value);
-      const { path, size } = qrToSvgPath(matrix);
-      return { path, matrixSize: size };
-    } catch {
-      return { path: "", matrixSize: 21 };
-    }
-  }, [value]);
-
-  const padding = 2; // quiet zone in module units
-  const totalSize = matrixSize + padding * 2;
+  const { path, size: totalSize } = useMemo(() => qrPath(value), [value]);
 
   return (
     <div
@@ -49,15 +38,13 @@ export function QRCode({
       <svg
         role="img"
         aria-label={label}
-        viewBox={`-${padding} -${padding} ${totalSize} ${totalSize}`}
+        viewBox={`0 0 ${totalSize} ${totalSize}`}
         width={size}
         height={size}
         style={{ shapeRendering: "crispEdges" }}
         className="max-w-full"
       >
         <rect
-          x={-padding}
-          y={-padding}
           width={totalSize}
           height={totalSize}
           fill={background}
