@@ -99,7 +99,7 @@ export async function buildSnapshots(
     !s.revealed &&
     timedQuestion &&
     s.questionStartedAt &&
-    (!usesRedisRealtime() || !process.env.QSTASH_TOKEN)
+    (!usesRedisRealtime() || !process.env.QSTASH_TOKEN || process.env.REVEAL_SCHEDULER === "local")
   ) {
     const deadline =
       s.questionStartedAt.getTime() +

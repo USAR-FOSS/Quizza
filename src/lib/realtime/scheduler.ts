@@ -32,6 +32,8 @@ export function revealDeduplicationId(job: RevealJob, deadlineMs?: number): stri
 
 /** Schedules one idempotent callback at the exact server deadline. */
 export async function scheduleReveal(job: RevealJob, deadlineMs: number) {
+  // A single self-hosted process can rely on its own timers: see docs/decisions.md 0022.
+  if (process.env.REVEAL_SCHEDULER === "local") return { mode: "local" as const };
   const localDevelopment = process.env.APP_URL?.startsWith("http://localhost");
   if (!process.env.QSTASH_TOKEN &&
       (process.env.NODE_ENV !== "production" || localDevelopment))

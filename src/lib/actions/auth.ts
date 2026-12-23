@@ -12,12 +12,13 @@ import {
   clearSessionCookie,
 } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { ipFromHeaders } from "@/lib/client-ip";
 
 type Result = { ok: true } | { error: string };
 
 async function throttle(name: string, limit: number): Promise<boolean> {
   const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  const ip = ipFromHeaders(h);
   return (await rateLimit(`${name}:${ip}`, limit, 60_000)).ok;
 }
 

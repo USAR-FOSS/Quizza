@@ -5,6 +5,7 @@ import { resolveSession, getParticipantByToken } from "@/lib/sessions";
 import { onRedisSubscriberReconnect, usesRedisRealtime } from "@/lib/redis/client";
 import { scheduleRoster, scheduleRosterBatch } from "@/lib/realtime/notifications";
 import { refreshPresence } from "@/lib/realtime/presence";
+import { acquireStreamLease } from "@/lib/realtime/stream-limit";
 import { HttpError } from "@/lib/api/http";
 
 type Ctx = { params: Promise<{ code: string }> };
@@ -39,6 +40,9 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   } else {
     return new Response("Unauthorized", { status: 401 });
   }
+  const lease = await acquireStreamLease(session.id, role === "host" ? "host" : participant!.id);
+  if (!lease)
+    return new Response("Too many open connections", { status: 429, headers: { "retry-after": "10" } });
   if (role === "player" && session.mode === "live" && participant) {
     const presence = await refreshPresence(session.id, participant.id);
     scheduleRosterBatch(session.id, presence.expired, false);
@@ -62,6 +66,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
     );
     detachAbort();
     detachReconnect();
+    void lease.release().catch(() => {});
   };
 
   const stream = new ReadableStream({
@@ -145,6 +150,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
 
       let presenceUpdateRunning = false;
       heartbeat = setInterval(() => {
+        void lease.refresh().catch(() => {});
         if (usesRedisRealtime() && session.mode === "live" && !presenceUpdateRunning) {
           presenceUpdateRunning = true;
           void refreshPresence(
