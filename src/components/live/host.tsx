@@ -67,6 +67,8 @@ export function Host({ code }: { code: string }) {
 
   useHostCues(snap, sound.cue);
   const verdict = useVerdict(snap?.phase === "reveal" ? (snap.question?.id ?? null) : null);
+  const reactions = useRecent(snap?.reactions);
+  const say = (p: Player): Player => ({ ...p, say: reactions[p.id] });
 
   async function control(
     action: "start" | "reveal" | "next" | "end" | "extend" | "stop_timer",
@@ -137,8 +139,6 @@ export function Host({ code }: { code: string }) {
     );
   }
 
-  const reactions = useRecent(snap?.reactions);
-  const say = (p: Player): Player => ({ ...p, say: reactions[p.id] });
   const joinUrl =
     typeof window !== "undefined"
       ? `${window.location.origin}/play/${code}`
