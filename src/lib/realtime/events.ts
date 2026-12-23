@@ -91,4 +91,6 @@ export type LiveEvent =
       kind: "participant_changed";
       participant: LiveLeaderboardEntry;
       joined: boolean;
+      /** Removed by the host: their own stream closes. */
+      kicked?: boolean;
     };

@@ -262,15 +262,13 @@ export const answers = pgTable(
     sessionId: uuid("session_id")
       .references(() => sessions.id, { onDelete: "cascade" })
       .notNull(),
-    questionId: uuid("question_id")
-      .references(() => questions.id, { onDelete: "cascade" })
-      .notNull(),
+    // No foreign keys to questions or options: editing a quiz must not erase the answers
+    // of sessions already played. Their snapshot still describes what was asked.
+    questionId: uuid("question_id").notNull(),
     participantId: uuid("participant_id")
       .references(() => participants.id, { onDelete: "cascade" })
       .notNull(),
-    optionId: uuid("option_id").references(() => options.id, {
-      onDelete: "set null",
-    }),
+    optionId: uuid("option_id"),
     textValue: text("text_value"), // word_cloud / open_text
     numberValue: integer("number_value"), // scale
     isCorrect: boolean("is_correct").default(false).notNull(),

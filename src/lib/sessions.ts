@@ -1773,22 +1773,21 @@ export async function kickParticipant(
 
   await db.delete(participants).where(eq(participants.id, participantId));
 
-  if (s.mode === "live") {
-    await removePresence(s.id, p.id).catch(() => {});
-    await publish(s.id, {
-      kind: "participant_changed",
-      participant: {
-        participantId: p.id,
-        nickname: p.nickname,
-        avatarColor: p.avatarColor,
-        avatarUrl: p.avatarUrl,
-        score: p.score,
-        rank: 0,
-      },
-      joined: false,
-    });
-    await publishState(s.id);
-  }
+  if (s.mode === "live") await removePresence(s.id, p.id).catch(() => {});
+  await publish(s.id, {
+    kind: "participant_changed",
+    participant: {
+      participantId: p.id,
+      nickname: p.nickname,
+      avatarColor: p.avatarColor,
+      avatarUrl: p.avatarUrl,
+      score: p.score,
+      rank: 0,
+    },
+    joined: false,
+    kicked: true,
+  });
+  if (s.mode === "live") await publishState(s.id);
 
   return { ok: true as const, kickedParticipantId: participantId };
 }

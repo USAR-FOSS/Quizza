@@ -112,6 +112,18 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     await db.delete(s.users).where(eq(s.users.email, email));
   });
 
+  it("keeps the answers of a finished session when its question is edited away", async () => {
+    const room = await seed({ status: "ended" });
+    const [option] = await db.insert(s.options).values({ questionId: room.qs[0].id, label: "A" }).returning();
+    await db.insert(s.answers).values({
+      sessionId: room.session.id, questionId: room.qs[0].id, participantId: room.player.id, optionId: option.id,
+    });
+    await db.delete(s.options).where(eq(s.options.id, option.id));
+    await db.delete(s.questions).where(eq(s.questions.id, room.qs[0].id));
+    const kept = await db.select().from(s.answers).where(eq(s.answers.sessionId, room.session.id));
+    expect(kept).toMatchObject([{ questionId: room.qs[0].id, optionId: option.id }]);
+  });
+
   it("has the indexes its lookups need", async () => {
     const rows = await db.execute(sql`select indexname from pg_indexes where schemaname = 'public'`);
     expect(rows.map((r) => r.indexname)).toEqual(expect.arrayContaining([
