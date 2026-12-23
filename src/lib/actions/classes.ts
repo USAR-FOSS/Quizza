@@ -26,15 +26,21 @@ export async function createClass(name: string): Promise<Result> {
   const owner = await userId();
   const parsed = z.string().trim().min(1).max(80).safeParse(name);
   if (!parsed.success) return { error: "Give the class a name." };
-  await db.insert(classes).values({ ownerId: owner, name: parsed.data, joinCode: randomBytes(5).toString("hex").toUpperCase() });
+  await db.insert(classes).values({ ownerId: owner, name: parsed.data, ...newCode() });
   revalidatePath("/classes");
   return { ok: true };
 }
 
+const CODE_DAYS = 30;
+const newCode = () => ({
+  joinCode: randomBytes(5).toString("hex").toUpperCase(),
+  codeExpiresAt: new Date(Date.now() + CODE_DAYS * 86_400_000),
+});
+
 /** A new code; the old one stops working at once. Enrolled learners stay. */
 export async function rotateClassCode(classId: string): Promise<void> {
   await requireClass(await userId(), classId);
-  await db.update(classes).set({ joinCode: randomBytes(5).toString("hex").toUpperCase() }).where(eq(classes.id, classId));
+  await db.update(classes).set(newCode()).where(eq(classes.id, classId));
   revalidatePath(`/classes/${classId}`);
 }
 
@@ -44,6 +50,8 @@ export async function joinClass(code: string): Promise<Result> {
     return { error: "Too many attempts. Wait a minute." };
   const [found] = await db.select().from(classes).where(eq(classes.joinCode, String(code).trim().toUpperCase().slice(0, 20)));
   if (!found) return { error: "No class has that code." };
+  if (found?.codeExpiresAt && found.codeExpiresAt.getTime() <= Date.now())
+    return { error: "That code has expired. Ask your teacher for a new one." };
   await db.insert(enrollments).values({ classId: found.id, userId: learner }).onConflictDoNothing();
   revalidatePath("/classes");
   return { ok: true };

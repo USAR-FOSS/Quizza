@@ -147,6 +147,10 @@ keys from `answers` to questions and options, and adds `sessions.paused_at` and
 sign-in to an account now requires a sign-in from the last ten minutes. The gradebook CSV gained
 a `learner_id` column and session ids in its headings.
 
+## Class code expiry (migration 0021)
+
+New and replaced class codes work for 30 days. Existing codes keep working until replaced.
+
 ## Validation
 
 The automated suite covers scoring, visibility policy, shuffle, signed tokens,

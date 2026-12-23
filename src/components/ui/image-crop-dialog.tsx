@@ -59,6 +59,13 @@ export function ImageCropDialog({
     ctx.drawImage(image, offsetX, offsetY, drawWidth, drawHeight);
   }, [image, aspect, zoom, panX, panY]);
 
+  const reset = () => {
+    setAspect(initialAspect);
+    setZoom(1);
+    setPanX(0);
+    setPanY(0);
+  };
+
   const handleApply = () => {
     if (!canvasRef.current) return;
     canvasRef.current.toBlob(
@@ -118,6 +125,7 @@ export function ImageCropDialog({
           </div>
           <input
             type="range"
+            aria-label="Zoom"
             min={1}
             max={3}
             step={0.1}
@@ -135,6 +143,7 @@ export function ImageCropDialog({
             </label>
             <input
               type="range"
+              aria-label="Pan horizontal"
               min={-150}
               max={150}
               value={panX}
@@ -148,6 +157,7 @@ export function ImageCropDialog({
             </label>
             <input
               type="range"
+              aria-label="Pan vertical"
               min={-150}
               max={150}
               value={panY}
@@ -158,7 +168,10 @@ export function ImageCropDialog({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-3">
+        <div className="flex flex-wrap justify-end gap-3 pt-3">
+          <button type="button" onClick={reset} className="mr-auto text-sm font-bold underline underline-offset-4">
+            Reset
+          </button>
           <button
             type="button"
             onClick={onCancel}

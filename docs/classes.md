@@ -17,8 +17,8 @@ Anonymous event play is a separate participation policy. A team roster address i
 
 ## Invitations
 
-A join code works until the teacher replaces it (`rotateClassCode`). Replaying an old code then
-fails. Joining twice changes nothing. Removing a learner blocks new attempts; finished attempts
+A join code works for 30 days, or until the teacher replaces it. Replaying an old or expired code
+fails. Codes made before expiry existed have no date until replaced. Joining twice changes nothing. Removing a learner blocks new attempts; finished attempts
 stay with the session. Deleting a class closes its open assignments.
 
 ## Lifecycle

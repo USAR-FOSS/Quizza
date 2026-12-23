@@ -13,6 +13,10 @@ and answer submissions.
 
 ---
 
+Last rehearsal: 2026-12-23, `bash scripts/rehearsal/backup-restore.sh`, all migrations through
+0021 applied. Dump and restore of the small sample took 563 ms; the quiz, upload bytes, table count
+and the player's score and answer points matched. Measure again with your own data size.
+
 ## Recovery objectives
 
 | Metric | Target | Operational strategy |

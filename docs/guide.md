@@ -6,7 +6,8 @@
 2. Add questions. Each has a type, a time limit, points and an optional explanation.
 3. Press Present, then pick Live or Scheduled and check the settings summary.
 4. Live: show the QR code or read out the six-digit code, then Start. The room reveals when the
-   timer ends. You can add 15 seconds or end the question early.
+   timer ends. You can pause, add 15 seconds, or end the question early. Projector view (top right)
+   hides moderation and remove buttons; PageDown or the right arrow advances, P pauses, Escape leaves.
 5. Results stay at the permanent link on your dashboard, with CSV export.
 
 ## Player
@@ -22,7 +23,7 @@
 | Who sets the pace | The host, one question for everyone | Each player, inside an open window |
 | Timer | Starts when the host shows the question | Starts when the player opens the question |
 | Shield and Attack | Yes | No |
-| Pause | Yes (API; no button yet) | No need |
+| Pause | Yes | No need |
 
 ## Who sees what
 

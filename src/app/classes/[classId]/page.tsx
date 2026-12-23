@@ -26,7 +26,7 @@ async function Inner({ params }: { params: Promise<{ classId: string }> }) {
       <header className="mb-10">
         <Link href="/classes" className="font-semibold text-grape hover:underline">Classes</Link>
         <h1 className="headline mt-2 text-6xl sm:text-7xl">{room.name}</h1>
-        <ClassCode classId={classId} code={room.joinCode} />
+        <ClassCode classId={classId} code={room.joinCode} expires={room.codeExpiresAt?.toISOString() ?? null} />
       </header>
       <section className="panel space-y-5">
         <h2 className="font-display text-2xl font-extrabold">Assignments</h2>

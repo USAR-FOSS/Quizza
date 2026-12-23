@@ -153,7 +153,10 @@ The PRD calls out cheat prevention as desirable. Vectors and responses:
 
 ## Content security policy
 
-Set for every route in `next.config.ts`, and enforced; no report-only period was run.
+Set for every route in `next.config.ts`, and enforced. `e2e/screens.e2e.ts` runs the pages,
+uploads, question media, API reference and the sign-in redirect twice, first with the policy sent
+as report-only and then enforced, and fails on any violation in either. Run it in report-only mode
+first when changing the policy.
 
 | Needs | Source allowed |
 | --- | --- |

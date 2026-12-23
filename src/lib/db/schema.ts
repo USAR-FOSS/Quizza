@@ -462,6 +462,8 @@ export const classes = pgTable(
     ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
     joinCode: text("join_code").notNull(),
+    // null: made before codes expired; replacing the code gives it a date
+    codeExpiresAt: timestamp("code_expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("classes_code_key").on(t.joinCode), index("classes_owner_idx").on(t.ownerId)],

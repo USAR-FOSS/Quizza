@@ -35,6 +35,8 @@ export function Host({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [showQR, setShowQR] = useState(false);
   const [copied, setCopied] = useState(false);
+  // The view meant for the wall: no moderation queue and no remove buttons.
+  const [projector, setProjector] = useState(false);
 
   const sound = useSound("host");
 
@@ -108,6 +110,36 @@ export function Host({ code }: { code: string }) {
     }
   }
 
+  function toggleProjector() {
+    // Full screen can be refused (iframes, some browsers); the view still applies.
+    if (projector && document.fullscreenElement) void document.exitFullscreen();
+    if (!projector) void document.documentElement.requestFullscreen?.().catch(() => {});
+    setProjector(!projector);
+  }
+
+  // Presenter clickers send PageDown; the keys only drive the room in projector view.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (!projector || (e.target as HTMLElement).closest("input, textarea, dialog")) return;
+    if (e.key === "Escape") return setProjector(false);
+    if (busy || !snap) return;
+    const primary = ({ lobby: "start", question: "stop_timer", reveal: "next" } as const)[snap.phase as "lobby"];
+    if ((e.key === "PageDown" || e.key === "ArrowRight") && primary && (snap.phase !== "lobby" || snap.participantCount > 0)) {
+      e.preventDefault();
+      void control(primary);
+    }
+    if (e.key === "p" && snap.phase === "question") void control(snap.question?.pausedRemainingSec != null ? "resume" : "pause");
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => onKey(e);
+    const left = () => !document.fullscreenElement && setProjector(false);
+    document.addEventListener("keydown", key);
+    document.addEventListener("fullscreenchange", left);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("fullscreenchange", left);
+    };
+  }, []);
+
   if (ready && !hostToken) {
     return (
       <Shell>
@@ -180,8 +212,10 @@ export function Host({ code }: { code: string }) {
           <SoundToggle sound={sound} />
           <button
             type="button"
-            onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())}
-            aria-label="Projector full screen"
+            onClick={toggleProjector}
+            aria-label="Projector view"
+            aria-pressed={projector}
+            title="Projector view. PageDown or right arrow advances, P pauses, Escape leaves."
             className="hidden size-11 items-center justify-center rounded-xl border-2 border-edge bg-paper text-ink shadow-pop sm:flex"
           >
             <Maximize2 className="size-5" />
@@ -257,7 +291,7 @@ export function Host({ code }: { code: string }) {
               snap={snap}
               say={say}
               onStart={() => control("start")}
-              onKick={handleKick}
+              onKick={projector ? undefined : handleKick}
               onOpenQR={() => setShowQR(true)}
               copied={copied}
               onCopy={copyJoinUrl}
@@ -266,8 +300,8 @@ export function Host({ code }: { code: string }) {
 
           {snap.phase === "question" && q && (
             <motion.div key={`q-${q.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-1 flex-col">
-              <div className="flex items-start justify-between gap-6">
-                <h1 className="headline text-[clamp(2.25rem,5vw,4.5rem)]">{q.prompt}</h1>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                <h1 className="headline min-w-0 wrap-anywhere text-[clamp(2.25rem,5vw,4.5rem)]">{q.prompt}</h1>
                 <p className="headline shrink-0 text-right text-5xl tabular-nums sm:text-7xl">
                   {snap.answeredCount}
                   <span className="text-ink-soft">/{snap.participantCount}</span>
@@ -389,7 +423,7 @@ export function Host({ code }: { code: string }) {
                   {isLast ? "Finish" : "Next question"}
                 </button>
               </div>
-              <MiniBoard snap={snap} onKick={handleKick} />
+              <MiniBoard snap={snap} onKick={projector ? undefined : handleKick} />
             </motion.div>
           )}
 
@@ -416,7 +450,7 @@ export function Host({ code }: { code: string }) {
                   View full results & export
                 </Link>
               </div>
-              {!snap.quiz.polling && <MiniBoard snap={snap} rest onKick={handleKick} />}
+              {!snap.quiz.polling && <MiniBoard snap={snap} rest onKick={projector ? undefined : handleKick} />}
             </motion.div>
           )}
         </AnimatePresence>
@@ -430,7 +464,7 @@ export function Host({ code }: { code: string }) {
               </li>
             ))}
         </ul>
-        {hostToken && <div className="mt-10"><AudienceQna code={code} hostToken={hostToken} /></div>}
+        {hostToken && !projector && <div className="mt-10"><AudienceQna code={code} hostToken={hostToken} /></div>}
       </main>
     </RoomTheme>
   );
@@ -518,7 +552,7 @@ function Lobby({
           className="min-h-56 flex-1"
           label={`${snap.participantCount} players on stage`}
           scene={{ mode: "crowd", players: snap.onlineParticipants.map(person).map(say) }}
-          onKick={(id, name) => onKick?.(id, name)}
+          onKick={onKick}
         />
       )}
       <button

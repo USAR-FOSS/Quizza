@@ -240,6 +240,11 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     await classes.setLearner(room1.id, extra.id, 50);
     signedIn.user = outsider;
     await expect(classes.joinClass(room1.joinCode)).resolves.toHaveProperty("error");
+    const code = async () => (await db.select().from(s.classes).where(eq(s.classes.id, room1.id)))[0];
+    const fresh = await code();
+    expect(fresh.codeExpiresAt!.getTime()).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+    await db.update(s.classes).set({ codeExpiresAt: new Date(Date.now() - 1) }).where(eq(s.classes.id, room1.id));
+    await expect(classes.joinClass(fresh.joinCode)).resolves.toHaveProperty("error", expect.stringContaining("expired"));
 
     const room = await seed({ mode: "scheduled", classId: room1.id, dueAt: new Date(Date.now() - 1000), closesAt: new Date(Date.now() + 60_000) });
     await db.update(s.questions).set({ type: "open_text" }).where(eq(s.questions.quizId, room.quiz.id));
@@ -256,6 +261,11 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     await submitAnswer(room.code, { questionId: room.qs[0].id, clientToken: tokens[0], textValue: "a", viewToken: view.viewToken });
     signedIn.user = extra;
     expect((await listQuestions(room.code, tokens[1])).questions[0].timeLimitSec).toBe(30);
+    // a change of policy does not touch an attempt already running
+    signedIn.user = await me(ownerId);
+    await classes.setLearner(room1.id, extra.id, 100);
+    signedIn.user = extra;
+    expect((await listQuestions(room.code, tokens[1])).questions[0].timeLimitSec).toBe(30);
 
     const csv = await gradebookCsv(ownerId, room1.id, false);
     expect(csv.split("\n")[0]).toContain(`learner_id,learner,T (`);
@@ -269,6 +279,29 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     await expect(submitAnswer(room.code, { questionId: room.qs[1].id, clientToken: tokens[0], textValue: "b" }))
       .rejects.toMatchObject({ code: "session_not_open" });
     signedIn.user = null;
+  });
+
+  it("is on time at the due instant, late one millisecond after, closed after the close instant", async () => {
+    const { joinSession, issueViewToken, submitAnswer, listQuestions } = await import("@/lib/sessions");
+    const now = Date.now() + 1000;
+    const room = await seed({ mode: "scheduled", dueAt: new Date(now), closesAt: new Date(now + 1000) });
+    await db.update(s.questions).set({ type: "open_text" }).where(eq(s.questions.quizId, room.quiz.id));
+    const { clientToken } = await joinSession(room.code, { nickname: "D" }, { userId: null, deviceId: "due" });
+    await listQuestions(room.code, clientToken);
+    const tokens = await Promise.all(room.qs.slice(0, 3).map((q) => issueViewToken(room.code, q.id, clientToken)));
+    const submit = (i: number) => submitAnswer(room.code, { questionId: room.qs[i].id, clientToken, textValue: "a", viewToken: tokens[i].viewToken });
+    vi.useFakeTimers({ now, toFake: ["Date"] });
+    try {
+      await submit(0);
+      vi.setSystemTime(now + 1);
+      await submit(1);
+      vi.setSystemTime(now + 1001);
+      await expect(submit(2)).rejects.toMatchObject({ code: "session_not_open" });
+    } finally {
+      vi.useRealTimers();
+    }
+    const rows = await db.select().from(s.answers).where(eq(s.answers.sessionId, room.session.id));
+    expect(Object.fromEntries(rows.map((r) => [r.questionId, r.late]))).toEqual({ [room.qs[0].id]: false, [room.qs[1].id]: true });
   });
 
   it("releases explanations only when the answer policy does", async () => {

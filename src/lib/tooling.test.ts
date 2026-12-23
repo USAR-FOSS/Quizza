@@ -1,4 +1,6 @@
 import { spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -65,4 +67,31 @@ it("keeps query values out of logs and replaces a bad correlation id", async () 
     (await route(new NextRequest("http://q.test", { headers: { "x-request-id": given } }), undefined)).headers.get("x-request-id");
   expect(await id("proxy-id-123")).toBe("proxy-id-123");
   expect(await id("x".repeat(200))).toMatch(/^[0-9a-f-]{36}$/);
+});
+
+it("LTI proof of concept: gradebook cells reach a platform's line item", async () => {
+  const { toScore, postScore } = await import("../../scripts/poc/lti-score.mjs");
+  const got: { url?: string; type?: string; body: unknown }[] = [];
+  const platform = createServer((req, res) => {
+    let body = "";
+    req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      got.push({ url: req.url, type: req.headers["content-type"], body: JSON.parse(body) });
+      res.writeHead(req.headers.authorization === "Bearer t" ? 200 : 401).end();
+    });
+  });
+  await new Promise<void>((done) => platform.listen(0, "127.0.0.1", done));
+  const item = `http://127.0.0.1:${(platform.address() as AddressInfo).port}/lineitems/1`;
+  try {
+    expect(toScore("u", "", 300)).toBeNull();
+    await postScore(item, "t", toScore("u", "80 (incomplete, ungraded, late)", 300, "2026-01-01T00:00:00.000Z")!);
+    expect(got[0]).toEqual({
+      url: "/lineitems/1/scores",
+      type: "application/vnd.ims.lis.v1.score+json",
+      body: { userId: "u", scoreGiven: 80, scoreMaximum: 300, activityProgress: "InProgress", gradingProgress: "PendingManual", timestamp: "2026-01-01T00:00:00.000Z" },
+    });
+    await expect(postScore(item, "wrong", toScore("u", "300", 300)!)).rejects.toThrow("401");
+  } finally {
+    platform.close();
+  }
 });

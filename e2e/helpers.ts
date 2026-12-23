@@ -55,13 +55,13 @@ export const WATER = [
 ] as const;
 
 /** Through the same import box a host uses. */
-export async function importQuiz(page: Page, title = "Water basics") {
+export async function importQuiz(page: Page, title = "Water basics", custom?: object[]) {
   const file = {
     schemaVersion: "1.0.0",
     exportedAt: new Date().toISOString(),
     quiz: {
     title,
-    questions: WATER.map(([prompt, options], position) => ({
+    questions: custom ?? WATER.map(([prompt, options], position) => ({
       position,
       type: "multiple_choice",
       prompt,
@@ -94,6 +94,16 @@ export async function join(page: Page, code: string, name: string) {
   await page.getByPlaceholder("Your nickname").fill(name);
   await page.getByRole("button", { name: "Join the room" }).click();
   await expect(page.getByText("Waiting for host")).toBeVisible();
+}
+
+/** A player with no browser, for filling a room. */
+export async function apiJoin(page: Page, code: string, nickname: string, n: number) {
+  const res = await page.request.post(`/api/v1/sessions/${code}/participants`, {
+    data: { nickname },
+    headers: { "x-forwarded-for": `10.200.${n >> 8}.${n & 255}`, cookie: "" },
+  });
+  expect(res.status()).toBe(201);
+  return (await res.json()) as { id: string; clientToken: string };
 }
 
 export const hasWebGL = (page: Page) => page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2")));

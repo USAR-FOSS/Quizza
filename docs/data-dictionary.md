@@ -218,6 +218,8 @@ Indexes: `answers_question_idx (question_id)`, `answers_session_idx (session_id)
 unique `answers_unique_response (question_id, participant_id)` enforcing one
 answer per participant per question.
 
+`classes.code_expires_at` (timestamptz, null) is when the join code stops working.
+
 ## JSONB sub-schemas
 
 These are validated in the application (zod and TypeScript in

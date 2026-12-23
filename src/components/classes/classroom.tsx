@@ -76,12 +76,13 @@ export function LearnerRow({ classId, learner }: { classId: string; learner: { i
 }
 
 /** The code to read out, and a way to retire it when it has travelled too far. */
-export function ClassCode({ classId, code }: { classId: string; code: string }) {
+export function ClassCode({ classId, code, expires }: { classId: string; code: string; expires: string | null }) {
   const [pending, start] = useTransition();
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
       <span>Learners join with the code</span>
       <code className="rounded-xl border-2 border-ink bg-lime px-3 py-1 font-mono font-bold">{code}</code>
+      {expires && <span className="text-sm text-ink-soft">until <LocalTime iso={expires} /></span>}
       <button type="button" disabled={pending} className="text-sm font-semibold underline underline-offset-4"
         onClick={() => { if (window.confirm("Replace the code? The old one stops working. People already in the class stay.")) start(() => rotateClassCode(classId)); }}>
         Replace code

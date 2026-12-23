@@ -95,7 +95,12 @@ export function Player({ code }: { code: string }) {
             setPhase("done");
           } else await loadQuestions(identity.clientToken);
         } else {
-          setPhase("join");
+          // Say so before asking for a name. The server still decides who may join.
+          const now = Date.now();
+          const outside = s.status === "ended"
+            || (s.opensAt && now < Date.parse(s.opensAt))
+            || (s.closesAt && now > Date.parse(s.closesAt));
+          setPhase(outside ? "closed" : "join");
         }
       } catch (err) {
         if (!alive) return;

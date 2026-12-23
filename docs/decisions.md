@@ -417,5 +417,7 @@ Sample contracts. CSV: `learner_id,learner,email,<title (date) [session id]>`. L
 "gradingProgress": "FullyGraded" }`. Permissions: only the class owner links a course; grades go
 only for learners enrolled in both. Retention: keep the mapping while the class exists.
 
-No proof of concept yet, so no adapter is committed.
+Proof of concept: `scripts/poc/lti-score.mjs` turns a gradebook cell into an AGS score and posts it to
+a line item; `src/lib/tooling.test.ts` runs it against a stub platform. Registration, OAuth and a real
+platform are untried, and no adapter is committed until a maintainer accepts this.
 \n

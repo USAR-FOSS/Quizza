@@ -28,6 +28,8 @@ import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { WordCloud } from "@/components/ui/word-cloud";
 import { Dialog } from "@/components/ui/dialog";
 
+const PER_PAGE = 25;
+
 export function ResultsView({ code }: { code: string }) {
   const [results, setResults] = useState<Results | null>(null);
   const [status, setStatus] = useState<"loading" | "ok" | "notfound" | "error">(
@@ -37,6 +39,7 @@ export function ResultsView({ code }: { code: string }) {
   const [hostToken, setHostToken] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [page, setPage] = useState(0);
   const [selectedParticipantId, setSelectedParticipantId] = useState<string | null>(null);
   const [scorecard, setScorecard] = useState<ParticipantReview | null>(null);
   const [scorecardLoading, setScorecardLoading] = useState(false);
@@ -180,7 +183,7 @@ export function ResultsView({ code }: { code: string }) {
       </div>
 
       <div className="page-enter flex-1">
-      <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-12 sm:px-8">
+      <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-12 wrap-anywhere sm:px-8">
         {error && (
           <p
             role="alert"
@@ -277,7 +280,7 @@ export function ResultsView({ code }: { code: string }) {
                 </div>
               ) : (
                 <div className="mt-2 space-y-2">
-                  {results.leaderboard.map((e) => (
+                  {results.leaderboard.slice(page * PER_PAGE, (page + 1) * PER_PAGE).map((e) => (
                     <button
                       key={e.participantId}
                       type="button"
@@ -305,6 +308,13 @@ export function ResultsView({ code }: { code: string }) {
                   ))}
                 </div>
               )}
+              {results.leaderboard.length > PER_PAGE && (
+                <nav aria-label="Leaderboard pages" className="mt-3 flex items-center justify-between gap-3 text-sm font-bold">
+                  <Button variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
+                  <span role="status">Page {page + 1} of {Math.ceil(results.leaderboard.length / PER_PAGE)}</span>
+                  <Button variant="outline" disabled={(page + 1) * PER_PAGE >= results.leaderboard.length} onClick={() => setPage(page + 1)}>Next</Button>
+                </nav>
+              )}
             </section>
 
             {/* per-question stats */}
@@ -315,7 +325,7 @@ export function ResultsView({ code }: { code: string }) {
                   className="panel"
                 >
                   <div className="flex items-baseline justify-between gap-3">
-                    <h3 className="font-display text-lg font-bold text-ink">
+                    <h3 className="min-w-0 font-display text-lg font-bold text-ink">
                       {i + 1}. {q.prompt || "Untitled question"}
                     </h3>
                     <span className="shrink-0 text-sm font-bold text-ink-soft">
@@ -445,7 +455,7 @@ export function ResultsView({ code }: { code: string }) {
                           size="md"
                         />
                         <div>
-                          <h3 className="font-display text-lg font-bold text-ink">
+                          <h3 className="min-w-0 font-display text-lg font-bold text-ink">
                             {scorecard.participant.nickname}
                           </h3>
                           {scorecard.participant.teamName && (

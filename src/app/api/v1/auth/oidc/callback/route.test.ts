@@ -96,4 +96,13 @@ describe("OIDC account identity", () => {
     expect((await GET(request())).headers.get("location")).toContain("linked=1");
     expect(mocks.update).toHaveBeenCalledWith({ subject: claims.sub });
   });
+
+  it("refuses to link on a stale sign-in at the provider", async () => {
+    mocks.cookie.mockImplementation((key: string) => ({ value: ({ oidc_state: "state", oidc_verifier: "v", oidc_nonce: "nonce", oidc_link: "me" } as Record<string, string>)[key] }));
+    mocks.current.mockResolvedValue({ id: "me", subject: null });
+    mocks.lookup.mockResolvedValue([]);
+    mocks.verify.mockResolvedValue({ payload: { ...claims, auth_time: Math.floor(Date.now() / 1000) - 3600 } });
+    expect((await GET(request())).headers.get("location")).toContain("oidc_link");
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
 });

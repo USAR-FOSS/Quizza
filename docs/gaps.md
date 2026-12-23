@@ -16,7 +16,7 @@ What the product does not do, or does with a catch. Features are described in th
 ## Accounts and classes
 
 - No account deletion, no organisation roles beyond `ADMIN_EMAILS`.
-- Class join codes do not expire. Replace the code to stop new joins.
+- Cover and icon uploads are not cropped; question pictures are.
 - Marks are visible as soon as they are saved. There are no draft grades and no revision history.
 
 ## Operations

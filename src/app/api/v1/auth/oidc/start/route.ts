@@ -45,7 +45,10 @@ export async function GET(req: NextRequest) {
   const auth = new URL(`${issuer}/auth`);
   auth.searchParams.set("response_type", "code");
   // Linking also asks the provider to prove the person is there now.
-  if (current) auth.searchParams.set("prompt", "login");
+  if (current) {
+    auth.searchParams.set("prompt", "login");
+    auth.searchParams.set("max_age", "600");
+  }
   auth.searchParams.set("client_id", clientId);
   auth.searchParams.set("redirect_uri", redirectUri);
   // "club" releases the member and role claims; harmless for non-members.

@@ -112,6 +112,16 @@ VALUES (
   NOW() - INTERVAL '1 hour',
   NOW() + INTERVAL '23 hours'
 ) ON CONFLICT (id) DO UPDATE SET status = 'active', opens_at = NOW() - INTERVAL '1 hour', closes_at = NOW() + INTERVAL '23 hours';
+
+-- 6. A participant who has already joined, for the token used below
+INSERT INTO participants (id, session_id, nickname, client_token, avatar_color)
+VALUES (
+  '55555555-5555-4555-8555-555555555555',
+  '44444444-4444-4444-8444-444444444444',
+  'Ada Lovelace',
+  'mock_client_token_fedcba9876543210',
+  'sky'
+) ON CONFLICT (id) DO NOTHING;
 ```
 
 ### Cleanup script
@@ -162,9 +172,7 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201" \
   "quiz": {
     "title": "API Cookbook Scheduled Demo",
     "coverIcon": "terminal",
-    "theme": "grape",
-    "coverImage": null,
-    "iconImage": null
+    "theme": "grape"
   }
 }
 ```
@@ -202,12 +210,14 @@ to submit answers and view progress.
 
 #### Request
 
+The fixture participant already exists. This adds a second one.
+
 ```bash
 curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/participants" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "nickname": "Ada Lovelace",
+    "nickname": "Grace Hopper",
     "avatarColor": "sky"
   }'
 ```
@@ -216,12 +226,12 @@ curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/participants" \
 
 ```json
 {
-  "id": "55555555-5555-4555-8555-555555555555",
-  "nickname": "Ada Lovelace",
+  "id": "66666666-6666-4666-8666-666666666666",
+  "nickname": "Grace Hopper",
   "teamName": null,
   "avatarColor": "sky",
   "avatarUrl": null,
-  "clientToken": "mock_client_token_fedcba9876543210"
+  "clientToken": "a-new-random-token"
 }
 ```
 
@@ -297,7 +307,7 @@ Scheduled sessions allow self-paced completion within an open window.
 #### Step 3A: List scheduled questions
 
 Lists the questions in the participant's order. Until the player has opened a question (step 3B)
-its entry is a stub with only `id`, `timeLimitSec`, `points` and `type`, so prompts cannot be
+its entry is a stub with only `id`, `position`, `timeLimitSec`, `points` and `type`, so prompts cannot be
 read ahead of their timers. `isCorrect` is never sent.
 
 ```bash
@@ -315,7 +325,7 @@ Before the first view:
   "answered": [],
   "usedPowerups": [],
   "questions": [
-    { "id": "22222222-2222-4222-8222-222222222222", "timeLimitSec": 30, "points": 1000, "type": "multiple_choice" }
+    { "id": "22222222-2222-4222-8222-222222222222", "position": 0, "timeLimitSec": 30, "points": 1000, "type": "multiple_choice" }
   ]
 }
 ```
@@ -421,7 +431,7 @@ curl -s -X POST "http://localhost:3000/api/v1/sessions/948201/answers" \
     "questionId": "22222222-2222-4222-8222-222222222222",
     "clientToken": "mock_client_token_fedcba9876543210",
     "optionId": "33333333-3333-4333-8333-333333333331",
-    "viewToken": "mock_view_token_eyJzZXNzaW9uSWQiOiI0NDQ0NDQ0NC00NDQ0LTQ0NDQtODQ0NC00NDQ0NDQ0NDQ0NDQifQ.mock_signature"
+    "viewToken": "PASTE_THE_VIEW_TOKEN_FROM_STEP_3B"
   }'
 ```
 
@@ -542,6 +552,8 @@ curl -s -X GET "http://localhost:3000/api/v1/sessions/948201/results" \
     {
       "questionId": "22222222-2222-4222-8222-222222222222",
       "prompt": "Which header passes the participant credential?",
+      "accepted": [],
+      "explanation": null,
       "mediaUrl": null,
       "type": "multiple_choice",
       "responses": 1,
