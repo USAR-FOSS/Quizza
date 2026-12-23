@@ -444,6 +444,48 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     expect(await left()).not.toContain(orphan);
   });
 
+  it("Postgres reveal jobs: late, early, stale, crashed and concurrent", async () => {
+    vi.stubEnv("REVEAL_SCHEDULER", "postgres");
+    const { scheduleReveal } = await import("@/lib/realtime/scheduler");
+    const { revealDue } = await import("@/lib/realtime/reveal-worker");
+    const running = async (secondsAgo: number) => {
+      const room = await seed({ questionStartedAt: new Date(Date.now() - secondsAgo * 1000) });
+      await db.update(s.sessions).set({ currentQuestionId: room.qs[0].id }).where(eq(s.sessions.id, room.session.id));
+      const job = { sessionId: room.session.id, questionId: room.qs[0].id, questionStartedAt: room.session.questionStartedAt!.toISOString() };
+      return { id: room.session.id, job };
+    };
+    const revealed = async (id: string) => (await db.select({ r: s.sessions.revealed }).from(s.sessions).where(eq(s.sessions.id, id)))[0].r;
+    const jobs = (id: string) => db.select().from(s.revealJobs).where(eq(s.revealJobs.sessionId, id));
+    const past = Date.now() - 1000;
+
+    const late = await running(500);
+    await expect(scheduleReveal(late.job, past)).resolves.toEqual({ mode: "postgres" });
+    await Promise.all([revealDue(), revealDue(), revealDue()]);
+    expect([await revealed(late.id), (await jobs(late.id)).length]).toEqual([true, 0]);
+
+    // The round was extended after this job was written.
+    const early = await running(0);
+    await scheduleReveal(early.job, past);
+    await revealDue();
+    expect(await revealed(early.id)).toBe(false);
+    expect((await jobs(early.id))[0].dueAt.getTime()).toBeGreaterThan(Date.now());
+
+    const stale = await running(500);
+    await scheduleReveal({ ...stale.job, questionStartedAt: new Date(0).toISOString() }, past);
+    await revealDue();
+    expect([await revealed(stale.id), (await jobs(stale.id)).length]).toEqual([false, 0]);
+
+    // Another worker claimed the job and died: nothing until its lease ends, then it is picked up.
+    const crashed = await running(500);
+    await scheduleReveal(crashed.job, Date.now() + 30_000);
+    await revealDue();
+    expect(await revealed(crashed.id)).toBe(false);
+    await db.update(s.revealJobs).set({ dueAt: new Date(past) }).where(eq(s.revealJobs.sessionId, crashed.id));
+    await revealDue();
+    expect([await revealed(crashed.id), (await jobs(crashed.id)).length]).toEqual([true, 0]);
+    vi.unstubAllEnvs();
+  });
+
   it("has the indexes its lookups need", async () => {
     const rows = await db.execute(sql`select indexname from pg_indexes where schemaname = 'public'`);
     expect(rows.map((r) => r.indexname)).toEqual(expect.arrayContaining([

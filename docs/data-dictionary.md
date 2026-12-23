@@ -220,6 +220,9 @@ answer per participant per question.
 
 `classes.code_expires_at` (timestamptz, null) is when the join code stops working.
 
+`reveal_jobs` holds one row per round deadline when `REVEAL_SCHEDULER=postgres`: the session (cascades),
+question, round start and `due_at`. Rows are deleted once handled (decision 0040).
+
 ## JSONB sub-schemas
 
 These are validated in the application (zod and TypeScript in

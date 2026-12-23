@@ -270,7 +270,7 @@ Status values: Accepted, Superseded, Proposed.
 `REVEAL_SCHEDULER=local` keeps deadlines in process timers instead of QStash. The deadline
 itself lives in Postgres, so after a restart the first reconnecting host or player settles an
 overdue round and re-arms the timer. Use it only with exactly one app process. With more than
-one instance, keep QStash: its callback is signed and idempotent and survives any instance.
+one instance, use QStash, whose callback is signed and idempotent, or `postgres` (0040).
 
 ## 0023 - Forwarded headers and limits
 
@@ -371,7 +371,10 @@ settled by a conditional update under the session lock. Extend and reveal wait f
 A removed player loses their answers and cannot rejoin that run with the same account or device.
 Anonymous players who clear cookies can return; use signed-in entry where that matters.
 
-## 0040 - Reveal scheduling for one self-hosted process (RFC, not accepted)
+## 0040 - Reveal scheduling in Postgres for self-hosting
+
+Status: accepted by the maintainer on 2026-12-24 and implemented as `REVEAL_SCHEDULER=postgres`. QStash stays
+the choice for serverless hosting, where nothing keeps running to poll.
 
 | | Postgres worker | Redis queue | QStash (today) | Local timer (today) |
 | --- | --- | --- | --- | --- |
@@ -381,7 +384,7 @@ Anonymous players who clear cookies can return; use signed-in entry where that m
 
 Shared contract: a job is (session, question, start time, due time). Delivery is at least once.
 Settlement is the only writer and ignores a job whose start time no longer matches, so duplicates
-and stale jobs are harmless. Recommendation: a Postgres worker like the webhook queue (0035), with
+and stale jobs are harmless. Decision: a Postgres worker like the webhook queue (0035), with
 a 30 second lease, polled every 500 ms.
 
 | Failure | Behaviour |
@@ -391,8 +394,10 @@ a 30 second lease, polled every 500 ms.
 | Shutdown | stop claiming; leases expire on their own |
 | Clock skew | due time is compared with the database clock |
 
-Implementation waits for acceptance and needs restart, stale-job, concurrency and two-instance
-tests.
+Postgres won because the app already depends on it: Redis here may run without persistence, and a
+lost job would leave a room stuck. The local timer still runs beside the worker and usually reveals first; the
+worker covers restarts and rooms nobody is reading. Tested by `src/lib/backend.integration.test.ts` (stale,
+early, crashed and concurrent workers) and `scripts/integration/reveal-restart.mjs` (killed processes, then two).
 
 ## 0041 - Audience questions and voting
 
@@ -404,6 +409,10 @@ realtime notice or reconnect, so no event needs replaying. Retention follows the
 the quiz deletes the questions.
 
 ## 0042 - LMS comparison and data contract (extends 0026)
+
+Status: accepted by the maintainer on 2026-12-24. The gradebook CSV is the supported route. LTI is not built until a
+college asks for it and offers a platform to test on: it needs admin consent, per-platform keys and a
+real LMS, and teachers can already upload the CSV.
 
 | | CSV import | LTI 1.3 |
 | --- | --- | --- |
@@ -419,5 +428,5 @@ only for learners enrolled in both. Retention: keep the mapping while the class 
 
 Proof of concept: `scripts/poc/lti-score.mjs` turns a gradebook cell into an AGS score and posts it to
 a line item; `src/lib/tooling.test.ts` runs it against a stub platform. Registration, OAuth and a real
-platform are untried, and no adapter is committed until a maintainer accepts this.
+platform are untried, and it is not a supported adapter.
 \n

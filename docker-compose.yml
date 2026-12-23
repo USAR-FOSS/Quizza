@@ -52,6 +52,7 @@ services:
       REALTIME_DRIVER: redis
       AUTH_SECRET: ${AUTH_SECRET:?Set AUTH_SECRET in .env.local and pass --env-file .env.local}
       APP_URL: ${APP_URL:-http://localhost:3000}
+      REVEAL_SCHEDULER: ${REVEAL_SCHEDULER:-}
       QSTASH_TOKEN: ${QSTASH_TOKEN:-}
       QSTASH_CURRENT_SIGNING_KEY: ${QSTASH_CURRENT_SIGNING_KEY:-}
       QSTASH_NEXT_SIGNING_KEY: ${QSTASH_NEXT_SIGNING_KEY:-}

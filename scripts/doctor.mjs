@@ -55,8 +55,8 @@ if (driver === "redis") {
   redis = url("REDIS_URL", ["redis:", "rediss:"]);
 } else check(false, "REALTIME_DRIVER is memory: one process only", false);
 
-check(set("QSTASH_TOKEN") || env.REVEAL_SCHEDULER === "local",
-  "live reveals: QSTASH_TOKEN, or REVEAL_SCHEDULER=local with exactly one process", publicSite);
+check(set("QSTASH_TOKEN") || ["local", "postgres"].includes(env.REVEAL_SCHEDULER),
+  "live reveals: QSTASH_TOKEN, REVEAL_SCHEDULER=postgres, or REVEAL_SCHEDULER=local with exactly one process", publicSite);
 if (set("QSTASH_TOKEN"))
   check(set("QSTASH_CURRENT_SIGNING_KEY") && set("QSTASH_NEXT_SIGNING_KEY"), "QStash signing keys set");
 check(set("OIDC_CLIENT_ID") === set("OIDC_CLIENT_SECRET"), "OIDC client id and secret set together");

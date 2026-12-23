@@ -151,6 +151,11 @@ a `learner_id` column and session ids in its headings.
 
 New and replaced class codes work for 30 days. Existing codes keep working until replaced.
 
+## Postgres reveal scheduler (migration 0022)
+
+Adds the empty `reveal_jobs` table. Nothing changes unless `REVEAL_SCHEDULER=postgres` is set. Switch
+it while no live question is running.
+
 ## Validation
 
 The automated suite covers scoring, visibility policy, shuffle, signed tokens,

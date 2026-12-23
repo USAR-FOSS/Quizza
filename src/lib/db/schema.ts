@@ -454,6 +454,20 @@ export const webhookDeliveries = pgTable(
   (t) => [index("webhook_deliveries_due_idx").on(t.nextAttemptAt)],
 );
 
+/* one row per round deadline, used when REVEAL_SCHEDULER=postgres */
+export const revealJobs = pgTable(
+  "reveal_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    questionId: uuid("question_id").notNull(),
+    questionStartedAt: timestamp("question_started_at", { withTimezone: true }).notNull(),
+    // Claiming moves this forward by the lease, so a job whose worker died comes due again.
+    dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("reveal_jobs_due_idx").on(t.dueAt)],
+);
+
 /* a teacher's private group of learners */
 export const classes = pgTable(
   "classes",
