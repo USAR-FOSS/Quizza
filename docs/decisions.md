@@ -337,3 +337,12 @@ installed `motion` library; no second animation library.
 ## 0032 - Load test in plain Node
 
 `scripts/load/node-load.mjs` needs nothing installed; the k6 harness stays for CI-like use.
+
+## 0033 - Every player is one instanced character
+Body, fold, feet, hands, faces and hats are each one instanced mesh, so 1,000 players cost the same handful of draw calls as two. Layout is a pure function (`src/lib/stage-layout.ts`) and the camera frames whatever box it returns. Name tags are DOM and stop above 36 players, where they would overlap anyway.
+
+## 0034 - The wall learns who picked what, polls stay anonymous
+The host snapshot carries each player's pick so the right character can walk to the right platform. For polls it carries counts only. Reactions are four fixed words, rate limited, never stored.
+
+## 0035 - Webhook retries live in Postgres
+One row per pending delivery, claimed with `for update skip locked` and a lease, swept every 15 seconds by each process. It survives restarts and needs no queue service. A receiver can see an event twice after a crash; events carry an id for that.

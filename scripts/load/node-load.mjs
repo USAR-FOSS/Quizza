@@ -3,12 +3,13 @@
 // Start the server with TRUSTED_PROXY_HOPS=1 so each simulated player has its own address,
 // as real players do (otherwise the per-address limits answer 429).
 import http from "node:http";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { seedRoom } from "../lib/seed-room.mjs";
 
 const base = new URL(process.env.BASE_URL ?? "http://127.0.0.1:3100");
 const players = Number(process.env.PLAYERS ?? 50);
 const rooms = Number(process.env.ROOMS ?? 1);
+const offset = Number(process.env.ROOM_OFFSET ?? 0); // lets several generator processes share a test
 const rounds = Number(process.env.ROUNDS ?? 3);
 const pid = process.env.SERVER_PID;
 const agent = new http.Agent({ keepAlive: true, maxSockets: 256 });
@@ -101,7 +102,7 @@ async function runRoom(r) {
     if (state.seen.size === state.total) waiters.shift()?.();
   };
 
-  const ids = Array.from({ length: players }, (_, i) => r * 100_000 + i + 1);
+  const ids = Array.from({ length: players }, (_, i) => (r + offset) * 100_000 + i + 1);
   const joined = [];
   await pool(ids, 50, async (n) => {
     const t = performance.now();
@@ -110,7 +111,7 @@ async function runRoom(r) {
     if (res.status !== 201) return fail(`join ${res.status}`);
     joined.push({ n, token: JSON.parse(res.text).clientToken });
   });
-  const streams = [await listen(`${path}/stream?host=${room.hostToken}`, r * 100_000, () => {})];
+  const streams = [await listen(`${path}/stream?host=${room.hostToken}`, (r + offset) * 100_000, () => {})];
   await pool(joined, 100, async (p) => streams.push(await listen(`${path}/stream?player=${p.token}`, p.n, onPhase(p.n))));
   state.total = joined.length;
 
@@ -170,6 +171,7 @@ const pct = (list, p) => {
   const s = [...list].sort((a, b) => a - b);
   return s.length ? Math.round(s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))]) : null;
 };
+if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ metrics, errors, bytes }));
 console.log(JSON.stringify({
   rooms, playersPerRoom: players, rounds,
   seconds: Math.round((performance.now() - began) / 1000),

@@ -32,3 +32,23 @@ One 1,000-player room works with every request under half a second. Ten such roo
 process do not: nothing is lost, but answers queue for tens of seconds. Run more instances behind
 a load balancer (they share state through Redis and Postgres) for more than one large room.
 The lobby is the other large cost: each arrival is announced to every phone already there.
+
+## Several instances behind a load balancer (2026-12-23)
+
+`scripts/load/cluster.sh INSTANCES ROOMS PLAYERS` starts that many app processes behind nginx, sharing Postgres and Redis, with one load generator per room. Same 16-thread machine, which also ran the database, the generators and unrelated work. Two rounds; every player answers within five seconds. Milliseconds, p50/p95/p99, three runs each. No request errors in any run.
+
+"Before" and "after" are one build without and with shared reads (`src/lib/shared-read.ts`: the session, question, settings and stream snapshot reads that a whole room asks for at once).
+
+| Instances, rooms x 1,000 | Build | Answer, runs 1 / 2 / 3 | Question on screen, runs 1 / 2 / 3 |
+| --- | --- | --- | --- |
+| 1, 5 | before | 5854/14060/14922, 4625/7795/8613, 4409/5942/6140 | 2026/9796/9802, 2713/9134/9137, 786/2016/2019 |
+| 1, 5 | after | 5109/9331/9516, 1902/3125/3486, 5144/9479/9634 | 1999/7373/7378, 228/4597/4602, 278/4268/4270 |
+| 4, 5 | after | 56/152/185, 44/89/123, 141/265/315 | 103/202/211, 73/143/149, 75/132/139 |
+| 4, 10 | after | 1324/1777/1901, 1184/1625/1731, 1868/2495/2642 | 430/4082/4121, 141/2982/2997, 395/2556/2569 |
+
+What this shows:
+
+- One Node process is the limit at 5,000 players: one core does socket writes, streams and request handling. A CPU profile had no single hot function.
+- Shared reads alone did not clearly help on one process. The spread between runs is as large as the difference.
+- Four processes answer 5,000 players with p95 under 300 ms in all three runs. Scaling out is the fix.
+- Four processes at 10,000 players do not meet one second. One further run sampled CPU at its peak: app processes about 4.7 cores, Postgres about 3.2, nginx and its Docker path about 1.2, plus the load generators and about 2 cores of unrelated browsers. The machine was close to full, so this run cannot say where the software's own limit is. A test from separate load machines is still needed.

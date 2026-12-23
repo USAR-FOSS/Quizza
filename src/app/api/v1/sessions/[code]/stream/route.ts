@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { buildSnapshots } from "@/lib/realtime/snapshot";
+import { sharedRead } from "@/lib/shared-read";
 import { subscribe } from "@/lib/realtime/bus";
 import { resolveSession, getParticipantByToken } from "@/lib/sessions";
 import { onRedisSubscriberReconnect, usesRedisRealtime } from "@/lib/redis/client";
@@ -135,7 +136,8 @@ export async function GET(req: NextRequest, { params }: Ctx) {
         return;
       }
       try {
-        const snap = await buildSnapshots(session.id);
+        // A room arriving at once would otherwise rebuild the same state once per phone.
+        const snap = await sharedRead(`snapshot:${session.id}`, () => buildSnapshots(session.id));
         if (closed) return;
         const firstState = (newerState ?? (role === "host" ? snap.host : snap.player)) as typeof snap.player;
         playerPhase = firstState.phase;

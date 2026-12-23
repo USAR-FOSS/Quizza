@@ -27,6 +27,7 @@ import { NameTag, TAG_LIMIT, Still } from "./still";
 type Body = { x: number; y: number; z: number; vy: number; wait: number; born: number };
 const HATS = ["#ffc23d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
 const CONFETTI = 260;
+const WHITE = new Color(0xffffff);
 
 /** The room as a lit stage: one character per player, platforms for answers and places. */
 export default function Stage3D({
@@ -247,7 +248,7 @@ export default function Stage3D({
         cast.body.setMatrixAt(n, dummy.matrix);
         cast.body.setColorAt(n, color.set(a.color));
         cast.fold.setMatrixAt(n, dummy.matrix);
-        cast.fold.setColorAt(n, color.set(a.color).lerp(new Color(0xffffff), 0.65));
+        cast.fold.setColorAt(n, color.set(a.color).lerp(WHITE, 0.65));
 
         const mood = winner ? 4 : lost ? 5 : a.variant % 4;
         const attach = (mesh: InstancedMesh, i: number, x: number, y: number, z: number, roll = 0) => {
