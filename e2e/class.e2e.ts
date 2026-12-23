@@ -36,7 +36,7 @@ test("class: create, join, assign, play in your own time", async ({ browser }) =
   await both(learner, "scheduled-start");
   await learner.getByPlaceholder("Your nickname").fill("Meena");
   await learner.getByRole("button", { name: "Get started" }).click();
-  await learner.getByRole("button", { name: "Start" }).click();
+  await learner.getByRole("button", { name: "Start", exact: true }).click();
   await learner.getByRole("button", { name: /100 C/ }).click();
   await learner.waitForTimeout(800);
   await both(learner, "scheduled-question");
