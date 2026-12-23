@@ -83,7 +83,7 @@ export function AuthForm({
             onClick={() => setMode(m)}
             className={cn(
               "flex-1 rounded-xl py-2 font-display text-sm font-bold transition-colors",
-              mode === m ? "bg-grape text-white" : "text-ink-soft",
+              mode === m ? "bg-grape text-paper" : "text-ink-soft",
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -150,7 +150,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {pending
             ? "Please wait"

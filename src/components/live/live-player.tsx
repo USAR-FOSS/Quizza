@@ -134,7 +134,7 @@ export function LivePlayer({ code }: { code: string }) {
           </p>
           <Link
             href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+            className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <LogIn className="size-5" />
             Sign in
@@ -583,7 +583,7 @@ function QuestionLive({
               <button
                 type="submit"
                 disabled={!text.trim()}
-                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop disabled:opacity-50"
+                className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop disabled:opacity-50"
               >
                 Lock in my answer
               </button>
@@ -594,7 +594,7 @@ function QuestionLive({
               <button
                 disabled={!selection || remaining <= 0}
                 onClick={() => selection && lock(selection)}
-                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink font-display text-lg font-bold text-white shadow-pop disabled:opacity-40"
+                className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-ink font-display text-lg font-bold text-paper shadow-pop disabled:opacity-40"
               >
                 <Check className="size-5" />
                 Lock in my answer
@@ -919,7 +919,7 @@ function JoinForm({
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop disabled:opacity-50"
       >
         {busy ? "Making room for you…" : "I’m in — join the room"}
       </button>

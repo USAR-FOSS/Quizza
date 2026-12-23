@@ -184,7 +184,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                     </Link>
                     <Link
                       href={`/present/${q.id}`}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-grape py-2.5 text-sm font-bold text-white hover:bg-grape-dark"
+                      className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-grape py-2.5 text-sm font-bold text-paper hover:bg-grape-dark"
                     >
                       <Play className="size-4" />
                       Launch

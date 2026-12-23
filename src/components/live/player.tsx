@@ -311,7 +311,7 @@ export function Player({ code }: { code: string }) {
             >
               <button
                 onClick={() => window.location.reload()}
-                className="mt-5 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-bold text-white shadow-pop"
+                className="mt-5 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-bold text-paper shadow-pop"
               >
                 Check the room again
               </button>
@@ -339,7 +339,7 @@ export function Player({ code }: { code: string }) {
               </p>
               <Link
                 href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
               >
                 <LogIn className="size-5" />
                 Sign in
@@ -575,7 +575,7 @@ function JoinCard({
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session?.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {busy ? "Getting you ready…" : "Get started"}
       </button>
@@ -620,7 +620,7 @@ function Intro({
       <PowerupIntro types={powerupTypes} uses={powerupUses} />
       <button
         onClick={onStart}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         Start
       </button>
@@ -819,7 +819,7 @@ function QuestionView({
             <button
               type="submit"
               disabled={!text.trim()}
-              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
             >
               Submit
             </button>
@@ -880,7 +880,7 @@ function Feedback({
       )}
       <button
         onClick={onNext}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
       >
         {last ? "See results" : "Next question"}
       </button>

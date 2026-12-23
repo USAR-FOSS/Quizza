@@ -30,9 +30,9 @@ export function Avatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ink font-display font-extrabold text-white",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ink font-display font-extrabold text-[#16130f]",
         COLOR_BG[(color as OptionColor) ?? "grape"] ?? "bg-grape",
-        COLOR_TEXT[color as OptionColor] ?? "text-white",
+        COLOR_TEXT[color as OptionColor] ?? "text-[#16130f]",
         sizes[size],
         className,
       )}

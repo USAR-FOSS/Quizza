@@ -161,7 +161,7 @@ export function Launch({
         <button
           onClick={create}
           disabled={busy || noQuestions}
-          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 flex-1 items-center justify-center rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {busy
             ? "Opening…"
@@ -196,7 +196,7 @@ function ModeCard({
         active ? "border-ink bg-white shadow-pop" : "border-ink/20 bg-paper-2",
       )}
     >
-      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-white">
+      <span className="flex size-10 items-center justify-center rounded-xl border-2 border-ink bg-grape text-paper">
         {icon}
       </span>
       <span className="mt-2 block font-display font-bold text-ink">
@@ -332,7 +332,7 @@ function Created({
         </Link>
         <Link
           href={`/results/${session.code}`}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
         >
           <BarChart3 className="size-4" />
           Results

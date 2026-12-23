@@ -71,7 +71,7 @@ async function Inner() {
           </p>
           <Link
             href="/create"
-            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-3 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Plus className="size-4" />
             New quiz

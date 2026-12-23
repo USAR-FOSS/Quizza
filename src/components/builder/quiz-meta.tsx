@@ -81,10 +81,8 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
           aria-label="Change theme"
         >
           <span
-            className={cn(
-              "size-4 rounded-full border-2 border-ink",
-              activeTheme.swatch,
-            )}
+            className="size-4 rounded-full border-2 border-ink"
+              style={{ backgroundColor: activeTheme.swatch }}
           />
           <ChevronDown className="size-4 text-ink-soft" />
         </button>
@@ -105,10 +103,8 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
                   )}
                 >
                   <span
-                    className={cn(
-                      "size-4 rounded-full border-2 border-ink",
-                      t.swatch,
-                    )}
+                    className="size-4 rounded-full border-2 border-ink"
+              style={{ backgroundColor: t.swatch }}
                   />
                   {t.label}
                 </button>

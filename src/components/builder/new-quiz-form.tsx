@@ -104,7 +104,7 @@ export function NewQuizForm() {
                 className={cn(
                   "flex size-11 items-center justify-center rounded-xl border-2 transition-transform hover:-translate-y-0.5",
                   isSelected
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-transparent bg-paper-2",
                 )}
               >
@@ -140,15 +140,13 @@ export function NewQuizForm() {
                 className={cn(
                   "flex items-center gap-2 rounded-xl border-2 px-3 py-2 font-display text-sm font-bold transition-transform hover:-translate-y-0.5",
                   isSelected
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-transparent bg-paper-2 text-ink-soft",
                 )}
               >
                 <span
-                  className={cn(
-                    "size-4 rounded-full border-2 border-ink",
-                    t.swatch,
-                  )}
+                  className="size-4 rounded-full border-2 border-ink"
+              style={{ backgroundColor: t.swatch }}
                 />
                 {t.label}
               </button>
@@ -166,7 +164,7 @@ export function NewQuizForm() {
       <button
         type="submit"
         disabled={!title.trim() || pending}
-        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {pending ? "Creating" : "Start building"}
         {!pending && (

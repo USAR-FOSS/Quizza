@@ -12,7 +12,7 @@ const base =
   "disabled:opacity-50 disabled:pointer-events-none select-none";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-grape text-white shadow-pop hover:-translate-y-0.5",
+  primary: "bg-grape text-paper shadow-pop hover:-translate-y-0.5",
   coral: "bg-coral text-white shadow-pop hover:-translate-y-0.5",
   lime: "bg-lime text-ink shadow-pop hover:-translate-y-0.5",
   outline: "bg-paper text-ink shadow-pop hover:-translate-y-0.5",

@@ -194,7 +194,7 @@ export function Host({ code }: { code: string }) {
             <button
               type="button"
               onClick={copyJoinUrl}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-2.5 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-grape px-5 py-2.5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
             >
               {copied ? (
                 <>
@@ -298,7 +298,7 @@ export function Host({ code }: { code: string }) {
                   type="button"
                   onClick={() => control("stop_timer")}
                   disabled={busy}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-4 py-2 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-ink bg-grape px-4 py-2 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:opacity-50"
                 >
                   <FastForward className="size-4" />
                   <span>End timer now</span>
@@ -389,7 +389,7 @@ export function Host({ code }: { code: string }) {
 
               <button
                 onClick={() => control("next")}
-                className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+                className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
               >
                 <SkipForward className="size-5" />
                 {isLast ? "Finish" : "Next question"}
@@ -508,7 +508,7 @@ function Lobby({
       <button
         onClick={onStart}
         disabled={snap.participantCount === 0}
-        className="mt-8 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-8 font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mt-8 inline-flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape px-8 font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         <Play className="size-5 fill-current" />
         Start quiz

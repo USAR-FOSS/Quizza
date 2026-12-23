@@ -118,15 +118,13 @@ export function QuizAppearance({
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border-2 p-3 text-left text-sm font-bold",
                   theme === t.key
-                    ? "border-ink bg-white shadow-pop"
+                    ? "border-ink bg-paper shadow-pop"
                     : "border-ink/15",
                 )}
               >
                 <span
-                  className={cn(
-                    "size-7 rounded-full border-2 border-ink",
-                    t.swatch,
-                  )}
+                  className="size-7 rounded-full border-2 border-ink"
+              style={{ backgroundColor: t.swatch }}
                 />
                 {t.label}
               </button>
