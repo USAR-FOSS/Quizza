@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("jose", () => ({ createRemoteJWKSet: vi.fn(), jwtVerify: mocks.verify }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.cookie, delete: vi.fn() }) }));
-vi.mock("@/lib/auth", () => ({ oidcEnabled: () => true, createSessionCookie: mocks.session }));
+vi.mock("@/lib/auth", () => ({ oidcEnabled: () => true, createSessionCookie: mocks.session, sanitizeRedirectPath: (next: string | undefined, fallback: string) => next ?? fallback }));
 vi.mock("@/lib/db", () => ({
   db: {
     select: () => ({ from: () => ({ where: () => ({ limit: mocks.lookup }) }) }),
@@ -60,7 +60,7 @@ describe("OIDC account identity", () => {
     mocks.lookup.mockResolvedValue([{ id: "existing", subject: claims.sub }]);
     const response = await GET(request());
     expect(response.headers.get("location")).toBe("http://localhost:3000/dashboard");
-    expect(mocks.session).toHaveBeenCalledWith("existing");
+    expect(mocks.session).toHaveBeenCalledWith("existing", 1);
     expect(mocks.verify).toHaveBeenCalledWith("signed-token", undefined, {
       issuer: "https://identity.example.org", audience: "quizza", algorithms: ["RS256"],
     });
@@ -76,7 +76,7 @@ describe("OIDC account identity", () => {
   it("creates a new account for a new subject with an unused verified email", async () => {
     expect((await GET(request())).headers.get("location")).toBe("http://localhost:3000/dashboard");
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({ subject: claims.sub, email: claims.email }));
-    expect(mocks.session).toHaveBeenCalledWith("new-account");
+    expect(mocks.session).toHaveBeenCalledWith("new-account", 1);
   });
 
   it("rejects a mismatched nonce before account access", async () => {
