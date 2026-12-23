@@ -146,7 +146,18 @@ test("projector view hides moderation and takes the keyboard", async ({ browser 
   await host.keyboard.press("PageDown");
   await expect(host.getByRole("button", { name: "Next question" })).toBeVisible();
   await expect(host.getByRole("button", { name: /^Remove / })).toHaveCount(0);
+  await host.keyboard.press("Escape");
+  await expect(view).toHaveAttribute("aria-pressed", "false");
+
+  // A small projector, on a browser that refuses full screen: the view still works. Chromium also
+  // cannot resize a full screen window.
+  await host.evaluate(async () => {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    document.documentElement.requestFullscreen = () => Promise.reject(new Error("refused"));
+  });
   await host.setViewportSize({ width: 1024, height: 576 });
+  await view.press("Enter");
+  await expect(view).toHaveAttribute("aria-pressed", "true");
   await shot(host, "projector-reveal-1024");
   await host.keyboard.press("Escape");
   await expect(view).toHaveAttribute("aria-pressed", "false");
