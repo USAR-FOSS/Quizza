@@ -49,6 +49,7 @@ export interface PlayerSnapshot {
     title: string;
     theme: string;
     powerups?: boolean;
+    polling?: boolean;
     powerupUses?: number;
     powerupTypes?: import("@/lib/db/schema-types").Powerup[];
     coverImage?: string | null;

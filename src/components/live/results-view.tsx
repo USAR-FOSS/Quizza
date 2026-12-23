@@ -356,6 +356,22 @@ export function ResultsView({ code }: { code: string }) {
                     </div>
                   )}
 
+                  {(q.options.length > 0 || q.textValues.length > 0) && (
+                    <details className="mt-3 text-sm">
+                      <summary className="cursor-pointer font-semibold">Show as a table</summary>
+                      <table className="mt-2 w-full text-left">
+                        <caption className="sr-only">Responses to {q.prompt}</caption>
+                        <thead><tr><th scope="col">Answer</th>{q.options.length > 0 && <th scope="col">Responses</th>}</tr></thead>
+                        <tbody>
+                          {q.options.length > 0
+                            ? q.options.map((o) => (
+                                <tr key={o.optionId}><th scope="row" className="font-normal">{o.label}{o.isCorrect ? " (correct)" : ""}</th><td>{o.count}</td></tr>
+                              ))
+                            : q.textValues.map((t, j) => <tr key={j}><td>{t}</td></tr>)}
+                        </tbody>
+                      </table>
+                    </details>
+                  )}
                   {q.numberAverage !== null && (
                     <p className="mt-3 font-display text-ink">
                       Average:{" "}

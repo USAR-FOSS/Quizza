@@ -80,6 +80,8 @@ export type QuizSnapshot = {
 };
 
 export type QuizSettings = {
+  /** audience polling: hide scores and ranks */
+  polling?: boolean;
   teamSelection?: boolean;
   teamNames?: string[];
   teamSize?: 1 | 2 | 3 | 4;

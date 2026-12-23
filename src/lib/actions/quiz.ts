@@ -37,6 +37,7 @@ const createQuizSchema = z.object({
   title: z.string().trim().min(1).max(120),
   coverIcon: z.string().trim().min(1).max(32).default("shapes"),
   theme: z.string().trim().min(1).max(24).default("grape"),
+  polling: z.boolean().optional(),
 });
 
 /* ------------------------------------------------------------------ *
@@ -81,12 +82,15 @@ export async function createQuiz(input: z.input<typeof createQuizSchema>) {
       coverIcon: data.coverIcon,
       theme: data.theme,
       ownerId: user.id,
+      // Workshop preset: opinions, not competition. No scores, ranks or speed pressure.
+      ...(data.polling ? { settings: { polling: true, leaderboard: "never" as const, speedBonus: false, powerups: false } } : {}),
     })
     .returning({ id: quizzes.id });
   return quiz.id;
 }
 
 const quizSettingsSchema = z.object({
+  polling: z.boolean().optional(),
   teamSelection: z.boolean().optional(),
   teamNames: z.array(z.string().trim().min(1).max(MAX_TEAM_NAME_LENGTH)).max(MAX_TEAM_NAMES).transform(normalizeTeamNames).optional(),
   teamSize: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),

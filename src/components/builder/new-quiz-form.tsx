@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 export function NewQuizForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
+  const [polling, setPolling] = useState(false);
   const [icon, setIcon] = useState<string>(COVER_ICONS[0]);
   const [theme, setTheme] = useState<string>(THEMES[0].key);
   const [pending, start] = useTransition();
@@ -27,6 +28,7 @@ export function NewQuizForm() {
           title: title.trim(),
           coverIcon: icon,
           theme,
+          polling,
         });
         router.push(`/build/${id}`);
       } catch (err) {
@@ -155,6 +157,12 @@ export function NewQuizForm() {
         </div>
       </fieldset>
 
+      <label className="mt-6 flex items-start gap-3 font-semibold">
+        <input type="checkbox" className="mt-1 size-5" checked={polling} onChange={(e) => setPolling(e.target.checked)} />
+        <span>Audience poll
+          <span className="block text-sm font-normal text-ink-soft">For workshops: no scores, ranks or speed bonus.</span>
+        </span>
+      </label>
       <button
         type="submit"
         disabled={!title.trim() || pending}

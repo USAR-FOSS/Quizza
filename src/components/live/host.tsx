@@ -1,5 +1,6 @@
 "use client";
 
+import { AudienceQna } from "./qna";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
@@ -417,6 +418,7 @@ export function Host({ code }: { code: string }) {
             </motion.div>
           )}
         </AnimatePresence>
+        {hostToken && <div className="mt-10"><AudienceQna code={code} hostToken={hostToken} /></div>}
       </main>
     </RoomTheme>
   );

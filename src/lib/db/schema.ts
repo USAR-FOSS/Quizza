@@ -461,3 +461,26 @@ export const enrollments = pgTable(
   },
   (t) => [primaryKey({ columns: [t.classId, t.userId] })],
 );
+
+/* moderated audience questions for one room */
+export const audienceQuestions = pgTable(
+  "audience_questions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sessionId: uuid("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
+    participantId: uuid("participant_id").notNull().references(() => participants.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    status: text("status").$type<"pending" | "approved" | "answered" | "hidden">().notNull().default("pending"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("audience_questions_session_idx").on(t.sessionId, t.status)],
+);
+
+export const audienceVotes = pgTable(
+  "audience_votes",
+  {
+    questionId: uuid("question_id").notNull().references(() => audienceQuestions.id, { onDelete: "cascade" }),
+    participantId: uuid("participant_id").notNull().references(() => participants.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.questionId, t.participantId] })],
+);
