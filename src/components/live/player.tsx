@@ -320,7 +320,7 @@ export function Player({ code }: { code: string }) {
             >
               <button
                 onClick={() => window.location.reload()}
-                className="mt-5 rounded-xl border-2 border-edge bg-grape px-5 py-3 font-bold text-paper shadow-pop"
+                className="mt-5 rounded-xl border-2 border-edge bg-grape px-5 py-3 font-bold text-white shadow-pop"
               >
                 Check the room again
               </button>
@@ -335,7 +335,7 @@ export function Player({ code }: { code: string }) {
               exit={{ opacity: 0 }}
               className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg"
             >
-              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-paper-2">
+              <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-white">
                 <LogIn className="size-8 text-ink" />
               </div>
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">
@@ -348,7 +348,7 @@ export function Player({ code }: { code: string }) {
               </p>
               <Link
                 href={`/login?next=${encodeURIComponent(`/play/${code}`)}`}
-                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-6 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+                className="mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape px-6 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
               >
                 <LogIn className="size-5" />
                 Sign in
@@ -477,7 +477,7 @@ function Message({
       className="mx-auto w-full max-w-md rounded-3xl border-2 border-edge bg-paper p-8 text-center shadow-pop-lg"
     >
       {icon && (
-        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-paper-2">
+        <div className="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl border-2 border-edge bg-white">
           {icon}
         </div>
       )}
@@ -558,7 +558,7 @@ function JoinCard({
           onChange={(e) => setNickname(e.target.value)}
           placeholder="Your nickname"
           maxLength={40}
-          className="min-w-0 flex-1 rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+          className="min-w-0 flex-1 rounded-2xl border-2 border-edge bg-white px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
         />
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -589,12 +589,12 @@ function JoinCard({
         <label htmlFor="team-email" className="mb-2 block text-sm font-bold text-ink">Email listed for your team</label>
         <input id="team-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.org" maxLength={160}
-          className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
+          className="w-full rounded-2xl border-2 border-edge bg-white px-4 py-3 text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       </div>}
       <button
         type="submit"
         disabled={!nickname.trim() || (requiresTeam && !teamName) || (session?.teamEmailVerification && !email.trim()) || busy}
-        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="mt-6 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {busy ? "Getting you ready…" : "Get started"}
       </button>
@@ -639,7 +639,7 @@ function Intro({
       <PowerupIntro types={powerupTypes} uses={powerupUses} />
       <button
         onClick={onStart}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none"
       >
         Start
       </button>
@@ -745,7 +745,7 @@ function QuestionView({
           {Math.ceil(remaining)}s
         </span>
       </div>
-      <div className="mt-2 h-2 w-full overflow-hidden rounded-full border-2 border-edge bg-paper-2">
+      <div className="mt-2 h-2 w-full overflow-hidden rounded-full border-2 border-edge bg-white">
         <div
           className="h-full bg-grape transition-[width] duration-200"
           style={{ width: `${pct}%` }}
@@ -814,7 +814,7 @@ function QuestionView({
                 key={n}
                 onClick={() => pick({ numberValue: n })}
                 aria-pressed={selectedNumber === n}
-                className={cn("flex size-14 items-center justify-center rounded-2xl border-2 border-edge bg-paper-2 font-display text-xl font-extrabold text-ink shadow-pop transition-all duration-150 hover:-translate-y-0.5", selectedNumber === n && "scale-105 bg-lime ring-2 ring-grape")}
+                className={cn("flex size-14 items-center justify-center rounded-2xl border-2 border-edge bg-white font-display text-xl font-extrabold text-ink shadow-pop transition-all duration-150 hover:-translate-y-0.5", selectedNumber === n && "scale-105 bg-lime ring-2 ring-grape")}
               >
                 {n}
               </button>
@@ -833,12 +833,12 @@ function QuestionView({
               onChange={(e) => setText(e.target.value)}
               placeholder="Type your answer"
               maxLength={280}
-              className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
+              className="w-full rounded-2xl border-2 border-edge bg-white px-4 py-3 font-display text-lg font-bold text-ink placeholder:text-ink-soft/50 focus:bg-paper focus:outline-none"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
+              className="mt-3 flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 disabled:opacity-50"
             >
               Submit
             </button>
@@ -899,7 +899,7 @@ function Feedback({
       )}
       <button
         onClick={onNext}
-        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none"
+        className="mt-7 flex h-14 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none"
       >
         {last ? "See results" : "Next question"}
       </button>
@@ -987,7 +987,7 @@ function Done({
           Check for final results
         </button>
       )}
-      {refreshError && <p role="alert" className="mt-2 text-sm text-coral">{refreshError}</p>}
+      {refreshError && <p role="alert" className="mt-2 text-sm text-[#a3234c]">{refreshError}</p>}
     </motion.div>
   );
 }

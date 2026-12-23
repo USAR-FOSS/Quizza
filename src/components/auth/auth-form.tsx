@@ -17,6 +17,7 @@ const ERROR_TEXT: Record<string, string> = {
   oidc_email_unverified: "FOSSClub must verify your email address before you can sign in here.",
   oidc_link: "Linking did not finish. Sign in with your password and try again.",
   oidc_account_conflict: "This email already belongs to another account. Use its original sign-in method or contact the instance operator.",
+  reauth: "Sign in again first, then link FOSSClub.",
   oidc_error: "Something went wrong completing sign-in. Please try again.",
 };
 
@@ -64,7 +65,7 @@ export function AuthForm({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="w-full max-w-md rounded-3xl bg-paper p-7 sm:p-9"
+      className="w-full max-w-md rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9"
     >
       <h1 className="mb-5 font-display text-3xl font-extrabold tracking-tight">
         {mode === "signin" ? "Sign in to host" : "Create a host account"}
@@ -77,7 +78,7 @@ export function AuthForm({
             onClick={() => setMode(m)}
             className={cn(
               "flex-1 rounded-xl py-2 font-display text-sm font-bold transition-colors",
-              mode === m ? "bg-grape text-paper" : "text-ink-soft",
+              mode === m ? "bg-grape text-white" : "text-ink-soft",
             )}
           >
             {m === "signin" ? "Sign in" : "Create account"}
@@ -144,7 +145,7 @@ export function AuthForm({
         <button
           type="submit"
           disabled={pending}
-          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center rounded-2xl border-2 border-edge bg-grape font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none disabled:opacity-50"
         >
           {pending
             ? "Please wait"

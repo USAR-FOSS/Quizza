@@ -43,7 +43,7 @@ export function DemoQuiz() {
     <div className="page-enter mx-auto w-full max-w-2xl">
       <div className="mb-7 flex items-center justify-between">
         <span className="eyebrow text-grape">Demo</span>
-        <span className="rounded-full bg-lime px-3 py-1 font-mono text-sm font-bold text-[#1f1036]">
+        <span className="rounded-full bg-lime px-3 py-1 font-mono text-sm font-bold text-[#201c35]">
           {score.toLocaleString()} pts
         </span>
       </div>
@@ -79,7 +79,7 @@ export function DemoQuiz() {
                 disabled={picked !== null}
                 onClick={() => pick(i)}
                 className={cn(
-                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-edge px-4 py-4 text-left font-display text-lg font-bold text-[#1f1036] transition-transform enabled:hover:-translate-y-1",
+                  "flex min-h-20 items-center gap-3 rounded-2xl border-2 border-edge px-4 py-4 text-left font-display text-lg font-bold text-[#201c35] transition-transform enabled:hover:-translate-y-1",
                   colors[i],
                   picked !== null &&
                     i === q.correct &&

@@ -29,7 +29,7 @@ async function Inner({ params }: { params: Promise<{ code: string }> }) {
 export default function Page({ params }: { params: Promise<{ code: string }> }) {
   return (
     <Sheet>
-        <h1 className="stencil mb-10 text-6xl sm:text-7xl">Mark open answers</h1>
+        <h1 className="headline mb-10 text-6xl sm:text-7xl">Mark open answers</h1>
         <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton h-64 rounded-3xl" />}><Inner params={params} /></Suspense>
     </Sheet>
   );

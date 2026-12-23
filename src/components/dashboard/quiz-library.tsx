@@ -51,7 +51,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="stencil text-4xl">On the shelf</h2>
+        <h2 className="headline text-4xl">On the shelf</h2>
         <div className="flex w-full gap-2 sm:w-auto">
           <label className="field mt-0 flex min-w-0 flex-1 items-center gap-2 py-2 focus-within:border-grape">
             <Search className="size-4 shrink-0 text-ink-soft" />
@@ -109,7 +109,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             return (
               <li
                 key={q.id}
-                className="flex flex-col overflow-hidden rounded-3xl sm:flex-row"
+                className="flex flex-col overflow-hidden rounded-3xl border-2 border-edge sm:flex-row"
                 style={{ backgroundColor: room.ground, color: room.ink }}
               >
                 <Link href={`/build/${q.id}`} className="flex min-w-0 flex-1 items-center gap-4 p-5">
@@ -120,7 +120,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                     <Icon className="size-14 shrink-0" />
                   )}
                   <span className="min-w-0">
-                    <span className="stencil block truncate text-4xl sm:text-5xl">{q.title}</span>
+                    <span className="headline block truncate text-4xl sm:text-5xl">{q.title}</span>
                     <span className="block text-sm font-bold" style={{ color: room.soft }}>
                       {q.questionCount} {q.questionCount === 1 ? "question" : "questions"}, updated{" "}
                       {new Date(q.updatedAt).toLocaleDateString("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
@@ -130,7 +130,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                 <div className="flex flex-wrap items-center gap-2 m-1.5 rounded-[1.25rem] bg-paper p-4 text-ink sm:w-80">
                   <Link
                     href={`/present/${q.id}`}
-                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge bg-grape text-sm font-bold text-paper"
+                    className="flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-edge bg-grape text-sm font-bold text-white"
                   >
                     <Play className="size-4" />
                     Launch

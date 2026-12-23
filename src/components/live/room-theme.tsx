@@ -20,12 +20,12 @@ export function RoomTheme({
         {
           "--color-grape": room.accent,
           "--color-grape-dark": room.accent,
-          "--color-paper": room.ground,
-          "--color-paper-2": room.raised,
+          "--color-paper": room.raised,
+          "--color-paper-2": `color-mix(in oklab, ${room.ground} 40%, ${room.raised})`,
           "--color-ink": room.ink,
           "--color-ink-soft": room.soft,
-          "--color-edge": `color-mix(in oklab, ${room.ground}, black 38%)`,
-          background: room.ground,
+          "--color-edge": room.ink,
+          backgroundColor: room.ground,
           color: room.ink,
         } as CSSProperties
       }

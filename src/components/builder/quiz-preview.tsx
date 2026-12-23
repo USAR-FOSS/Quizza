@@ -125,7 +125,7 @@ function PreviewQuestion({ question: q }: { question: QuestionWithOptions }) {
                   ? "border-ink bg-mint/25"
                   : chosen === option.id
                     ? "border-ink bg-grape/15"
-                    : "border-ink/20 bg-paper-2",
+                    : "border-ink/20 bg-white",
               )}
             >
               <span>{option.label || "Answer option…"}</span>
@@ -152,7 +152,7 @@ function PreviewQuestion({ question: q }: { question: QuestionWithOptions }) {
                 "size-12 rounded-xl border-2 font-display font-bold",
                 chosen === String(n)
                   ? "border-ink bg-lime"
-                  : "border-ink/20 bg-paper-2",
+                  : "border-ink/20 bg-white",
               )}
             >
               {n}
@@ -173,7 +173,7 @@ function PreviewQuestion({ question: q }: { question: QuestionWithOptions }) {
             onChange={(event) => setText(event.target.value)}
             placeholder="Type your answer…"
             disabled={submitted}
-            className="w-full rounded-xl border-2 border-ink/20 bg-paper-2 px-4 py-3"
+            className="w-full rounded-xl border-2 border-ink/20 bg-white px-4 py-3"
           />
           <Button
             className="mt-3 w-full"

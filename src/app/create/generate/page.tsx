@@ -28,7 +28,7 @@ export default function Page() {
   return (
     <Sheet className="grid max-w-6xl items-start gap-10 lg:grid-cols-[1fr_1.35fr]">
         <section className="lg:sticky lg:top-28">
-          <h1 className="stencil text-6xl sm:text-7xl">Tell it what to ask about</h1>
+          <h1 className="headline text-6xl sm:text-7xl">Tell it what to ask about</h1>
           <p className="mt-5 max-w-md text-lg">
             Give your own model a topic, a description, or something to read. It writes a private draft for you to edit.
           </p>

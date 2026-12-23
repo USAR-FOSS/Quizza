@@ -7,16 +7,21 @@ export function RoundClock({
   startedAt,
   seconds,
   clockOffsetMs = 0,
+  pausedSec = null,
 }: {
   startedAt: string | null;
   seconds: number;
   clockOffsetMs?: number;
+  /** Seconds left when the host paused the round, else null. */
+  pausedSec?: number | null;
 }) {
   const deadline =
     new Date(startedAt ?? 0).getTime() + seconds * 1000 - clockOffsetMs;
-  const [remaining, setRemaining] = useState(() =>
+  const [ticking, setRemaining] = useState(() =>
     Math.max(0, (deadline - Date.now()) / 1000),
   );
+  const paused = pausedSec !== null;
+  const remaining = pausedSec ?? ticking;
   const [announcement, setAnnouncement] = useState("");
   const announcedRef = useRef<Set<string>>(new Set());
   const prevStartedAtRef = useRef<string | null>(startedAt);
@@ -30,6 +35,7 @@ export function RoundClock({
   }, [startedAt]);
 
   useEffect(() => {
+    if (paused) return;
     const tick = () => {
       const rem = Math.max(0, (deadline - Date.now()) / 1000);
       setRemaining(rem);
@@ -59,24 +65,25 @@ export function RoundClock({
     tick();
     const timer = setInterval(tick, 200);
     return () => clearInterval(timer);
-  }, [deadline, seconds]);
+  }, [deadline, seconds, paused]);
 
   return (
     <div className="mt-6 rounded-3xl border-2 border-edge bg-paper p-4 shadow-pop">
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {announcement}
+        {paused ? "The round is paused." : announcement}
       </div>
       <div className="flex items-center gap-3">
         <QuizBuddy mood="thinking" className="w-20 shrink-0" />
         <div className="flex-1">
           <p className="font-display text-lg font-bold">
-            {remaining
+            {paused ? "Paused." : remaining
               ? "Keep your poker face."
               : "The answers are coming out."}
           </p>
           <p className="mt-1 text-sm text-ink-soft">
-            Answers stay sealed until the timer ends. You choose when the next
-            round starts.
+            {paused
+              ? "Nobody can answer until you resume."
+              : "Answers stay sealed until the timer ends. You choose when the next round starts."}
           </p>
         </div>
         <span

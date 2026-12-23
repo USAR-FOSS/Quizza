@@ -111,7 +111,7 @@ export function AdminOverviewClient() {
 
       <main className="mx-auto max-w-6xl px-6 py-8">
         {error && (
-          <div className="mb-6 rounded-2xl border-2 border-coral bg-coral/10 p-4 text-sm font-bold text-coral">
+          <div className="mb-6 rounded-2xl border-2 border-coral bg-coral/10 p-4 text-sm font-bold text-[#a3234c]">
             {error}
           </div>
         )}
@@ -158,7 +158,7 @@ export function AdminOverviewClient() {
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Quizzes
                   </span>
-                  <Layers className="size-4 text-sun" />
+                  <Layers className="size-4 text-[#7a3f05]" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalQuizzesCount}
@@ -171,7 +171,7 @@ export function AdminOverviewClient() {
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Registered Hosts
                   </span>
-                  <Users className="size-4 text-sky-500" />
+                  <Users className="size-4 text-[#174f8f]-500" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalUsersCount}
@@ -184,7 +184,7 @@ export function AdminOverviewClient() {
                   <span className="font-display text-xs font-bold tracking-wider text-ink-soft">
                     Players Joined
                   </span>
-                  <Trophy className="size-4 text-mint" />
+                  <Trophy className="size-4 text-[#0c5f48]" />
                 </div>
                 <p className="mt-2 font-display text-3xl font-extrabold text-ink">
                   {data.stats.totalParticipantsCount}
@@ -254,7 +254,7 @@ export function AdminOverviewClient() {
                             <span
                               className={`rounded-lg px-2 py-0.5 font-display text-xs font-bold tracking-wider ${
                                 s.status === "active"
-                                  ? "bg-mint/20 text-mint-dark"
+                                  ? "bg-mint/20 text-[#0c5f48]-dark"
                                   : "bg-sun/30 text-ink"
                               }`}
                             >
@@ -278,7 +278,7 @@ export function AdminOverviewClient() {
                                 type="button"
                                 disabled={terminatingId === s.id}
                                 onClick={() => handleTerminate(s.id, s.code)}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-coral/30 bg-coral/10 px-2.5 py-1 font-display text-xs font-bold text-coral transition-colors hover:bg-coral hover:text-white disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-coral/30 bg-coral/10 px-2.5 py-1 font-display text-xs font-bold text-[#a3234c] transition-colors hover:bg-coral hover:text-white disabled:opacity-50"
                                 title="Emergency Terminate Session"
                               >
                                 <PowerOff className="size-3.5" />

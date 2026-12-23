@@ -61,7 +61,7 @@ async function Inner() {
 export default function Page() {
   return (
     <Sheet>
-        <h1 className="stencil mb-10 text-6xl sm:text-7xl">Classes</h1>
+        <h1 className="headline mb-10 text-6xl sm:text-7xl">Classes</h1>
         <Suspense fallback={<div role="status" aria-label="Loading" className="skeleton h-64 rounded-3xl" />}><Inner /></Suspense>
     </Sheet>
   );

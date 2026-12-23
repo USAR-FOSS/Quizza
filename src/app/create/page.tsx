@@ -15,7 +15,7 @@ async function Gate() {
   if (!user) redirect("/login");
   return (
     <div className="flex w-full max-w-xl flex-col items-center gap-4">
-      <Link href="/create/generate" className="group flex w-full max-w-lg items-center gap-4 rounded-3xl bg-paper-2 p-4 pr-6 transition-transform hover:-translate-y-0.5">
+      <Link href="/create/generate" className="group flex w-full max-w-lg items-center gap-4 rounded-3xl border-2 border-ink bg-lime-tint p-4 pr-6 transition-colors hover:bg-lime">
         <QuizBuddy mood="thinking" className="w-16 shrink-0" />
         <span className="flex-1">
           <b className="block text-lg">Have AI draft it</b>
@@ -23,7 +23,7 @@ async function Gate() {
         </span>
         <ArrowRight aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1" />
       </Link>
-      <div className="light flex w-full justify-center"><NewQuizForm /></div>
+      <NewQuizForm />
     </div>
   );
 }

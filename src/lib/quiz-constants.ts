@@ -69,32 +69,32 @@ export const OPTION_COLORS = [
 ] as const;
 export type OptionColor = (typeof OPTION_COLORS)[number];
 export const COLOR_TEXT: Record<OptionColor, string> = {
-  grape: "text-[#16130f]",
-  coral: "text-[#16130f]",
-  sky: "text-[#16130f]",
-  mint: "text-[#16130f]",
-  sun: "text-[#16130f]",
-  lime: "text-[#16130f]",
+  grape: "text-[#201c35]",
+  coral: "text-[#201c35]",
+  sky: "text-[#201c35]",
+  mint: "text-[#201c35]",
+  sun: "text-[#201c35]",
+  lime: "text-[#201c35]",
 };
 
 /** Answer inks are fixed so they read the same in every room. */
 export const COLOR_HEX: Record<OptionColor, string> = {
-  grape: "#c3a6ff",
-  coral: "#ff8a66",
-  sky: "#6cc4ff",
-  mint: "#4fe0a5",
-  sun: "#ffcc33",
-  lime: "#cbec52",
+  grape: "#b9a2ff",
+  coral: "#ff8fae",
+  sky: "#7fd0fb",
+  mint: "#63dfb9",
+  sun: "#ffc64d",
+  lime: "#d5f48a",
 };
 
 /** Tailwind background classes per palette key (kept static so JIT picks them up). */
 export const COLOR_BG: Record<OptionColor, string> = {
-  grape: "bg-[#c3a6ff]",
-  coral: "bg-[#ff8a66]",
-  sky: "bg-[#6cc4ff]",
-  mint: "bg-[#4fe0a5]",
-  sun: "bg-[#ffcc33]",
-  lime: "bg-[#cbec52]",
+  grape: "bg-[#b9a2ff]",
+  coral: "bg-[#ff8fae]",
+  sky: "bg-[#7fd0fb]",
+  mint: "bg-[#63dfb9]",
+  sun: "bg-[#ffc64d]",
+  lime: "bg-[#d5f48a]",
 };
 
 /** Themes a quiz can wear (drives the player and host accent). */

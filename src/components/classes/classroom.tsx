@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { assignQuiz, createClass, deleteClass, gradeAnswer, joinClass, leaveClass, setLearner } from "@/lib/actions/classes";
+import { assignQuiz, createClass, deleteClass, gradeAnswer, joinClass, leaveClass, rotateClassCode, setLearner } from "@/lib/actions/classes";
+import { formatScheduledTimestamp } from "@/lib/format-time";
 
 type Result = { ok: true } | { error: string };
 
@@ -72,6 +73,27 @@ export function LearnerRow({ classId, learner }: { classId: string; learner: { i
       <span role="status" className="text-sm">{message}</span>
     </li>
   );
+}
+
+/** The code to read out, and a way to retire it when it has travelled too far. */
+export function ClassCode({ classId, code }: { classId: string; code: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg">
+      <span>Learners join with the code</span>
+      <code className="rounded-xl border-2 border-ink bg-lime px-3 py-1 font-mono font-bold">{code}</code>
+      <button type="button" disabled={pending} className="text-sm font-semibold underline underline-offset-4"
+        onClick={() => { if (window.confirm("Replace the code? The old one stops working. People already in the class stay.")) start(() => rotateClassCode(classId)); }}>
+        Replace code
+      </button>
+    </div>
+  );
+}
+
+const never = () => () => {};
+/** In the reader's own time zone, once the browser is there to say which. */
+export function LocalTime({ iso }: { iso: string }) {
+  return useSyncExternalStore(never, () => formatScheduledTimestamp(iso), () => `${iso.slice(0, 16).replace("T", " ")} UTC`);
 }
 
 export function AssignForm({ classId, quizzes }: { classId: string; quizzes: { id: string; title: string }[] }) {

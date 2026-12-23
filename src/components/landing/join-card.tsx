@@ -3,11 +3,12 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, Radio, Loader2 } from "lucide-react";
 
 /**
- * Six single-digit cells for a room code: auto-advance, paste-aware, then on to /play/[code].
+ * The signature Mentimeter move: a big friendly box that asks for a room code.
+ * Six single-digit cells, auto-advance, paste-aware. On submit it hands off to
+ * the player route (built next) - for now that's /play/[code].
  */
 export function JoinCard() {
   const router = useRouter();
@@ -78,11 +79,20 @@ export function JoinCard() {
         x: shake ? [0, -8, 8, -6, 6, 0] : 0,
       }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-md"
+      className="w-full max-w-md rounded-3xl border-2 border-ink bg-white p-6 shadow-pop-lg sm:p-8"
     >
-      <h2 className="text-lg font-bold">In a room already? Type its code</h2>
+      <p className="eyebrow text-grape">
+        <Radio className="size-4" />
+        Join a room
+      </p>
+      <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink">
+        Enter room code
+      </h2>
+      <p className="mt-2 text-sm text-ink-soft">
+        Ask the host for the six-digit code.
+      </p>
 
-      <div className="mt-3 flex gap-1.5">
+      <div className="mt-5 flex justify-between gap-1.5 sm:gap-2">
         {digits.map((d, i) => (
           <input
             key={i}
@@ -101,19 +111,36 @@ export function JoinCard() {
             autoComplete="one-time-code"
             maxLength={6}
             aria-label={`Code digit ${i + 1}`}
-            className="h-14 w-full min-w-0 rounded-xl border-2 bg-paper-2 text-center font-mono text-2xl font-bold text-ink caret-grape"
+            className="h-14 w-full min-w-0 rounded-xl border-2 border-ink/50 bg-paper text-center font-mono text-2xl font-bold text-ink caret-grape transition-colors focus:border-grape focus:bg-white sm:h-16 sm:text-3xl"
           />
         ))}
-        <Button type="submit" disabled={joining} aria-label="Join the room" className="h-14 shrink-0">
-          {joining ? <Loader2 className="size-5 animate-spin" /> : "Join"}
-        </Button>
       </div>
 
+      <button
+        type="submit"
+        disabled={joining}
+        className="group mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+      >
+        {joining ? (
+          <>
+            Finding your room <Loader2 className="size-5 animate-spin" />
+          </>
+        ) : (
+          <>
+            Let me in{" "}
+            <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
+          </>
+        )}
+      </button>
+
       {error && (
-        <p role="alert" className="mt-3 font-semibold text-grape">
+        <p role="alert" className="mt-3 text-sm text-grape-dark">
           {error}
         </p>
       )}
+      <p className="mt-5 text-center text-xs text-ink-soft">
+        Just a nickname. No sign-up, no fuss.
+      </p>
     </motion.form>
   );
 }

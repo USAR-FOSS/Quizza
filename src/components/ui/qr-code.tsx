@@ -106,7 +106,7 @@ export function QRShareWidget({ url, code, className }: ShareCardProps) {
       >
         {copied ? (
           <>
-            <Check className="size-4 text-mint" strokeWidth={3} />
+            <Check className="size-4 text-[#0c5f48]" strokeWidth={3} />
             Link copied!
           </>
         ) : (

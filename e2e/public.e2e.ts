@@ -6,7 +6,7 @@ test("public pages render at phone and projector sizes", async ({ browser }) => 
   const problems: string[] = [];
   watch(page, problems);
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "The whole room plays" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Big questions/  })).toBeVisible();
   await page.locator("#how-it-works").scrollIntoViewIfNeeded();
   await page.waitForTimeout(8500);
   await both(page, "landing");

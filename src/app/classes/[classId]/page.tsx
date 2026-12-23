@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { asc, desc, eq } from "drizzle-orm";
-import { AssignForm, LearnerRow, LeaveClass } from "@/components/classes/classroom";
+import { AssignForm, ClassCode, LearnerRow, LeaveClass, LocalTime } from "@/components/classes/classroom";
 import { Sheet } from "@/components/site/page";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -25,8 +25,8 @@ async function Inner({ params }: { params: Promise<{ classId: string }> }) {
     <div className="space-y-6">
       <header className="mb-10">
         <Link href="/classes" className="font-semibold text-grape hover:underline">Classes</Link>
-        <h1 className="stencil mt-2 text-6xl sm:text-7xl">{room.name}</h1>
-        <p className="mt-4 text-lg">Learners join with the code <code className="ml-1 rounded-xl bg-grape px-3 py-1.5 font-mono font-bold text-paper">{room.joinCode}</code></p>
+        <h1 className="headline mt-2 text-6xl sm:text-7xl">{room.name}</h1>
+        <ClassCode classId={classId} code={room.joinCode} />
       </header>
       <section className="panel space-y-5">
         <h2 className="font-display text-2xl font-extrabold">Assignments</h2>
@@ -34,7 +34,7 @@ async function Inner({ params }: { params: Promise<{ classId: string }> }) {
         <ul className="divide-y-2 divide-ink/10">
           {work.map((w) => (
             <li key={w.id} className="flex flex-wrap justify-between gap-3 py-2">
-              <span>{w.title} <span className="text-sm text-ink-soft">due {w.dueAt?.toISOString().slice(0, 16).replace("T", " ")} UTC</span></span>
+              <span>{w.title} <span className="text-sm text-ink-soft">due {w.dueAt && <LocalTime iso={w.dueAt.toISOString()} />}</span></span>
               <span className="flex gap-4 font-semibold underline"><Link href={`/results/${w.id}`}>Results</Link><Link href={`/results/${w.id}/grade`}>Mark open answers</Link></span>
             </li>
           ))}

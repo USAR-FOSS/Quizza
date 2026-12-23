@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const inks = Object.values(COLOR_HEX);
 const guests = Array.from({ length: 29 }, (_, i) => ({ id: `guest-${i}`, color: inks[(i * 7 + Math.floor(i / 5)) % inks.length] }));
-const you = { id: "you", name: "You", color: "#ffc23d" };
+const you = { id: "you", name: "You", color: "#ffc64d" };
 // The visitor stands in the middle of the front row.
 const room = [...guests.slice(0, 5), you, ...guests.slice(5)];
 
@@ -33,9 +33,9 @@ export function LandingRoom() {
   const count = (pad: number) => picks.filter((p) => p === pad).length + (picked === pad ? 1 : 0);
 
   return (
-    <div>
+    <div className="rounded-[2rem] border-2 border-ink bg-grape-tint p-5 shadow-pop-lg sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 className="stencil text-4xl sm:text-5xl">{q.prompt}</h2>
+        <h3 className="headline text-3xl sm:text-4xl">{q.prompt}</h3>
         <p role="status" className="text-lg font-semibold text-ink-soft">
           {picked === null
             ? locked < guests.length ? "Pick one. The room is locking in." : "29 of 30 are in. Waiting for you."
@@ -67,15 +67,15 @@ export function LandingRoom() {
             aria-pressed={picked === i}
             onClick={() => setPicked(i)}
             className={cn(
-              "flex min-h-20 items-center gap-2 rounded-2xl px-3 text-left text-base font-bold text-[#1f1036] shadow-pop-lg transition enabled:hover:-translate-y-1 enabled:active:translate-y-1 enabled:active:shadow-none sm:gap-3 sm:px-4 sm:text-xl",
-              picked === i && "outline-4 outline-offset-2 outline-[#ffc23d]",
+              "flex min-h-20 items-center gap-2 rounded-2xl border-2 border-ink px-3 text-left font-display text-base font-bold text-ink shadow-pop transition enabled:hover:-translate-y-0.5 enabled:active:translate-x-[3px] enabled:active:translate-y-[3px] enabled:active:shadow-none sm:gap-3 sm:px-4 sm:text-xl",
+              picked === i && "outline-4 outline-offset-2 outline-grape",
               verdict && i !== q.correct && "opacity-45",
             )}
-            style={{ backgroundColor: inks[i], "--side": `color-mix(in oklab, ${inks[i]}, black 40%)` } as React.CSSProperties}
+            style={{ backgroundColor: inks[i] }}
           >
-            <span className="stencil text-2xl sm:text-4xl">{String.fromCharCode(65 + i)}</span>
+            <span className="headline text-2xl sm:text-3xl">{String.fromCharCode(65 + i)}</span>
             <span className="min-w-0 flex-1">{option}</span>
-            {verdict && <span className="stencil text-2xl sm:text-4xl">{count(i)}</span>}
+            {verdict && <span className="headline text-2xl sm:text-3xl">{count(i)}</span>}
           </button>
         ))}
       </div>
@@ -88,15 +88,5 @@ export function LandingRoom() {
         )}
       </div>
     </div>
-  );
-}
-
-export function LandingPodium() {
-  return (
-    <Stage
-      className="h-72 w-full sm:h-96"
-      label="Three players on the podium with the room behind them"
-      scene={{ mode: "podium", top: [{ ...you, note: "2,840" }, { ...guests[1], name: "Asha", note: "2,610" }, { ...guests[2], name: "Dev", note: "2,455" }], rest: guests.slice(3) }}
-    />
   );
 }

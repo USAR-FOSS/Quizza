@@ -117,7 +117,7 @@ export function QuestionSidebar({
                   e.stopPropagation();
                   onDelete(q.id);
                 }}
-                className="shrink-0 rounded-lg p-1 text-ink-soft transition-opacity hover:bg-coral/15 hover:text-coral lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100"
+                className="shrink-0 rounded-lg p-1 text-ink-soft transition-opacity hover:bg-coral/15 hover:text-[#a3234c] lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100"
                 aria-label="Delete question"
               >
                 <Trash2 className="size-4" />

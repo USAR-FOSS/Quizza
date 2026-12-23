@@ -47,7 +47,7 @@ export function NewQuizForm() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="w-full max-w-lg rounded-3xl bg-paper p-7 sm:p-9"
+      className="w-full max-w-lg rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9"
     >
       <h1 className="font-display text-3xl font-extrabold tracking-tight">New quiz</h1>
 
@@ -162,7 +162,7 @@ export function NewQuizForm() {
       <button
         type="submit"
         disabled={!title.trim() || pending}
-        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-paper shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
+        className="group mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-edge bg-grape font-display text-lg font-bold text-white shadow-pop transition-transform duration-150 ease-[var(--ease-bounce)] hover:-translate-y-0.5 active:translate-y-[3px] active:shadow-none disabled:opacity-50"
       >
         {pending ? "Creating" : "Start building"}
         {!pending && (

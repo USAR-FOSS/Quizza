@@ -33,7 +33,7 @@ export function TeamPicker({ teams, teamSize, value, onChange }: {
           }
         }}
         placeholder="Search and select a team"
-        className="w-full rounded-2xl border-2 border-edge bg-paper-2 px-4 py-3 pr-10 font-semibold text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
+        className="w-full rounded-2xl border-2 border-edge bg-white px-4 py-3 pr-10 font-semibold text-ink placeholder:text-ink-soft/60 focus:border-grape focus:bg-paper focus:outline-none" />
       <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
     </div>
     {open && <div id={listId} role="listbox" className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-2xl border-2 border-edge bg-paper p-1 shadow-pop-lg">

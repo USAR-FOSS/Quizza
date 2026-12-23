@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { RoomTheme } from "@/components/live/room-theme";
 import { Logo } from "@/components/site/logo";
 
 const REPO = "https://github.com/USAR-FOSS/Quizza";
@@ -13,8 +12,7 @@ const links = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto">
-      <RoomTheme theme="grape">
+    <footer className="mt-auto border-t border-ink/10 bg-paper-2">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between">
           <div>
             <Logo className="h-8" />
@@ -28,7 +26,6 @@ export function Footer() {
             ))}
           </nav>
         </div>
-      </RoomTheme>
     </footer>
   );
 }

@@ -38,7 +38,7 @@ export function DeleteQuiz({
           <button
             onClick={remove}
             disabled={pending}
-            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-edge bg-coral px-3 font-display text-sm font-bold text-[#16130f] shadow-pop"
+            className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-edge bg-coral px-3 font-display text-sm font-bold text-[#201c35] shadow-pop"
           >
             {pending ? <Loader2 className="size-4 animate-spin" /> : "Delete"}
           </button>

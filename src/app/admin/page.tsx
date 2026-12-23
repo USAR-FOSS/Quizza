@@ -18,7 +18,7 @@ export default async function AdminPage() {
     return (
       <main className="page-enter mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6 text-center">
         <QuizBuddy mood="thinking" />
-        <p className="eyebrow mt-4 text-coral">Access Restricted</p>
+        <p className="eyebrow mt-4 text-[#a3234c]">Access Restricted</p>
         <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight">
           Admin privileges required
         </h1>

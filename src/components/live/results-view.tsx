@@ -17,7 +17,6 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { api, ApiClientError, type Results, type ParticipantReview } from "@/lib/api-client";
-import { RoomTheme } from "@/components/live/room-theme";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Logo } from "@/components/site/logo";
@@ -147,7 +146,7 @@ export function ResultsView({ code }: { code: string }) {
 
   return (
     <>
-      <RoomTheme theme="grape" className="sticky top-0 z-30">
+      <div className="sticky top-0 z-30 border-b border-ink/10 bg-paper/95 backdrop-blur">
       <header className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-5">
         <Link href="/">
           <Logo className="h-7" />
@@ -160,7 +159,7 @@ export function ResultsView({ code }: { code: string }) {
             <button
               disabled={exporting}
               onClick={() => void download("csv")}
-              className="flex h-10 items-center gap-1.5 rounded-xl bg-paper-2 px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
+              className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
             >
               <Download className="size-4" />
               CSV
@@ -171,16 +170,16 @@ export function ResultsView({ code }: { code: string }) {
               setRefreshing(true);
               load();
             }}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-paper-2 px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
+            className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-ink bg-white px-3 font-display text-sm font-bold text-ink transition-transform hover:-translate-y-0.5"
           >
             <RefreshCw className={cn("size-4", refreshing && "animate-spin")} />
             Refresh
           </button>
         </div>
       </header>
-      </RoomTheme>
+      </div>
 
-      <div className="sheet page-enter mb-3 flex-1">
+      <div className="page-enter flex-1">
       <main className="mx-auto w-full max-w-4xl px-5 pb-20 pt-12 sm:px-8">
         {error && (
           <p
@@ -195,14 +194,14 @@ export function ResultsView({ code }: { code: string }) {
         ) : status === "notfound" ? (
           <div className="flex flex-col items-center py-16 text-center">
             <QuizBuddy mood="thinking" className="w-44" />
-            <h1 className="stencil mt-6 text-5xl">No results here</h1>
+            <h1 className="headline mt-6 text-5xl">No results here</h1>
             <p className="mt-3 text-ink-soft">There is no finished or open quiz with the code {code}.</p>
             <Button href="/#join-room" className="mt-6">Enter another code</Button>
           </div>
         ) : results ? (
           <>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h1 className="stencil text-6xl sm:text-7xl">
+              <h1 className="headline text-6xl sm:text-7xl">
                 Results
               </h1>
               <span className="font-display text-sm font-bold text-ink-soft">
@@ -241,7 +240,7 @@ export function ResultsView({ code }: { code: string }) {
                   className="rounded-3xl bg-paper-2 p-4 sm:p-5"
                 >
                   <Icon className="size-5 text-grape" />
-                  <p className="mt-2 stencil text-4xl sm:text-5xl">
+                  <p className="mt-2 headline text-4xl sm:text-5xl">
                     {value}
                   </p>
                   <p className="mt-1 text-xs text-ink-soft">{label}</p>
@@ -340,7 +339,7 @@ export function ResultsView({ code }: { code: string }) {
                               <span className="flex items-center gap-1.5">
                                 {o.isCorrect && (
                                   <Check
-                                    className="size-4 text-mint"
+                                    className="size-4 text-[#0c5f48]"
                                     strokeWidth={3}
                                   />
                                 )}
@@ -427,7 +426,7 @@ export function ResultsView({ code }: { code: string }) {
                   </div>
                 ) : scorecardError ? (
                   <div className="rounded-2xl border-2 border-coral bg-coral/10 p-5 text-center">
-                    <p className="font-display font-bold text-coral">
+                    <p className="font-display font-bold text-[#a3234c]">
                       {scorecardError}
                     </p>
                     <p className="mt-1 text-xs text-ink-soft">
@@ -469,7 +468,7 @@ export function ResultsView({ code }: { code: string }) {
                     {/* Quick Stats Grid */}
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <div className="rounded-xl border border-ink/15 bg-paper p-3 text-center">
-                        <Target className="mx-auto size-4 text-mint" />
+                        <Target className="mx-auto size-4 text-[#0c5f48]" />
                         <p className="mt-1 font-display text-lg font-extrabold text-ink">
                           {scorecard.summary.accuracyPct}%
                         </p>
@@ -516,26 +515,29 @@ export function ResultsView({ code }: { code: string }) {
                             </span>
                             <div className="flex shrink-0 items-center gap-2">
                               {q.isCorrect === true && (
-                                <span className="rounded-lg bg-mint/20 px-2 py-0.5 font-display text-xs font-bold text-mint-dark">
+                                <span className="rounded-lg bg-mint/20 px-2 py-0.5 font-display text-xs font-bold text-ink">
                                   +{q.pointsAwarded} pts
                                 </span>
                               )}
                               {q.isCorrect === false && (
-                                <span className="rounded-lg bg-coral/20 px-2 py-0.5 font-display text-xs font-bold text-coral">
+                                <span className="rounded-lg bg-coral/40 px-2 py-0.5 font-display text-xs font-bold text-ink">
                                   0 pts
                                 </span>
                               )}
                             </div>
                           </div>
 
+                          {q.feedback && (
+                            <p className="mt-2.5 rounded-lg bg-sun-tint px-3 py-2 text-sm"><b>Note from the marker:</b> {q.feedback}</p>
+                          )}
                           <div className="mt-2.5 space-y-1 text-xs">
                             <div className="flex items-center gap-2">
                               <span className="font-semibold text-ink-soft">Answer:</span>
                               <span
                                 className={cn(
                                   "font-bold",
-                                  q.isCorrect === true && "text-mint-dark",
-                                  q.isCorrect === false && "text-coral",
+                                  q.isCorrect === true && "text-[#0c5f48]-dark",
+                                  q.isCorrect === false && "text-[#a3234c]",
                                   q.isCorrect == null && "text-ink",
                                 )}
                               >
@@ -545,7 +547,7 @@ export function ResultsView({ code }: { code: string }) {
                             {q.isCorrect === false && q.correctAnswer && (
                               <div className="flex items-center gap-2">
                                 <span className="font-semibold text-ink-soft">Correct:</span>
-                                <span className="font-bold text-mint-dark">
+                                <span className="font-bold text-[#0c5f48]-dark">
                                   {q.correctAnswer}
                                 </span>
                               </div>

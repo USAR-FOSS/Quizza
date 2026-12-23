@@ -44,7 +44,7 @@ async function Inner() {
     <>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="stencil text-6xl sm:text-8xl">Your quizzes</h1>
+          <h1 className="headline text-6xl sm:text-8xl">Your quizzes</h1>
           <p className="mt-2 font-semibold text-ink-soft">
             {rows.length} {rows.length === 1 ? "quiz" : "quizzes"}, {rows.reduce((total, q) => total + q.questions.length, 0)} questions,{" "}
             {recentSessions.filter(active).length} rooms open now
@@ -54,7 +54,7 @@ async function Inner() {
           <ImportQuiz />
           <Link
             href="/create"
-            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-edge bg-grape px-5 font-display font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-12 items-center gap-2 rounded-xl border-2 border-edge bg-grape px-5 font-display font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Plus className="size-4" />
             New quiz

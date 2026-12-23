@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { requestPasswordReset, resetPassword, verifyEmail } from "@/lib/actions/account";
 
-const card = "w-full max-w-md rounded-3xl bg-paper p-7 sm:p-9";
+const card = "w-full max-w-md rounded-3xl border-2 border-edge bg-white p-7 shadow-pop-lg sm:p-9";
 
 export function ForgotForm() {
   const [email, setEmail] = useState("");

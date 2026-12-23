@@ -36,6 +36,6 @@ describe("NewQuizForm Accessible Labels & Group Semantics (Issue #23)", () => {
 
     expect(html).toContain('id="theme-legend"');
     expect(html).toContain('aria-labelledby="theme-legend"');
-    expect(html).toContain('aria-label="Theme Purple yam"');
+    expect(html).toContain('aria-label="Theme Grape"');
   });
 });

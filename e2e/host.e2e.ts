@@ -49,6 +49,7 @@ test("a host can create a quiz and open a room with the keyboard alone", async (
   await tabTo(/^Launch$/);
   await page.keyboard.press("Enter");
   await page.waitForURL(`**/present/${quizId}`);
+  await expect(page.getByRole("button", { name: /^Live/ })).toBeVisible();
   await tabTo(/^Live/);
   await page.keyboard.press("Enter");
   await tabTo(/^Open live lobby$/);

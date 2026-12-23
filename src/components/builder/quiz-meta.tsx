@@ -29,7 +29,7 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
         <button
           type="button"
           onClick={() => setOpen(open === "icon" ? null : "icon")}
-          className="flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-paper-2 transition-transform hover:-translate-y-0.5"
+          className="flex size-10 items-center justify-center rounded-xl border-2 border-edge bg-white transition-transform hover:-translate-y-0.5"
           aria-label="Change cover icon"
         >
           <CoverIcon className="size-5 text-ink" />
@@ -77,7 +77,7 @@ export function QuizMeta({ title, coverIcon: cover, theme, onChange }: Props) {
         <button
           type="button"
           onClick={() => setOpen(open === "theme" ? null : "theme")}
-          className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-edge bg-paper-2 px-2.5 transition-transform hover:-translate-y-0.5"
+          className="flex h-10 items-center gap-1.5 rounded-xl border-2 border-edge bg-white px-2.5 transition-transform hover:-translate-y-0.5"
           aria-label="Change theme"
         >
           <span

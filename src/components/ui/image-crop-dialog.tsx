@@ -98,7 +98,7 @@ export function ImageCropDialog({
                 aria-pressed={aspect === r}
                 className={`rounded-xl border-2 px-3 py-1.5 font-display text-xs font-bold transition-transform ${
                   aspect === r
-                    ? "border-ink bg-grape text-paper shadow-pop"
+                    ? "border-ink bg-grape text-white shadow-pop"
                     : "border-ink/20 bg-paper text-ink hover:border-ink"
                 }`}
               >
@@ -169,7 +169,7 @@ export function ImageCropDialog({
           <button
             type="button"
             onClick={handleApply}
-            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-grape px-5 font-display text-sm font-bold text-paper shadow-pop transition-transform hover:-translate-y-0.5"
+            className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-edge bg-grape px-5 font-display text-sm font-bold text-white shadow-pop transition-transform hover:-translate-y-0.5"
           >
             <Check className="size-4" /> Apply crop & upload
           </button>

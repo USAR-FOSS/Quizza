@@ -143,6 +143,8 @@ export type QuestionReview = {
   isCorrect: boolean | null;
   correctAnswer: string | null;
   pointsAwarded: number | null;
+  /** The marker's note on a typed answer. */
+  feedback: string | null;
   responseMs: number | null;
   powerup?: Powerup | null;
   attackStolen?: number;

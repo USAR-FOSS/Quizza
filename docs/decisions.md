@@ -347,8 +347,8 @@ The host snapshot carries each player's pick so the right character can walk to 
 ## 0035 - Webhook retries live in Postgres
 One row per pending delivery, claimed with `for update skip locked` and a lease, swept every 15 seconds by each process. It survives restarts and needs no queue service. A receiver can see an event twice after a crash; events carry an id for that.
 
-## 0036 - Purple is the room, yellow is you
-The site wears the default room colour, so the home page, the big screen and the phones look like one place. Yellow marks the reader's own character and their next step. The answer inks appear only where there are answers. The home page's first picture is the real stage playing a real round that waits for the visitor's pick.
+## 0036 - Soft paper, candy colour, ink outlines
+The look of the first public release stays: off-white paper, bright flat colour, dark outlines and hard shadows, Bricolage Grotesque for headings. A darker purple version was tried and dropped. A shadow marks something to press, or the one card on a page; everything else is an outline or a flat tint. Rooms are bright grounds with one dark ink, so every palette passes the same contrast test.
 
 ## 0037 - AI sources are opened by the server, or only named
 A host can give a topic, a description, notes, a PDF and references. Links are fetched with
@@ -358,10 +358,8 @@ Pages become text in one pass over the tags, no parser dependency. A book or cha
 by name and the model is told not to quote it. A quoted passage names the source it was found in,
 and is dropped when it is in none.
 
-## 0038 - White sheets on a purple room
-Working pages are one rounded sheet, single-task pages sit in the room itself (`Sheet` and `Room`
-in `src/components/site/page.tsx`). Fields and panels have one utility each. The stage fades at its
-edges and the camera keeps headroom, so nothing is cut by a box.
+## 0038 - Two page shapes
+Working pages are one column on plain paper (`Sheet`), single-task pages are one card on dotted paper (`Room`), both in `src/components/site/page.tsx`. Fields and panels have one utility each. Pictures show the product or a real object, not a pattern. The stage fades at its edges and the camera keeps headroom, so nothing is cut by a box.
 
 ## 0039 - Pause, removal and class codes
 

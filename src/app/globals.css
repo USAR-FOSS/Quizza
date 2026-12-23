@@ -1,39 +1,45 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ *
- *  quizza design system: a purple room and four answer inks.
- *  Purple is the room, yellow is you and your next step, and the
- *  answer inks appear only where there are answers.
+ *  quizza design system: soft paper, candy colour, ink outlines and
+ *  hard ink shadows. A shadow means you can press it or it is the one
+ *  thing on the page; everything else is an outline or a flat tint.
  * ------------------------------------------------------------------ */
 
 @theme {
   /* surfaces */
-  --color-paper: #ffffff;
-  --color-paper-2: #f3eefb;
-  --color-ink: #1f1036;
-  --color-ink-soft: #574a6d;
-  --color-line: #ddd3ec;
-  /* outline and side face of a block */
-  --color-edge: #cfc1e6;
+  --color-paper: #faf9f6;
+  --color-paper-2: #f0eee9;
+  --color-ink: #201c35;
+  --color-ink-soft: #595468;
+  --color-line: #ddd8e3;
+  /* outline of a block */
+  --color-edge: var(--color-ink);
 
-  /* inks. "grape" is the accent slot a room theme overrides */
-  --color-grape: #5b2ea6;
-  --color-grape-dark: #43247a;
-  --color-coral: #e4572e;
-  --color-lime: #b7d334;
-  --color-sun: #ffc23d;
-  --color-sky: #4fa3e3;
-  --color-mint: #2fb37c;
+  /* candy. "grape" is the accent slot a room theme overrides */
+  --color-grape: #6746d9;
+  --color-grape-dark: #5131b7;
+  --color-coral: #ff8fae;
+  --color-lime: #d5f48a;
+  --color-sun: #ffc64d;
+  --color-sky: #7fd0fb;
+  --color-mint: #63dfb9;
+
+  /* the same candy, thinned for large areas */
+  --color-grape-tint: #e7e0fc;
+  --color-coral-tint: #ffe1e8;
+  --color-lime-tint: #eaf4d0;
+  --color-sun-tint: #ffeecb;
+  --color-sky-tint: #dff1fd;
 
   /* semantic */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);
 
   /* type */
-  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poster), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
-  --font-stencil: var(--font-poster), var(--font-body), sans-serif;
 
   /* motion */
   --ease-bounce: cubic-bezier(0.68, -0.55, 0.27, 1.55);
@@ -77,8 +83,8 @@ html {
   scroll-padding-top: 6rem;
 }
 ::selection {
-  background: var(--color-sun);
-  color: var(--color-ink);
+  background: #dcd0ff;
+  color: #201c35;
 }
 button:not(:disabled),
 summary {
@@ -146,7 +152,7 @@ h3 {
   animation: loader-bounce 1.2s ease-in-out infinite;
 }
 .skeleton {
-  background: linear-gradient(100deg, #e6def3 30%, #f3eefb 50%, #e6def3 70%);
+  background: linear-gradient(100deg, #e8e5ed 30%, #f6f3f8 50%, #e8e5ed 70%);
   background-size: 200% 100%;
   animation: shimmer 1.6s linear infinite;
 }
@@ -156,12 +162,12 @@ h3 {
   }
 }
 
-/* the visible side face of a block */
+/* hard ink shadow */
 @utility shadow-pop {
-  box-shadow: 0 4px 0 0 var(--side, var(--color-edge));
+  box-shadow: 4px 4px 0 0 var(--color-edge);
 }
 @utility shadow-pop-lg {
-  box-shadow: 0 6px 0 0 var(--side, var(--color-edge));
+  box-shadow: 7px 7px 0 0 var(--color-edge);
 }
 
 /* one look for every field and every panel */
@@ -169,9 +175,9 @@ h3 {
   display: block;
   width: 100%;
   margin-top: 0.375rem;
-  border: 2px solid color-mix(in oklab, var(--color-ink) 42%, var(--color-paper));
+  border: 2px solid color-mix(in oklab, var(--color-ink) 55%, white);
   border-radius: 0.875rem;
-  background-color: var(--color-paper);
+  background-color: #fff;
   padding: 0.6875rem 0.875rem;
   color: var(--color-ink);
   font-weight: 600;
@@ -190,14 +196,15 @@ h3 {
   }
 }
 @utility panel {
-  border-radius: 1.75rem;
-  background-color: var(--color-paper-2);
+  border: 2px solid var(--color-edge);
+  border-radius: 1.5rem;
+  background-color: #fff;
   padding: clamp(1.25rem, 3vw, 2rem);
 }
 select {
   appearance: none;
   padding-right: 2.25rem !important;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%238a7aa6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5' fill='none' stroke='%23201c35' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.875rem center;
 }
@@ -217,30 +224,6 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 
-/* the page is a purple room; working pages are white sheets laid on it */
-body:has(.sheet) {
-  background: #43247a;
-}
-.sheet {
-  border-radius: 2.5rem;
-  background: var(--color-paper);
-}
-@media (max-width: 40rem) {
-  .sheet {
-    border-radius: 1.75rem;
-  }
-}
-/* a white card inside a purple room keeps the light inks */
-.light {
-  --color-paper: #ffffff;
-  --color-paper-2: #f3eefb;
-  --color-ink: #1f1036;
-  --color-ink-soft: #574a6d;
-  --color-edge: #cfc1e6;
-  --color-grape: #5b2ea6;
-  --color-grape-dark: #43247a;
-  color: var(--color-ink);
-}
 /* nothing on the stage is cut by the edge of its box */
 .soft-edges canvas {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 7% 93%, transparent), linear-gradient(transparent, #000 6% 94%, transparent);
@@ -249,17 +232,24 @@ body:has(.sheet) {
   mask-composite: intersect;
 }
 
-/* kept as a no-op name so older markup stays flat */
+/* faint dots behind a page with one card on it */
 @utility bg-dots {
-  background-image: none;
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent) 1.4px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.hero-grid {
+  background-image: linear-gradient(#201c350a 1px, transparent 1px), linear-gradient(90deg, #201c350a 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to right, transparent, #000), linear-gradient(#000 60%, transparent);
+  mask-composite: intersect;
 }
 
-/* poster text: the words are the picture */
-@utility stencil {
-  font-family: var(--font-stencil);
+/* headings: chunky and tight */
+@utility headline {
+  font-family: var(--font-display);
   font-weight: 800;
-  line-height: 0.92;
-  text-transform: uppercase;
+  line-height: 1;
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 
@@ -298,41 +288,3 @@ body:has(.sheet) {
   border-radius: 6px;
 }
 
-/* four answers travelling down the line */
-.ribbon path {
-  stroke-dasharray: 26 14;
-  animation: ribbon 2.4s linear infinite;
-}
-@keyframes ribbon {
-  to {
-    stroke-dashoffset: -80;
-  }
-}
-
-/* one question as a stack of plates */
-.plates {
-  position: relative;
-  width: 300px;
-  height: 200px;
-  transform: rotateX(56deg) rotateZ(-36deg);
-  transform-style: preserve-3d;
-}
-.plate {
-  position: absolute;
-  inset: 0;
-  border-radius: 18px;
-  transform: translate3d(0, 0, var(--z));
-  transition: transform 420ms var(--ease-out-soft);
-  box-shadow: -5px 5px 0 0 rgb(31 16 54 / 0.28);
-}
-.plate[data-up="true"] {
-  transform: translate3d(70px, -70px, var(--z));
-}
-
-/* solid purple blocks get a side face of their own colour */
-.bg-grape {
-  --side: color-mix(in oklab, var(--color-grape), black 35%);
-}
-.bg-grape.border-edge {
-  border-color: transparent;
-}
