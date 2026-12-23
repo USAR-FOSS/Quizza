@@ -2,6 +2,8 @@ import { Room } from "@/components/site/page";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { Button } from "@/components/ui/button";
 
+export const metadata = { title: "Page not found - quizza" };
+
 export default function NotFound() {
   return (
     <Room className="text-center">

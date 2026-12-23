@@ -5,7 +5,7 @@ import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { Button } from "@/components/ui/button";
 
 export const metadata = {
-  title: "Platform Administration · Quizza",
+  title: "Platform Administration - quizza",
 };
 
 export default async function AdminPage() {
