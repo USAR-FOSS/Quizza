@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: { useTypeScriptCli: false },
+  experimental: { useTypeScriptCli: false, serverActions: { bodySizeLimit: "8mb" } },
   async headers() {
     return [
       {

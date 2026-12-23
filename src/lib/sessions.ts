@@ -25,7 +25,7 @@ import { scheduleReveal } from "@/lib/realtime/scheduler";
 import { settleDueQuestion } from "@/lib/realtime/settlement";
 import { generateJoinCode, generateToken } from "@/lib/codes";
 import { QUESTION_TYPES, OPTION_COLORS } from "@/lib/quiz-constants";
-import { clampResponseMs, computePoints } from "@/lib/scoring";
+import { clampResponseMs, computePoints, matchesAccepted, publicSettings } from "@/lib/scoring";
 import {
   canDiscloseScorecardAnswer,
   canRevealAnswers,
@@ -793,7 +793,7 @@ export async function listQuestions(code: string, clientToken: string | null) {
         mediaUrl: q.mediaUrl,
         timeLimitSec: limitFor(q.timeLimitSec, participant),
         points: q.points,
-        settings: q.settings ?? {},
+        settings: publicSettings(q.settings),
         options: opts.map((o) => ({
           id: o.id,
           position: o.position,
@@ -904,7 +904,8 @@ export async function submitAnswer(
 
   const meta = QUESTION_TYPES[q.type];
   const settings = await sessionSettings(s);
-  if (input.powerup && (!meta.scorable || !enabledPowerups(settings, s.mode).includes(input.powerup))) {
+  const scorable = meta.scorable || (q.type === "open_text" && Boolean(q.settings.accepted?.length));
+  if (input.powerup && (!scorable || !enabledPowerups(settings, s.mode).includes(input.powerup))) {
     throw new HttpError(
       422,
       "powerup_unavailable",
@@ -985,6 +986,7 @@ export async function submitAnswer(
       );
     }
     textValue = text;
+    if (scorable) isCorrect = matchesAccepted(text, q.settings.accepted ?? []);
   }
 
   let responseMs: number | null = null;
@@ -1024,7 +1026,7 @@ export async function submitAnswer(
   responseMs = clampResponseMs(responseMs, limitSec);
 
   const baseScore = computePoints({
-    scorable: meta.scorable,
+    scorable,
     isCorrect,
     basePoints: q.points,
     timeLimitSec: limitSec,
@@ -1239,6 +1241,7 @@ export async function getResults(code: string, ctx: ResultsContext) {
       return {
         questionId: q.id,
         prompt: q.prompt,
+        accepted: showAnswers && q.type === "open_text" ? (q.settings.accepted ?? []) : [],
         explanation: showAnswers ? (q.explanation ?? null) : null,
         mediaUrl: q.mediaUrl,
         type: q.type,

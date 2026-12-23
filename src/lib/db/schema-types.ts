@@ -33,6 +33,8 @@ export type QuestionSettings = {
   speedBonus?: boolean | null;
   /** open-text marking guide: criteria and the points each is worth */
   rubric?: { label: string; points: number }[];
+  /** typed answers that score automatically on open text */
+  accepted?: string[];
 };
 
 export type QuestionRow = {

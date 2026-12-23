@@ -384,6 +384,9 @@ export function ResultsView({ code }: { code: string }) {
                   {q.type === "word_cloud" && (
                     <WordCloud values={q.textValues} />
                   )}
+                  {q.accepted.length > 0 && (
+                    <p className="mt-3 text-sm font-bold">Accepted: {q.accepted.join(", ")}</p>
+                  )}
                   {q.type !== "word_cloud" && q.textValues.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {q.textValues.map((t, j) => (

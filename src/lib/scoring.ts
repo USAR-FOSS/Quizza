@@ -40,3 +40,17 @@ export function clampResponseMs(
   const limitMs = timeLimitSec * 1000;
   return Math.min(limitMs, Math.max(0, Math.round(elapsedMs)));
 }
+
+const typed = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").replace(/^[\s"'.,!?]+|[\s"'.,!?]+$/g, "");
+
+export function matchesAccepted(answer: string, accepted: readonly string[]): boolean {
+  return accepted.some((a) => typed(a) === typed(answer));
+}
+
+/** Question settings as sent to a screen before the reveal: no answer key. */
+export function publicSettings<T extends { accepted?: unknown; rubric?: unknown }>(settings: T | null | undefined) {
+  const rest: Record<string, unknown> = { ...settings };
+  delete rest.accepted;
+  delete rest.rubric;
+  return rest as Omit<T, "accepted" | "rubric">;
+}

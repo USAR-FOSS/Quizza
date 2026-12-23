@@ -23,7 +23,9 @@ const QuestionSettingsSchema = z.object({
   scaleMinLabel: z.string().max(100).optional(),
   scaleMaxLabel: z.string().max(100).optional(),
   maxWords: z.number().int().positive().optional(),
-  speedBonus: z.boolean().nullable().optional()
+  speedBonus: z.boolean().nullable().optional(),
+  rubric: z.array(z.object({ label: z.string().max(120), points: z.number().int().min(0).max(5000) })).max(10).optional(),
+  accepted: z.array(z.string().min(1).max(120)).max(10).optional()
 }).strict();
 
 const PortableOptionSchema = z.object({
@@ -41,6 +43,7 @@ const PortableQuestionSchema = z.object({
   timeLimitSec: z.number().int().min(5).max(300).default(20),
   points: z.number().int().min(0).max(5000).default(100),
   settings: QuestionSettingsSchema.default({}),
+  explanation: z.string().max(1000).nullable().optional(),
   options: z.array(PortableOptionSchema).max(8).default([])
 }).strict();
 
@@ -178,6 +181,7 @@ export function exportToPortableQuiz(
     timeLimitSec: number;
     points: number;
     settings: QuestionSettings;
+    explanation?: string | null;
     options: Array<{
       position: number;
       label: string;
@@ -206,6 +210,7 @@ export function exportToPortableQuiz(
         timeLimitSec: q.timeLimitSec,
         points: q.points,
         settings: q.settings || {},
+        ...(q.explanation ? { explanation: q.explanation } : {}),
         options: (q.options || []).map(opt => ({
           position: opt.position,
           label: opt.label,

@@ -113,6 +113,7 @@ export type QuestionStats = {
     count: number;
     isCorrect: boolean;
   }[];
+  accepted: string[];
   textValues: string[];
   numberAverage: number | null;
 };

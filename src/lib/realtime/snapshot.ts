@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, getTableColumns } from "drizzle-orm";
+import { publicSettings } from "@/lib/scoring";
 import { db } from "@/lib/db";
 import {
   answers,
@@ -183,7 +184,7 @@ export async function buildSnapshots(
       type: current.type,
       prompt: current.prompt,
       mediaUrl: current.mediaUrl,
-      settings: current.settings,
+      settings: publicSettings(current.settings),
       timeLimitSec: current.timeLimitSec + s.extensionSec,
       startedAt: s.questionStartedAt ? s.questionStartedAt.toISOString() : null,
       index: currentIndex,

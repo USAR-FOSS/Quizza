@@ -28,6 +28,7 @@ export async function importPortableQuiz(ownerId: string, raw: unknown): Promise
           timeLimitSec: q.timeLimitSec ?? 20,
           points: q.points ?? 100,
           settings: q.settings ?? {},
+          explanation: q.explanation ?? null,
         })
         .returning({ id: questions.id });
       const list = [...(q.options ?? [])].sort((a, b) => a.position - b.position);
