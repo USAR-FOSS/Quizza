@@ -86,6 +86,25 @@ export function QuestionEditor({
       </label>
       {question.type === "open_text" && (
         <label className="mt-4 block text-sm font-bold">
+          Accepted answers, one per line. A typed match scores by itself.
+          <textarea
+            key={question.id}
+            defaultValue={(question.settings.accepted ?? []).join("\n")}
+            onBlur={(e) =>
+              onChange({
+                settings: {
+                  ...question.settings,
+                  accepted: e.target.value.split("\n").map((a) => a.trim().slice(0, 120)).filter(Boolean).slice(0, 10),
+                },
+              })
+            }
+            rows={2}
+            className="mt-1 w-full rounded-xl border-2 border-ink bg-paper-2 p-3 font-medium"
+          />
+        </label>
+      )}
+      {question.type === "open_text" && (
+        <label className="mt-4 block text-sm font-bold">
           Marking guide, one per line as points: criterion
           <textarea
             key={question.id}

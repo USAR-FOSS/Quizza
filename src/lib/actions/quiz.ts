@@ -249,6 +249,7 @@ const updateQuestionSchema = z.object({
       scaleMaxLabel: z.string().max(40).optional(),
       maxWords: z.number().int().min(1).max(10).optional(),
       speedBonus: z.boolean().nullable().optional(),
+      accepted: z.array(z.string().trim().min(1).max(120)).max(10).optional(),
       rubric: z.array(z.object({ label: z.string().trim().min(1).max(120), points: z.number().int().min(0).max(5000) })).max(10).optional(),
     })
     .optional(),

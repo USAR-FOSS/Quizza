@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { computePoints, clampResponseMs } from "@/lib/scoring";
+import { computePoints, clampResponseMs, matchesAccepted, publicSettings } from "@/lib/scoring";
 
 describe("computePoints", () => {
   const base = { basePoints: 1000, timeLimitSec: 20, responseMs: 0, speedBonus: false };
@@ -43,5 +43,17 @@ describe("clampResponseMs", () => {
   it("clamps to the time limit and floors at 0", () => {
     expect(clampResponseMs(-5, 20)).toBe(0);
     expect(clampResponseMs(999999, 20)).toBe(20000);
+  });
+});
+
+describe("typed answers", () => {
+  it("ignores case, spacing and edge punctuation", () => {
+    expect(matchesAccepted("  New   Delhi. ", ["new delhi"])).toBe(true);
+    expect(matchesAccepted("Delhi", ["new delhi"])).toBe(false);
+    expect(matchesAccepted("", [])).toBe(false);
+  });
+
+  it("never sends the answer key with a question", () => {
+    expect(publicSettings({ accepted: ["x"], rubric: [], maxWords: 2 })).toEqual({ maxWords: 2 });
   });
 });

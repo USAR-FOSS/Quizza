@@ -23,7 +23,9 @@ const QuestionSettingsSchema = z.object({
   scaleMinLabel: z.string().max(100).optional(),
   scaleMaxLabel: z.string().max(100).optional(),
   maxWords: z.number().int().positive().optional(),
-  speedBonus: z.boolean().nullable().optional()
+  speedBonus: z.boolean().nullable().optional(),
+  rubric: z.array(z.object({ label: z.string().max(120), points: z.number().int().min(0).max(5000) })).max(10).optional(),
+  accepted: z.array(z.string().min(1).max(120)).max(10).optional()
 }).strict();
 
 const PortableOptionSchema = z.object({
