@@ -15,6 +15,9 @@ three rounds. Latencies in milliseconds as p50 / p95 / p99.
 | 10 rooms x 1,000 (before) | 10158 / 53505 / 55236 | 4029 / 21651 / 47540 | 8254 / 50310 / 52709 | 3,493 | 3.4 GB | 2.7 GB |
 | 10 rooms x 1,000 (after) | 14302 / 31660 / 35532 | 1538 / 14115 / 22854 | 2310 / 8086 / 19435 | 0 | 2.0 GB | 2.7 GB |
 
+A second 1,000-player run after the redesign: answer 47 / 165 / 225, question 137 / 169 / 171,
+reveal 62 / 134 / 135, 0 errors, 193 MB, 688 MB peak.
+
 The 50-player run was done with an earlier version of the script and only its join, answer and
 first-question numbers were valid, so it is left out.
 

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { desc, eq, sql } from "drizzle-orm";
-import { ArrowUpRight, Plus, Shapes, Radio, Trophy } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { db } from "@/lib/db";
 import { quizzes, sessions } from "@/lib/db/schema";
 import { getCurrentUser, isUserAdmin, oidcEnabled } from "@/lib/auth";
@@ -79,32 +79,10 @@ async function Inner() {
         </div>
         <QuizBuddy className="absolute -bottom-3 right-3 hidden w-52 rotate-6 lg:block" />
       </section>
-      <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-5">
-        {[
-          { icon: Shapes, value: rows.length, label: "Quizzes made" },
-          {
-            icon: Radio,
-            value: recentSessions.filter(active).length,
-            label: "Active in recent runs",
-          },
-          {
-            icon: Trophy,
-            value: rows.reduce((total, q) => total + q.questions.length, 0),
-            label: "Good questions",
-          },
-        ].map(({ icon: Icon, value, label }) => (
-          <div
-            key={label}
-            className="rounded-2xl border border-ink/10 bg-paper p-4 sm:p-5"
-          >
-            <Icon className="size-5 text-grape" />
-            <p className="mt-3 font-display text-3xl font-extrabold tabular-nums">
-              {value}
-            </p>
-            <p className="mt-1 text-xs text-ink-soft sm:text-sm">{label}</p>
-          </div>
-        ))}
-      </div>
+      <p className="mt-5 font-semibold text-ink-soft">
+        Quizzes: {rows.length}. Questions: {rows.reduce((total, q) => total + q.questions.length, 0)}. Active
+        in recent runs: {recentSessions.filter(active).length}.
+      </p>
       <QuizLibrary
         quizzes={rows.map((q) => ({
           id: q.id,

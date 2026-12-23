@@ -167,3 +167,8 @@ precedence.
 For help, include the commit, Node/pnpm versions, command, and redacted error in
 [Discussions](https://github.com/USAR-FOSS/Quizza/discussions). Use the
 [security policy](../SECURITY.md) for sensitive reports.
+
+## Browser journey
+
+`pnpm build && CHROME_PATH=/path/to/chrome pnpm e2e` with DATABASE_URL, AUTH_SECRET and REDIS_URL set.
+One host, two phones, a mock model provider, port 3100.
