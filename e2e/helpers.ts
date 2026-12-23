@@ -6,6 +6,8 @@ export const desk = { width: 1440, height: 900 };
 
 /** One screenshot per screen (from Chromium only), and no screen may scroll sideways. */
 export async function shot(page: Page, name: string) {
+  // A picture of a spinner proves nothing.
+  await expect(page.locator(".skeleton").or(page.getByText("Loading", { exact: true }))).toHaveCount(0);
   if (page.context().browser()?.browserType().name() === "chromium")
     await page.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: true });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

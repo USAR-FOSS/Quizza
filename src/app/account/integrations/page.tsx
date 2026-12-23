@@ -28,7 +28,7 @@ export default function Page() {
     <>
       <Navbar />
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
-        <h1 className="mb-8 font-display text-4xl font-extrabold">Integrations</h1>
+        <h1 className="stencil border-b-4 border-ink pb-3 text-6xl sm:text-7xl">Integrations</h1>
         <Suspense fallback={<p>Loading</p>}><Inner /></Suspense>
       </main>
     </>
