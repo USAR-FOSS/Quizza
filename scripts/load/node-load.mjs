@@ -61,7 +61,10 @@ function listen(path, n, onPhase) {
           if (!frame.startsWith("data: ")) continue;
           const phase = /"phase":"(\w+)"/.exec(frame)?.[1];
           if (phase) onPhase(phase, frame);
-          if (first) (first = false), resolve(req);
+          if (first) {
+            first = false;
+            resolve(req);
+          }
         }
       });
       res.on("error", () => fail("stream broke"));
@@ -112,7 +115,11 @@ async function runRoom(r) {
   state.total = joined.length;
 
   const control = (action) => post(`${path}/control`, { action }, { authorization: `Bearer ${room.hostToken}` });
-  const within = (promise, what) => Promise.race([promise, sleep(30_000).then(() => fail(`${what} not seen by all`))]);
+  const within = (promise, what) => {
+    let timer;
+    const late = new Promise((done) => (timer = setTimeout(() => done(fail(`${what} not seen by all`)), 30_000)));
+    return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+  };
 
   for (let round = 0; round < rounds; round++) {
     await sleep(1000);
@@ -125,20 +132,22 @@ async function runRoom(r) {
     const q = state.question;
     if (!q) break;
     waiters.length = 0;
-    state.want = undefined;
+    // Listen before answering in case the reveal arrives early.
+    const revealSeen = reached("reveal", round);
     await Promise.all(joined.map(async (p, i) => {
       // Everyone answers inside five seconds, the worst realistic burst.
       await sleep(Math.random() * 5000);
-      const t = performance.now();
+      const t = (state.since = performance.now());
       const res = await post(`${path}/answers`, { questionId: q.id, clientToken: p.token, optionId: q.options[i % 4].id }, { "x-forwarded-for": address(p.n) });
       metrics.answer.push(performance.now() - t);
       if (res.status !== 200) fail(`answer ${res.status}`);
     }));
     await sleep(500);
-    const revealSeen = reached("reveal", round);
-    state.since = performance.now();
-    const revealed = await control("reveal");
-    if (revealed.status !== 200 && revealed.status !== 409) fail(`reveal ${revealed.status}`);
+    if (state.seen.size < state.total) {
+      if (!state.seen.size) state.since = performance.now();
+      const revealed = await control("stop_timer");
+      if (revealed.status !== 200) fail(`reveal ${revealed.status}`);
+    }
     await within(revealSeen, "reveal");
     waiters.length = 0;
   }
@@ -171,3 +180,4 @@ console.log(JSON.stringify({
 }));
 for (const req of streams) req.destroy();
 agent.destroy();
+process.exit(0);
