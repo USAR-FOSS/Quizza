@@ -24,9 +24,11 @@ import { layout, VERDICT_MS, type Layout, type Scene } from "@/lib/stage-layout"
 import { CAPACITY, makeCast } from "./cast";
 import { NameTag, TAG_LIMIT, Still } from "./still";
 
-type Body = { x: number; y: number; z: number; vy: number; wait: number; born: number };
+type Body = { x: number; y: number; z: number; vy: number; wait: number };
 const HATS = ["#ffc23d", "#ff6f59", "#38c6a0", "#5aa9ff", "#f2f2f2"];
 const CONFETTI = 260;
+// Each phase mounts its own stage, so where everyone stood is kept here: they walk on, not drop in again.
+const stood = new Map<string, Body>();
 const WHITE = new Color(0xffffff);
 
 /** The room as a lit stage: one character per player, platforms for answers and places. */
@@ -121,8 +123,12 @@ export default function Stage3D({
       const fresh = new Set(next.mode === "crowd" ? next.answered : []);
       for (const a of target.actors) {
         const b = bodies.get(a.id);
-        if (!b) bodies.set(a.id, { x: a.x, z: a.z, y: still ? a.y : a.y + 5 + (a.variant % 40) / 10, vy: 0, wait: still ? 0 : (a.variant % 50) / 100, born: now });
-        else if (((fresh.has(a.id) && !answered.has(a.id)) || (a.say && !said.has(a.id))) && !still) b.vy = 7;
+        if (!b) {
+          const was = still ? undefined : stood.get(a.id);
+          const fresh = was ? { ...was, vy: 0, wait: 0 } : { x: a.x, z: a.z, y: still ? a.y : a.y + 5 + (a.variant % 40) / 10, vy: 0, wait: still ? 0 : (a.variant % 50) / 100 };
+          bodies.set(a.id, fresh);
+          stood.set(a.id, fresh);
+        } else if (((fresh.has(a.id) && !answered.has(a.id)) || (a.say && !said.has(a.id))) && !still) b.vy = 7;
       }
       answered = fresh;
       said = new Set(target.actors.flatMap((a) => (a.say ? [a.id] : [])));
@@ -304,7 +310,9 @@ export default function Stage3D({
         if (!tag || !b) continue;
         point.set(b.x, b.y - 0.02, b.z + 0.3).project(camera);
         tag.style.transform = `translate(-50%, 0) translate(${((point.x + 1) / 2) * w}px, ${Math.min(h - 28, ((1 - point.y) / 2) * h)}px)`;
-        tag.style.visibility = b.y > -1 ? "visible" : "hidden";
+        // Tags on packed platforms would cover each other: past a dozen, only the winners get theirs.
+        const packed = next.mode === "bins" && target.actors.length > 12 && !(verdict && a.pad === next.correct);
+        tag.style.visibility = b.y > -1 && !packed ? "visible" : "hidden";
       }
     }
 

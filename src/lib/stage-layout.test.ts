@@ -20,11 +20,13 @@ describe("stage layout", () => {
     expect(width(layout({ mode: "crowd", players: people(1000) }))).toBeGreaterThan(30);
   });
 
-  it("puts each player on the platform they picked and the rest behind", () => {
+  it("puts each player on the platform they picked and the rest in front", () => {
     const players = people(5).map((p, i) => ({ ...p, pad: i < 3 ? 0 : i === 3 ? 1 : null }));
     const l = layout({ mode: "bins", players, pads: [{ label: "A", color: "#f00" }, { label: "B", color: "#0f0" }], correct: 0 });
     expect(l.actors.filter((a) => a.pad === 0)).toHaveLength(3);
-    expect(l.actors.find((a) => a.id === "p4")!.z).toBeLessThan(Math.min(...l.actors.filter((a) => a.pad === 0).map((a) => a.z)));
+    const rest = l.actors.find((a) => a.id === "p4")!;
+    expect(rest.z).toBeGreaterThan(Math.max(...l.actors.filter((a) => a.pad === 0).map((a) => a.z)));
+    expect(rest.y).toBe(0);
     expect(inside(l)).toBe(true);
   });
 

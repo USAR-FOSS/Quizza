@@ -80,10 +80,10 @@ export function layout(scene: Scene): Layout {
       pads.push({ x, y: 0.25, z: (1 - rows) * gap * 0.45, w, h: 0.5, d, color: pad.color, label: pad.label });
       actors.push(...block(groups[i], x, cols, 0, 0.5, i, gap));
     });
-    // Whoever did not answer waits behind the platforms.
+    // Whoever did not answer waits on the floor in front of the platforms.
     const idle = scene.players.filter((p) => p.pad === null);
     const wide = Math.max(6, Math.ceil(Math.sqrt(idle.length * 8)));
-    actors.push(...block(idle, 0, wide, -rows * gap - 0.8, rows * RAKE * 0.6, -1, 1.1, 0.8));
+    actors.push(...block(idle, 0, wide, 1.6 + Math.ceil(idle.length / wide) * 0.8, 0, -1, 1.1, 0.8));
   } else {
     const [first, second, third] = scene.top;
     const places = [second, first, third].filter(Boolean);
