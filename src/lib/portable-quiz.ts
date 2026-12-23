@@ -3,6 +3,9 @@ import type { QuestionType, QuizSettings, QuestionSettings } from "./db/schema-t
 
 export const PORTABLE_QUIZ_SCHEMA_VERSION = "1.0.0";
 
+// Media is rendered in every player's browser: https only, never javascript: or data:.
+const httpsUrl = z.string().url().max(2000).startsWith("https://");
+
 const QuestionTypeSchema = z.enum([
   "multiple_choice",
   "true_false",
@@ -25,7 +28,7 @@ const QuestionSettingsSchema = z.object({
 
 const PortableOptionSchema = z.object({
   position: z.number().int().min(0),
-  label: z.string().min(1).max(500),
+  label: z.string().min(1).max(120),
   isCorrect: z.boolean().default(false),
   color: z.string().nullable().optional()
 }).strict();
@@ -33,20 +36,20 @@ const PortableOptionSchema = z.object({
 const PortableQuestionSchema = z.object({
   position: z.number().int().min(0),
   type: QuestionTypeSchema,
-  prompt: z.string().min(1).max(2000),
-  mediaUrl: z.string().url().nullable().optional(),
-  timeLimitSec: z.number().int().min(5).max(300).default(30),
-  points: z.number().int().min(0).max(10000).default(1000),
+  prompt: z.string().min(1).max(300),
+  mediaUrl: httpsUrl.nullable().optional(),
+  timeLimitSec: z.number().int().min(5).max(300).default(20),
+  points: z.number().int().min(0).max(5000).default(100),
   settings: QuestionSettingsSchema.default({}),
-  options: z.array(PortableOptionSchema).default([])
+  options: z.array(PortableOptionSchema).max(8).default([])
 }).strict();
 
 const PortableQuizSettingsSchema = z.object({
   teamSelection: z.boolean().optional(),
   teamNames: z.array(z.string().min(1).max(100)).optional(),
   teamSize: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
-  coverImage: z.string().url().nullable().optional(),
-  iconImage: z.string().url().nullable().optional(),
+  coverImage: httpsUrl.nullable().optional(),
+  iconImage: httpsUrl.nullable().optional(),
   speedBonus: z.boolean().optional(),
   powerups: z.boolean().optional(),
   powerupUses: z.number().int().min(1).max(3).optional(),
@@ -64,10 +67,10 @@ export const PortableQuizSchema = z.object({
   exportedAt: z.string().datetime(),
   generator: z.string().default("Quizza-Engine"),
   quiz: z.object({
-    title: z.string().min(1).max(255),
-    description: z.string().max(2000).nullable().default(null),
+    title: z.string().min(1).max(120),
+    description: z.string().max(500).nullable().default(null),
     settings: PortableQuizSettingsSchema.default({}),
-    questions: z.array(PortableQuestionSchema).min(1, "A portable quiz must contain at least one question")
+    questions: z.array(PortableQuestionSchema).min(1, "A portable quiz must contain at least one question").max(200)
   }).strict()
 }).strict();
 

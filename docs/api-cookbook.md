@@ -727,3 +727,20 @@ For related architectural notes and open items, consult:
 - [Design decisions: ADR 0011 (API surface and OpenAPI)](decisions.md#0011---api-surface-and-documentation-rest-plus-openapi)
 - [Design decisions: ADR 0014 (Host authentication)](decisions.md#0014---host-authentication-oidc-and-emailpassword)
 - [Current implementation and remaining gaps](gaps.md#infrastructure-and-integrity-limits)
+
+## Owner API with a token
+
+Create a token under Dashboard, API tokens and webhooks.
+
+```bash
+curl -H "authorization: Bearer $QUIZZA_TOKEN" https://quizza.example/api/v1/quizzes/$QUIZ_ID/export > quiz.json
+curl -H "authorization: Bearer $QUIZZA_TOKEN" -H 'content-type: application/json' \
+  --data-binary @quiz.json 'https://quizza.example/api/v1/quizzes/import?preview=1'
+```
+
+Drop `?preview=1` to create the draft (needs `quiz:write`).
+
+## Verifying a webhook
+
+Compute `HMAC_SHA256(secret, X-Quizza-Timestamp + "." + rawBody)` as hex, compare it to
+`X-Quizza-Signature` in constant time, and reject timestamps more than 300 seconds old.

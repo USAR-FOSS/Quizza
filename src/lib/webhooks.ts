@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
+import { safeFetch } from "@/lib/safe-fetch";
 
 export type SessionWebhookEventType =
   | "session.created"
@@ -231,7 +232,7 @@ export async function deliverWebhook({
   maxRetries = 3,
   backoffMs = DEFAULT_BACKOFF_MS,
   timeoutMs = DEFAULT_TIMEOUT_MS,
-  fetchFn = globalThis.fetch,
+  fetchFn,
   sleeper = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms)),
   allowPrivateNetworks = false,
 }: WebhookDeliveryOptions): Promise<WebhookDeliveryResult> {
@@ -260,7 +261,7 @@ export async function deliverWebhook({
     let isSuccess = false;
 
     try {
-      const response = await fetchFn(url, {
+      const init = {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -272,7 +273,13 @@ export async function deliverWebhook({
         },
         body: payloadString,
         signal: controller.signal,
-      });
+      };
+      // By default the address is checked at connect time and redirects are not followed.
+      const response = fetchFn
+        ? await fetchFn(url, init)
+        : await safeFetch(url, { ...init, method: "POST", timeoutMs, allowPrivate: allowPrivateNetworks }).then(
+            (r) => ({ status: r.status, ok: r.status >= 200 && r.status < 300, statusText: "" }),
+          );
 
       statusCode = response.status;
       if (response.ok) {

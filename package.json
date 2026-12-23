@@ -2,6 +2,7 @@
   "name": "quizza",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=24 <25"
@@ -33,6 +34,7 @@
     "motion": "^14.14.0",
     "nanoid": "^6.0.2",
     "next": "16.4.6",
+    "nodemailer": "^7.0.13",
     "postgres": "^3.4.11",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
@@ -45,6 +47,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4.3.5",
     "@types/node": "^24.19.5",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

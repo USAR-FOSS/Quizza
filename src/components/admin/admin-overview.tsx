@@ -267,7 +267,7 @@ export function AdminOverviewClient() {
                           <td className="py-3.5 text-right">
                             <div className="flex items-center justify-end gap-2">
                               <Link
-                                href={`/results/${s.code}`}
+                                href={`/results/${s.id}`}
                                 target="_blank"
                                 className="inline-flex size-8 items-center justify-center rounded-lg border border-ink/20 text-ink-soft transition-colors hover:border-ink hover:text-ink"
                                 title="Inspect Results"

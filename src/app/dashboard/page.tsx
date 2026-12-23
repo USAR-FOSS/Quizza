@@ -5,9 +5,10 @@ import { desc, eq, sql } from "drizzle-orm";
 import { ArrowUpRight, Plus, Shapes, Radio, Trophy } from "lucide-react";
 import { db } from "@/lib/db";
 import { quizzes, sessions } from "@/lib/db/schema";
-import { getCurrentUser, isUserAdmin } from "@/lib/auth";
+import { getCurrentUser, isUserAdmin, oidcEnabled } from "@/lib/auth";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
+import { ImportQuiz } from "@/components/dashboard/import-quiz";
 import { QuizLibrary } from "@/components/dashboard/quiz-library";
 import { QuizBuddy } from "@/components/ui/quiz-buddy";
 import { EndSession } from "@/components/dashboard/end-session";
@@ -60,6 +61,11 @@ async function Inner() {
           <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">
             Your quizzes
           </h1>
+          {oidcEnabled() && !user.subject && (
+            <a href="/api/v1/auth/oidc/start?link=1" className="mt-2 inline-block text-sm font-semibold underline">
+              Link your FOSSClub sign-in
+            </a>
+          )}
           <p className="mt-3 max-w-sm text-ink-soft">
             Create, manage, and launch your quizzes.
           </p>
@@ -111,6 +117,10 @@ async function Inner() {
           updatedAt: q.updatedAt.toISOString(),
         }))}
       />
+      <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
+        <ImportQuiz />
+        <a href="/account/integrations" className="font-semibold underline">API tokens and webhooks</a>
+      </div>
       {recentSessions.length > 0 && (
         <section className="mt-12">
           <h2 className="font-display text-xl font-bold">Recently played</h2>
@@ -155,7 +165,7 @@ async function Inner() {
                     </Link>
                   )}
                   <Link
-                    href={`/results/${s.code}`}
+                    href={`/results/${s.id}`}
                     className="inline-flex items-center gap-1 text-sm font-bold"
                   >
                     Results

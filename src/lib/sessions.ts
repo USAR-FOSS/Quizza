@@ -35,6 +35,7 @@ import {
 import { seededShuffle } from "@/lib/shuffle";
 import { signViewToken, verifyViewToken } from "@/lib/view-token";
 import { isClean } from "@/lib/moderation";
+import { emitSessionWebhook } from "@/lib/webhook-events";
 import { csvField } from "@/lib/csv";
 import { applyPowerup, enabledPowerups, powerupUses } from "@/lib/powerups";
 import { matchingTeamName, normalizeTeamNames, normalizeTeamRoster, rosterTeamForEmail } from "@/lib/teams";
@@ -181,12 +182,14 @@ async function loadSnapshot(sessionId: string): Promise<QuizSnapshot | null> {
   return row?.quizSnapshot ?? null;
 }
 
-/** Most recent session for a code (codes are unique among non-ended runs). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** By session id (permanent links), or the most recent session for a reusable join code. */
 async function getSessionRow(code: string): Promise<SessionRow | undefined> {
   const [row] = await db
     .select(sessionColumns)
     .from(sessions)
-    .where(eq(sessions.code, code))
+    .where(UUID.test(code) ? eq(sessions.id, code) : eq(sessions.code, code))
     .orderBy(desc(sessions.createdAt))
     .limit(1);
   if (!row) return undefined;
@@ -446,6 +449,7 @@ export async function createSession(
           quizSnapshot,
         })
         .returning();
+      emitSessionWebhook(s.id, "session.created");
       return {
         id: s.id,
         code: s.code,
@@ -1693,6 +1697,8 @@ export async function controlSession(
       "state_changed",
       "The room moved on. Try again from the current round.",
     );
+  if (action === "start") emitSessionWebhook(s.id, "session.started");
+  if (patch.status === "ended") emitSessionWebhook(s.id, "session.ended");
 
   await publishState(s.id);
   return { ok: true as const };
