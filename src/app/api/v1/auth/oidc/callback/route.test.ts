@@ -33,7 +33,7 @@ describe("OIDC account identity", () => {
     vi.stubEnv("OIDC_CLIENT_SECRET", "test-secret");
     const cookies: Record<string, string> = { oidc_state: "state", oidc_verifier: "verifier", oidc_nonce: "nonce" };
     mocks.cookie.mockImplementation((key: string) => cookies[key] ? { value: cookies[key] } : undefined);
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ id_token: "signed-token" })));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => Response.json({ id_token: "signed-token" })));
     mocks.verify.mockResolvedValue({ payload: claims });
     mocks.lookup.mockResolvedValue([]);
     mocks.insert.mockResolvedValue([{ id: "new-account" }]);
