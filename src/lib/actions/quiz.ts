@@ -479,6 +479,40 @@ export async function deleteOption(optionId: string) {
     );
 }
 
+export async function reorderOptions(
+  questionId: string,
+  orderedIds: string[],
+): Promise<void> {
+  await requireQuestionOwner(questionId);
+  z.array(z.string().uuid()).parse(orderedIds);
+  const existing = await db
+    .select({ id: options.id })
+    .from(options)
+    .where(eq(options.questionId, questionId));
+
+  if (
+    new Set(orderedIds).size !== existing.length ||
+    orderedIds.length !== existing.length ||
+    existing.some((o) => !orderedIds.includes(o.id))
+  ) {
+    throw new Error("Option order must contain every option exactly once.");
+  }
+
+  await db.transaction(async (tx) => {
+    for (let i = 0; i < orderedIds.length; i++) {
+      await tx
+        .update(options)
+        .set({ position: i })
+        .where(
+          and(
+            eq(options.id, orderedIds[i]),
+            eq(options.questionId, questionId),
+          ),
+        );
+    }
+  });
+}
+
 /* ------------------------------------------------------------------ *
  *  loader (used by the builder page)
  * ------------------------------------------------------------------ */

@@ -264,6 +264,20 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
     await runSave(() => actions.deleteOption(optionId));
   }
 
+  function reorderOptions(questionId: string, orderedIds: string[]) {
+    const q = quiz.questions.find((x) => x.id === questionId);
+    if (!q) return;
+    const map = new Map(q.options.map((o) => [o.id, o]));
+    const next = orderedIds
+      .map((id, i) => {
+        const o = map.get(id)!;
+        return { ...o, position: i };
+      })
+      .filter(Boolean);
+    setOptions(questionId, next);
+    void runSave(() => actions.reorderOptions(questionId, orderedIds));
+  }
+
   const selected = quiz.questions.find((q) => q.id === selectedId) ?? null;
 
   return (
@@ -378,6 +392,9 @@ export function Builder({ initial }: { initial: QuizWithQuestions }) {
               }
               onSetCorrect={(oid) => setCorrect(selected.id, oid)}
               onDeleteOption={(oid) => deleteOption(selected.id, oid)}
+              onReorderOptions={(orderedIds) =>
+                reorderOptions(selected.id, orderedIds)
+              }
             />
           ) : (
             <EmptyState />
