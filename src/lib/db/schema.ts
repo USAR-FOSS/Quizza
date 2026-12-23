@@ -57,6 +57,7 @@ export const users = pgTable(
     // scrypt hash for email/password accounts; null for OIDC accounts.
     passwordHash: text("password_hash"),
     role: text("role").notNull().default("host"),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     sessionVersion: integer("session_version").default(1).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -377,3 +378,19 @@ export const answersRelations = relations(answers, ({ one }) => ({
     references: [options.id],
   }),
 }));
+
+/* single-use links for email verification and password recovery */
+export const authTokens = pgTable(
+  "auth_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    purpose: text("purpose").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+  },
+  (t) => [uniqueIndex("auth_tokens_hash_key").on(t.tokenHash), index("auth_tokens_user_idx").on(t.userId)],
+);

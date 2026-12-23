@@ -15,6 +15,7 @@ const ERROR_TEXT: Record<string, string> = {
   oidc_token: "FOSSClub did not accept the sign-in. Please try again.",
   oidc_verify: "Could not verify the FOSSClub token.",
   oidc_email_unverified: "FOSSClub must verify your email address before you can sign in here.",
+  oidc_link: "Linking did not finish. Sign in with your password and try again.",
   oidc_account_conflict: "This email already belongs to another account. Use its original sign-in method or contact the instance operator.",
   oidc_error: "Something went wrong completing sign-in. Please try again.",
 };
@@ -157,6 +158,7 @@ export function AuthForm({
               ? "Sign in"
               : "Create account"}
         </button>
+        <a href="/account/forgot" className="block text-center text-sm font-semibold underline">Forgot your password?</a>
       </form>
 
       {oidcAvailable && (

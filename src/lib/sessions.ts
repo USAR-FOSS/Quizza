@@ -181,12 +181,14 @@ async function loadSnapshot(sessionId: string): Promise<QuizSnapshot | null> {
   return row?.quizSnapshot ?? null;
 }
 
-/** Most recent session for a code (codes are unique among non-ended runs). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** By session id (permanent links), or the most recent session for a reusable join code. */
 async function getSessionRow(code: string): Promise<SessionRow | undefined> {
   const [row] = await db
     .select(sessionColumns)
     .from(sessions)
-    .where(eq(sessions.code, code))
+    .where(UUID.test(code) ? eq(sessions.id, code) : eq(sessions.code, code))
     .orderBy(desc(sessions.createdAt))
     .limit(1);
   if (!row) return undefined;

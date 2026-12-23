@@ -5,7 +5,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { ArrowUpRight, Plus, Shapes, Radio, Trophy } from "lucide-react";
 import { db } from "@/lib/db";
 import { quizzes, sessions } from "@/lib/db/schema";
-import { getCurrentUser, isUserAdmin } from "@/lib/auth";
+import { getCurrentUser, isUserAdmin, oidcEnabled } from "@/lib/auth";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { QuizLibrary } from "@/components/dashboard/quiz-library";
@@ -60,6 +60,11 @@ async function Inner() {
           <h1 className="mt-3 font-display text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">
             Your quizzes
           </h1>
+          {oidcEnabled() && !user.subject && (
+            <a href="/api/v1/auth/oidc/start?link=1" className="mt-2 inline-block text-sm font-semibold underline">
+              Link your FOSSClub sign-in
+            </a>
+          )}
           <p className="mt-3 max-w-sm text-ink-soft">
             Create, manage, and launch your quizzes.
           </p>
@@ -155,7 +160,7 @@ async function Inner() {
                     </Link>
                   )}
                   <Link
-                    href={`/results/${s.code}`}
+                    href={`/results/${s.id}`}
                     className="inline-flex items-center gap-1 text-sm font-bold"
                   >
                     Results

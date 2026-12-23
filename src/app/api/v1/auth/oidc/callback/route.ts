@@ -5,7 +5,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
-import { createSessionCookie, oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
+import { createSessionCookie, getCurrentUser, oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
 
 function fail(req: NextRequest, reason: string) {
   return NextResponse.redirect(new URL(`/login?error=${reason}`, req.url));
@@ -90,6 +90,18 @@ export async function GET(req: NextRequest) {
       (typeof claims.preferred_username === "string" && claims.preferred_username) ||
       "Host";
     const picture = typeof claims.picture === "string" ? claims.picture : null;
+
+    // Explicit linking: the person is signed in here and has just signed in at the provider.
+    const linkUserId = jar.get("oidc_link")?.value;
+    if (linkUserId) {
+      jar.delete("oidc_link");
+      const current = await getCurrentUser();
+      if (!current || current.id !== linkUserId || current.subject) return fail(req, "oidc_link");
+      const [taken] = await db.select().from(users).where(eq(users.subject, sub)).limit(1);
+      if (taken) return fail(req, "oidc_account_conflict");
+      await db.update(users).set({ subject: sub }).where(eq(users.id, current.id));
+      return NextResponse.redirect(new URL("/dashboard?linked=1", req.nextUrl.origin));
+    }
 
     // Only the provider subject identifies an existing OIDC account. Linking
     // by email can expose a password account or retain a pre-registered password

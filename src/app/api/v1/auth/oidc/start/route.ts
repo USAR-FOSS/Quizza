@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { randomBytes, createHash } from "node:crypto";
-import { oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
+import { getCurrentUser, oidcEnabled, sanitizeRedirectPath } from "@/lib/auth";
 
 function b64url(buf: Buffer): string {
   return buf.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -35,6 +35,10 @@ export async function GET(req: NextRequest) {
   jar.set("oidc_state", state, opts);
   jar.set("oidc_nonce", nonce, opts);
   jar.set("oidc_next", next, opts);
+  // Linking is decided here, from our own session, never from a callback parameter.
+  const current = req.nextUrl.searchParams.get("link") ? await getCurrentUser() : null;
+  if (current) jar.set("oidc_link", current.id, opts);
+  else jar.delete("oidc_link");
 
   const auth = new URL(`${issuer}/auth`);
   auth.searchParams.set("response_type", "code");

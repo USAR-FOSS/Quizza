@@ -12,6 +12,8 @@ import {
   clearSessionCookie,
 } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { issueAccountToken } from "@/lib/account-tokens";
+import { mailEnabled, sendMail } from "@/lib/mail";
 import { ipFromHeaders } from "@/lib/client-ip";
 
 type Result = { ok: true } | { error: string };
@@ -55,6 +57,13 @@ export async function registerAction(input: unknown): Promise<Result> {
       passwordHash: await hashPassword(parsed.data.password),
     })
     .returning();
+  if (mailEnabled()) {
+    // Verification is offered, not required: a mail outage must not block sign-up.
+    const token = await issueAccountToken(u.id, "verify_email");
+    const base = (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    await sendMail(email, "Confirm your Quizza email", `Confirm your address within 24 hours:\n${base}/account/verify?token=${token}`)
+      .catch((error) => console.error("[mail] verification failed", error));
+  }
   await createSessionCookie(u.id, u.sessionVersion);
   return { ok: true };
 }
