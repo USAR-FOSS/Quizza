@@ -259,6 +259,7 @@ export async function buildSnapshots(
       phase === "reveal"
         ? {
             correctOptionId: playerSeesAnswers ? correctOptionId : null,
+            explanation: playerSeesAnswers ? (timedQuestion?.explanation ?? null) : null,
             tallies,
             totalAnswers,
             textValues,

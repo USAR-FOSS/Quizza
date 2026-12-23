@@ -311,6 +311,7 @@ export function ResultsView({ code }: { code: string }) {
                     <h3 className="font-display text-lg font-bold text-ink">
                       {i + 1}. {q.prompt || "Untitled question"}
                     </h3>
+                    {q.explanation && <p className="text-sm text-ink-soft">{q.explanation}</p>}
                     <span className="shrink-0 text-sm font-bold text-ink-soft">
                       {q.responses}{" "}
                       {q.responses === 1 ? "response" : "responses"}

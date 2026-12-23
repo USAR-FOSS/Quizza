@@ -119,6 +119,7 @@ async function Inner() {
       />
       <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
         <ImportQuiz />
+        <Link href="/classes" className="font-semibold underline">Classes and assignments</Link>
         <a href="/account/integrations" className="font-semibold underline">API tokens and webhooks</a>
       </div>
       {recentSessions.length > 0 && (

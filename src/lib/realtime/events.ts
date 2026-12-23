@@ -65,6 +65,8 @@ export interface PlayerSnapshot {
     totalAnswers: number;
     textValues: string[];
     numberAverage: number | null;
+    /** released together with the correct answer */
+    explanation?: string | null;
   } | null;
   leaderboard: LiveLeaderboardEntry[];
   /** Searchable attack targets are fetched separately; never expose scores here. */

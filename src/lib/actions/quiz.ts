@@ -234,6 +234,7 @@ const updateQuestionSchema = z.object({
     .nullable()
     .optional(),
   prompt: z.string().max(300).optional(),
+  explanation: z.string().trim().max(1000).nullable().optional(),
   timeLimitSec: z.number().int().min(5).max(300).optional(),
   points: z.number().int().min(0).max(5000).optional(),
   settings: z
@@ -244,6 +245,7 @@ const updateQuestionSchema = z.object({
       scaleMaxLabel: z.string().max(40).optional(),
       maxWords: z.number().int().min(1).max(10).optional(),
       speedBonus: z.boolean().nullable().optional(),
+      rubric: z.array(z.object({ label: z.string().trim().min(1).max(120), points: z.number().int().min(0).max(5000) })).max(10).optional(),
     })
     .optional(),
 });
@@ -336,6 +338,7 @@ export async function duplicateQuestion(
         type: original.type,
         position: original.position + 1,
         prompt: original.prompt,
+        explanation: original.explanation,
         timeLimitSec: original.timeLimitSec,
         points: original.points,
         mediaUrl,
@@ -593,6 +596,7 @@ export async function duplicateQuiz(quizId: string): Promise<string> {
           type: q.type,
           position: q.position,
           prompt: q.prompt,
+          explanation: q.explanation,
           mediaUrl: await copyAsset(q.mediaUrl),
           points: q.points,
           timeLimitSec: q.timeLimitSec,

@@ -299,3 +299,13 @@ scores, Names and Roles for rosters. It needs a registered platform to test agai
 platform key management and grade passback retries, and it should sit on the assignment
 model (0027) once that has real use. Until then the gradebook CSV covers manual import.
 QTI import would be a second, separate adapter into the portable format.
+
+## 0027 - Classes, assignments and learner privacy
+
+A class is private to its teacher. Learners join with a code while signed in; the teacher
+sees their display name, and email addresses only by choosing the email gradebook export.
+An assignment is a scheduled session tied to a class: enrolled accounts only, one attempt.
+Work after the due date is accepted until the late cutoff and marked late. Extra time is a
+per-learner percentage, copied onto the attempt when it starts and never shown to others.
+Removing a learner stops new attempts; past attempts stay with the session. Deleting a
+class closes its open assignments. Deleting a quiz deletes its sessions and answers.

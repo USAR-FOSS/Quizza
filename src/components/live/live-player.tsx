@@ -637,6 +637,9 @@ function RevealLive({
       <p className="mb-4 text-center text-xs font-bold uppercase tracking-[0.2em] text-ink-soft">
         Round {q.index + 1} · the room reveal
       </p>
+      {snap.reveal?.explanation && (
+        <p className="mb-4 rounded-2xl border-2 border-ink bg-paper p-4 text-sm font-semibold">{snap.reveal.explanation}</p>
+      )}
       {scored && result?.revealed && (
         <div className="mb-5 text-center">
           <div

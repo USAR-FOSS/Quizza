@@ -1,5 +1,6 @@
 import {
   pgTable,
+  primaryKey,
   pgEnum,
   uuid,
   text,
@@ -113,6 +114,8 @@ export const questions = pgTable(
     position: integer("position").notNull().default(0),
     type: questionType("type").notNull().default("multiple_choice"),
     prompt: text("prompt").notNull(),
+    // shown to learners when answers are released
+    explanation: text("explanation"),
     mediaUrl: text("media_url"),
     timeLimitSec: integer("time_limit_sec").default(20).notNull(),
     points: integer("points").default(100).notNull(),
@@ -175,6 +178,9 @@ export const sessions = pgTable(
     opensAt: timestamp("opens_at", { withTimezone: true }),
     closesAt: timestamp("closes_at", { withTimezone: true }),
     // host-granted extra seconds for the running round; reset on each new round
+    // set for assignments: only enrolled learners may join; work after dueAt is marked late
+    classId: uuid("class_id").references(() => classes.id, { onDelete: "set null" }),
+    dueAt: timestamp("due_at", { withTimezone: true }),
     extensionSec: integer("extension_sec").notNull().default(0),
     // immutable frozen snapshot of the quiz at launch time
     quizSnapshot: jsonb("quiz_snapshot").$type<QuizSnapshot>(),
@@ -211,6 +217,8 @@ export const participants = pgTable(
     avatarColor: text("avatar_color").default("grape").notNull(),
     avatarUrl: text("avatar_url"),
     score: integer("score").default(0).notNull(),
+    // accommodation copied from the class roster at join time
+    extraTimePct: integer("extra_time_pct").notNull().default(0),
     // client-held token so a participant can reconnect without re-joining.
     clientToken: text("client_token").notNull(),
     // signed-in participation: ties one attempt to one account.
@@ -266,6 +274,9 @@ export const answers = pgTable(
     numberValue: integer("number_value"), // scale
     isCorrect: boolean("is_correct").default(false).notNull(),
     responseMs: integer("response_ms"), // time taken, for speed bonus
+    late: boolean("late").notNull().default(false),
+    gradedAt: timestamp("graded_at", { withTimezone: true }),
+    feedback: text("feedback"),
     points: integer("points").default(0).notNull(),
     powerup: text("powerup").$type<"double" | "shield" | "safety_net" | "attack">(),
     powerupTargetId: uuid("powerup_target_id").references(() => participants.id, {
@@ -425,4 +436,28 @@ export const webhooks = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("webhooks_owner_idx").on(t.ownerId)],
+);
+
+/* a teacher's private group of learners */
+export const classes = pgTable(
+  "classes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    joinCode: text("join_code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("classes_code_key").on(t.joinCode), index("classes_owner_idx").on(t.ownerId)],
+);
+
+export const enrollments = pgTable(
+  "enrollments",
+  {
+    classId: uuid("class_id").notNull().references(() => classes.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    extraTimePct: integer("extra_time_pct").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.classId, t.userId] })],
 );
