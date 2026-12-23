@@ -35,7 +35,7 @@
     "motion": "^14.14.0",
     "nanoid": "^6.0.2",
     "next": "16.4.6",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^11.1.0",
     "postgres": "^3.4.11",
     "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
