@@ -224,7 +224,7 @@ export function ResultsView({ code }: { code: string }) {
                 },
                 {
                   Icon: Trophy,
-                  value: results.leaderboard[0]?.score ?? "—",
+                  value: results.leaderboard[0]?.score ?? "-",
                   label: "Leading score",
                 },
               ].map(({ Icon, value, label }) => (
@@ -253,7 +253,7 @@ export function ResultsView({ code }: { code: string }) {
 
             {/* leaderboard */}
             <section className="mt-5 rounded-3xl border-2 border-ink bg-paper p-4 shadow-pop">
-              <h2 className="px-1 font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+              <h2 className="px-1 font-display text-sm font-bold text-ink-soft">
                 Leaderboard
               </h2>
               {results.leaderboard.length === 0 ? (
@@ -493,7 +493,7 @@ export function ResultsView({ code }: { code: string }) {
 
                     {/* Per-Question Breakdown */}
                     <div className="space-y-3">
-                      <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+                      <h4 className="font-display text-xs font-bold tracking-wider text-ink-soft">
                         Question Breakdown
                       </h4>
                       {scorecard.breakdown.map((q) => (
@@ -550,7 +550,7 @@ export function ResultsView({ code }: { code: string }) {
                                 : "No time record"}
                             </span>
                             {q.powerup && (
-                              <span className="font-display font-bold uppercase tracking-wider text-grape">
+                              <span className="font-display font-bold tracking-wider text-grape">
                                 Powerup: {q.powerup}
                               </span>
                             )}

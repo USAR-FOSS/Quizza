@@ -40,7 +40,7 @@ export function ImageUpload({
 
   return (
     <div>
-      <label className="relative inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-ink/20 bg-white px-3 py-2 text-sm font-bold transition hover:border-grape focus-within:ring-2 focus-within:ring-grape">
+      <label className="relative inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-ink/20 bg-paper px-3 py-2 text-sm font-bold transition hover:border-grape focus-within:ring-2 focus-within:ring-grape">
         {busy ? (
           <Loader2 className="size-4 animate-spin text-grape" />
         ) : allowAudio ? (

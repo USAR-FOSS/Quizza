@@ -197,7 +197,7 @@ export function Host({ code }: { code: string }) {
         <Dialog title="Scan to join" onClose={() => setShowQR(false)}>
           <div className="flex flex-col items-center text-center">
             <QRCode value={joinUrl} size={260} className="mx-auto" />
-            <p className="mt-4 font-display text-xs font-bold uppercase tracking-widest text-grape">
+            <p className="mt-4 font-display text-xs font-bold text-grape">
               Room code
             </p>
             <p className="font-mono text-4xl font-extrabold tracking-wider text-ink sm:text-5xl">
@@ -488,7 +488,7 @@ function Lobby({
         </button>
 
         <div className="text-center sm:text-left">
-          <p className="font-display text-xs font-bold uppercase tracking-widest text-grape">
+          <p className="font-display text-xs font-bold text-grape">
             Join at
           </p>
           <p className="mt-0.5 break-all font-display text-base font-bold text-ink">
@@ -608,7 +608,7 @@ function Podium({ board }: { board: HostSnapshot["leaderboard"] }) {
           mode: "bins",
           colors: [],
           correct: null,
-          bins: places.map((e) => ({ count: e ? Math.max(4, Math.round((e.score / best) * 90)) : 0, color: blockColor(e?.avatarColor ?? null) })),
+          bins: places.map((e) => ({ count: e ? Math.max(4, Math.round((e.score / best) * 42)) : 0, color: blockColor(e?.avatarColor ?? null) })),
         }}
       />
       <ol className="grid grid-cols-3 gap-2">

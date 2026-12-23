@@ -86,7 +86,7 @@ export function ImageCropDialog({
 
         {/* Aspect Ratio Presets */}
         <div>
-          <label className="mb-2 block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+          <label className="mb-2 block font-display text-xs font-bold tracking-wider text-ink-soft">
             Aspect Ratio
           </label>
           <div className="flex gap-2">
@@ -111,7 +111,7 @@ export function ImageCropDialog({
         {/* Zoom Slider */}
         <div>
           <div className="flex items-center justify-between font-display text-xs font-bold text-ink-soft">
-            <span className="flex items-center gap-1.5 uppercase tracking-wider">
+            <span className="flex items-center gap-1.5 tracking-wider">
               <ZoomIn className="size-3.5" /> Zoom
             </span>
             <span>{zoom.toFixed(1)}x</span>
@@ -130,7 +130,7 @@ export function ImageCropDialog({
         {/* Pan Sliders */}
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <label className="block font-display text-xs font-bold tracking-wider text-ink-soft">
               Pan Horizontal
             </label>
             <input
@@ -143,7 +143,7 @@ export function ImageCropDialog({
             />
           </div>
           <div>
-            <label className="block font-display text-xs font-bold uppercase tracking-wider text-ink-soft">
+            <label className="block font-display text-xs font-bold tracking-wider text-ink-soft">
               Pan Vertical
             </label>
             <input

@@ -253,10 +253,10 @@ function Created({
       animate={{ opacity: 1, scale: 1 }}
       className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-8 text-center shadow-pop-lg"
     >
-      <p className="font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+      <p className="font-display text-sm font-bold text-ink-soft">
         {title}
       </p>
-      <p className="mt-6 font-display text-sm font-bold uppercase tracking-widest text-grape">
+      <p className="mt-6 font-display text-sm font-bold text-grape">
         Join at this code
       </p>
       <p className="mt-2 font-mono text-6xl font-extrabold tracking-wider text-ink">

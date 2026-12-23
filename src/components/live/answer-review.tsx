@@ -13,7 +13,7 @@ export function AnswerReview({ results }: { results: Results | null }) {
       <h2 className="font-display text-lg font-extrabold">Answer review</h2>
       <ol className="mt-2 space-y-2">
         {scored.map((question, index) => (
-          <li key={question.questionId} className="rounded-xl border border-ink/15 bg-white/70 p-3 text-sm">
+          <li key={question.questionId} className="rounded-xl border border-ink/15 bg-paper p-3 text-sm">
             <p className="font-semibold">{index + 1}. {question.prompt}</p>
             <QuestionMedia url={question.mediaUrl} />
             <p className="mt-1 text-ink-soft">Answer: <strong className="text-ink">{question.options.filter((option) => option.isCorrect).map((option) => option.label).join(", ")}</strong></p>

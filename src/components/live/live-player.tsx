@@ -750,7 +750,7 @@ function RevealLive({
         </p>
       )}
       {snap.leaderboard.length > 0 && (
-        <div className="mt-6 rounded-2xl border-2 border-ink/15 bg-white/70 p-4">
+        <div className="mt-6 rounded-2xl border-2 border-ink/15 bg-paper p-4">
           <h3 className="font-display text-lg font-extrabold">Standings after this round</h3>
           <div className="mt-2 space-y-1.5">
             {snap.leaderboard.slice(0, 5).map((entry) => (
@@ -883,7 +883,7 @@ function JoinForm({
       className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
     >
       <QuizCover quiz={session.quiz} />
-      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-grape">
+      <p className="mb-2 text-xs font-bold text-grape">
         Live room · {session.quiz.title}
       </p>
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">

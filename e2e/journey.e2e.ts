@@ -64,6 +64,7 @@ test("host drafts a quiz with a model and runs a live room with two phones", asy
   await shot(page, "dashboard-empty-1440");
 
   await page.goto("/create");
+  await expect(page.getByLabel("Quiz title")).toBeVisible();
   await shot(page, "create-1440");
   await page.goto("/create/generate");
   await page.getByLabel("Provider").selectOption("compatible");
@@ -81,6 +82,7 @@ test("host drafts a quiz with a model and runs a live room with two phones", asy
   await shot(page, "builder-360");
   await page.setViewportSize(desk);
   await page.goto("/dashboard");
+  await expect(page.getByText("Water basics").first()).toBeVisible();
   await shot(page, "dashboard-1440");
   await page.goBack();
 

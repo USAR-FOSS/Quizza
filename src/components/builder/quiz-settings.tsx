@@ -58,7 +58,7 @@ export function QuizSettingsPanel({
       />
 
       <div className="mt-6">
-        <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+        <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold text-ink-soft">
           <Users className="size-4" /> Capacity limit
         </h3>
         <p className="mb-2 text-sm text-ink-soft">
@@ -82,7 +82,7 @@ export function QuizSettingsPanel({
       </div>
 
       <div className="mt-6">
-        <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+        <h3 className="mb-2 flex items-center gap-2 font-display text-sm font-bold text-ink-soft">
           <Users className="size-4" /> Teams
         </h3>
         <Toggle label="Players choose a team" on={settings.teamSelection ?? false}
@@ -91,7 +91,7 @@ export function QuizSettingsPanel({
       </div>
 
       <div className="mt-6">
-        <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+        <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink-soft">
           <Shuffle className="size-4" />
           Shuffle
         </h3>
@@ -126,8 +126,8 @@ export function QuizSettingsPanel({
           onChange={(v) => onChange({ powerups: v })}
         />
         {settings.powerups && (
-          <div className="mt-3 space-y-3 rounded-2xl border border-ink/15 bg-white/60 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Total powerups per player</p>
+          <div className="mt-3 space-y-3 rounded-2xl border border-ink/15 bg-paper p-4">
+            <p className="text-xs font-bold tracking-wider text-ink-soft">Total powerups per player</p>
             <div className="flex gap-2">
               {([1, 2, 3] as const).map((count) => (
                 <button key={count} type="button" aria-pressed={powerupUses(settings) === count}
@@ -136,7 +136,7 @@ export function QuizSettingsPanel({
                 >{count} {count === 1 ? "powerup" : "powerups"}</button>
               ))}
             </div>
-            <p className="text-xs font-bold uppercase tracking-wider text-ink-soft">Available powerups</p>
+            <p className="text-xs font-bold tracking-wider text-ink-soft">Available powerups</p>
             {POWERUP_ORDER.map((powerup) => {
               const selected = (settings.powerupTypes ?? POWERUP_ORDER).includes(powerup);
               return (
@@ -254,16 +254,16 @@ function TeamSettings({ settings, onChange }: {
     finally { setImporting(false); }
   }
 
-  return <div className="mt-3 rounded-2xl border border-ink/15 bg-white/60 p-4">
+  return <div className="mt-3 rounded-2xl border border-ink/15 bg-paper p-4">
     {!settings.teamEmailVerification && <>
     <p className="text-sm text-ink-soft">Add team names, then set how many players may join each team.</p>
-    <label htmlFor="team-names" className="mt-3 block text-xs font-bold uppercase tracking-wider text-ink-soft">Team names</label>
+    <label htmlFor="team-names" className="mt-3 block text-xs font-bold tracking-wider text-ink-soft">Team names</label>
     <textarea id="team-names" value={draft} onChange={(event) => setDraft(event.target.value)}
       placeholder="One name per line, or separate with commas" rows={2} maxLength={500000}
       className="mt-2 w-full rounded-xl border-2 border-ink/20 bg-paper px-3 py-2 text-sm focus:border-grape focus:outline-none" />
     <button type="button" onClick={addTeams} disabled={!draft.trim() || names.length >= MAX_TEAM_NAMES}
       className="mt-2 rounded-xl border-2 border-ink bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add teams</button>
-    <label htmlFor="team-csv" className="mt-4 block text-xs font-bold uppercase tracking-wider text-ink-soft">Import CSV</label>
+    <label htmlFor="team-csv" className="mt-4 block text-xs font-bold tracking-wider text-ink-soft">Import CSV</label>
     <input id="team-csv" type="file" accept=".csv,text/csv" disabled={importing || names.length >= MAX_TEAM_NAMES}
       onChange={(event) => {
         void importCsv(event.target.files?.[0]);
@@ -273,7 +273,7 @@ function TeamSettings({ settings, onChange }: {
     {error && <p role="alert" className="mt-2 text-sm text-coral">{error}</p>}
     </>}
     {names.length > 0 && <div className="mt-4">
-      <label htmlFor="team-filter" className="text-xs font-bold uppercase tracking-wider text-ink-soft">Teams ({names.length.toLocaleString()})</label>
+      <label htmlFor="team-filter" className="text-xs font-bold tracking-wider text-ink-soft">Teams ({names.length.toLocaleString()})</label>
       <input id="team-filter" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Search teams to remove"
         className="mt-2 w-full rounded-xl border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-grape focus:outline-none" />
       <div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto">{visible.map(({ name }) =>
@@ -286,7 +286,7 @@ function TeamSettings({ settings, onChange }: {
         </span>)}</div>
       {names.length > visible.length && <p className="mt-1 text-xs text-ink-soft">Search to see more teams.</p>}
     </div>}
-    <p className="mt-4 text-xs font-bold uppercase tracking-wider text-ink-soft">Attempts per team</p>
+    <p className="mt-4 text-xs font-bold tracking-wider text-ink-soft">Attempts per team</p>
     <div className="mt-2 grid grid-cols-4 gap-2">{([1, 2, 3, 4] as const).map((size) =>
       <button key={size} type="button" aria-pressed={(settings.teamSize ?? 1) === size}
         onClick={() => { onChange({ teamSize: size }); setError(""); }}
@@ -302,7 +302,7 @@ function TeamSettings({ settings, onChange }: {
         })} />
       {settings.teamEmailVerification && <div className="mt-3 space-y-3">
         <p className="text-xs text-ink-soft">Players sign in with FOSSClub, choose a team, then enter a listed email. This checks the list; it does not prove they own that address.</p>
-        <label htmlFor="member-rows" className="block text-xs font-bold uppercase tracking-wider text-ink-soft">Team and email list</label>
+        <label htmlFor="member-rows" className="block text-xs font-bold tracking-wider text-ink-soft">Team and email list</label>
         <textarea id="member-rows" value={memberRows} onChange={(event) => setMemberRows(event.target.value)}
           placeholder={'Blue Birds, alex@example.org\nBlue Birds, sam@example.org\nRed Foxes, lee@example.org'} rows={4}
           className="w-full rounded-xl border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-grape focus:outline-none" />
@@ -314,12 +314,12 @@ function TeamSettings({ settings, onChange }: {
             } catch (cause) { setError(cause instanceof Error ? cause.message : "Check each team and email row."); }
           }} className="rounded-xl border-2 border-ink bg-lime px-4 py-2 text-sm font-bold shadow-pop disabled:opacity-40">Add members</button>
         {error && <p role="alert" className="text-sm text-coral">{error}</p>}
-        <div><label htmlFor="team-roster-csv" className="text-xs font-bold uppercase tracking-wider text-ink-soft">Import member CSV</label>
+        <div><label htmlFor="team-roster-csv" className="text-xs font-bold tracking-wider text-ink-soft">Import member CSV</label>
           <input id="team-roster-csv" type="file" accept=".csv,text/csv" disabled={importing || roster.length >= MAX_TEAM_MEMBERS}
             onChange={(event) => { void importRosterCsv(event.target.files?.[0]); event.target.value = ""; }}
             className="mt-2 block w-full text-sm file:mr-3 file:rounded-xl file:border-2 file:border-ink file:bg-paper file:px-3 file:py-2 file:font-bold disabled:opacity-40" />
           <p className="mt-1 text-xs text-ink-soft">Headers: Team Names, Emails. One row per member; repeat the team name for teammates.</p></div>
-        <div><label htmlFor="member-filter" className="text-xs font-bold uppercase tracking-wider text-ink-soft">Members ({roster.length.toLocaleString()})</label>
+        <div><label htmlFor="member-filter" className="text-xs font-bold tracking-wider text-ink-soft">Members ({roster.length.toLocaleString()})</label>
           <input id="member-filter" value={memberFilter} onChange={(event) => setMemberFilter(event.target.value)} placeholder="Search team or email"
             className="mt-1 w-full rounded-xl border border-ink/20 bg-paper px-3 py-2 text-sm focus:border-grape focus:outline-none" />
           <div className="mt-2 max-h-44 overflow-y-auto">{visibleMembers.map((member) =>
@@ -360,7 +360,7 @@ function Toggle({
         <span
           className={cn(
             "size-4 rounded-full bg-ink transition-transform",
-            on ? "translate-x-4 bg-white" : "translate-x-0",
+            on ? "translate-x-4 bg-paper" : "translate-x-0",
           )}
         />
       </span>
@@ -383,7 +383,7 @@ function Group({
 }) {
   return (
     <div className="mt-6">
-      <h3 className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-widest text-ink-soft">
+      <h3 className="flex items-center gap-2 font-display text-sm font-bold text-ink-soft">
         {icon}
         {title}
       </h3>
@@ -395,7 +395,7 @@ function Group({
             className={cn(
               "flex w-full items-start gap-3 rounded-2xl border-2 p-3 text-left transition-transform hover:-translate-y-0.5",
               value === o.value
-                ? "border-ink bg-white shadow-pop"
+                ? "border-ink bg-paper shadow-pop"
                 : "border-ink/20 bg-paper-2",
             )}
           >
@@ -406,7 +406,7 @@ function Group({
               )}
             >
               {value === o.value && (
-                <span className="size-2 rounded-full bg-white" />
+                <span className="size-2 rounded-full bg-paper" />
               )}
             </span>
             <span className="min-w-0">

@@ -66,7 +66,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
           </span>
         </h2>
         <div className="flex w-full gap-2 sm:w-auto">
-          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink/20 bg-white px-3 py-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink/20 bg-paper px-3 py-2">
             <Search className="size-4 shrink-0 text-ink-soft" />
             <input
               type="search"
@@ -81,7 +81,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             aria-label="Sort quizzes"
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="rounded-xl border border-ink/20 bg-white px-3 text-sm"
+            className="rounded-xl border border-ink/20 bg-paper px-3 text-sm"
           >
             <option value="recent">Recent first</option>
             <option value="name">A → Z</option>
@@ -94,7 +94,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
         </p>
       )}
       {!filtered.length ? (
-        <div className="mt-6 rounded-3xl border border-dashed border-ink/25 bg-white/50 p-10 text-center">
+        <div className="mt-6 rounded-3xl border border-dashed border-ink/25 bg-paper p-10 text-center">
           <QuizBuddy className="mx-auto w-32" />
           <h3 className="mt-3 font-display text-xl font-bold">
             {quizzes.length
@@ -123,7 +123,7 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
             return (
               <article
                 key={q.id}
-                className="group overflow-hidden rounded-3xl border border-ink/15 bg-white transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_10px_30px_#201c3510]"
+                className="group overflow-hidden rounded-3xl border border-ink/15 bg-paper transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-[0_10px_30px_#201c3510]"
               >
                 <Link
                   href={`/build/${q.id}`}
@@ -150,13 +150,13 @@ export function QuizLibrary({ quizzes }: { quizzes: Quiz[] }) {
                       src={q.iconImage}
                       alt=""
                       loading="lazy"
-                      className="relative size-16 rounded-2xl border-2 border-ink bg-white object-cover shadow-pop"
+                      className="relative size-16 rounded-2xl border-2 border-ink bg-paper object-cover shadow-pop"
                       referrerPolicy="no-referrer"
                     />
                   ) : (
-                    <Icon className="relative size-13 rounded-xl bg-white/70 p-2 text-ink transition-transform group-hover:-rotate-6 group-hover:scale-110" />
+                    <Icon className="relative size-13 rounded-xl bg-paper p-2 text-ink transition-transform group-hover:-rotate-6 group-hover:scale-110" />
                   )}
-                  <span className="absolute bottom-3 left-4 rounded-full bg-white/75 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="absolute bottom-3 left-4 rounded-full bg-paper px-2.5 py-1 text-[10px] font-bold tracking-wider">
                     {q.questionCount}{" "}
                     {q.questionCount === 1 ? "question" : "questions"}
                   </span>

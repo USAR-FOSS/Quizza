@@ -25,13 +25,10 @@ async function NavAccount() {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-ink/10 bg-paper/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b-2 border-ink/10 bg-paper">
       <nav className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-5">
         <Link href="/" className="flex items-center gap-2">
           <Logo className="h-8 w-auto" />
-          <span className="hidden rounded-full border border-ink/15 bg-lime/60 px-2 py-0.5 text-[10px] font-bold tracking-wide sm:block">
-            A GOOD QUESTION
-          </span>
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-3">

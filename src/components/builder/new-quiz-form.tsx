@@ -49,7 +49,7 @@ export function NewQuizForm() {
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       className="w-full max-w-lg rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg sm:p-9"
     >
-      <span className="inline-flex items-center rounded-full border-2 border-ink bg-sun px-3 py-1 font-display text-xs font-bold uppercase tracking-widest text-ink">
+      <span className="inline-flex items-center rounded-full border-2 border-ink bg-sun px-3 py-1 font-display text-xs font-bold text-ink">
         New quiz
       </span>
 

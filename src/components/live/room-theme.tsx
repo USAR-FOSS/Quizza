@@ -47,7 +47,13 @@ export function QuizCover({
   const Icon =
     COVER_ICON_MAP[quiz.coverIcon ?? "shapes"] ?? COVER_ICON_MAP.shapes;
   return (
-    <div className="relative mb-5 overflow-hidden rounded-2xl border border-ink/10 bg-grape/10">
+    <div
+      className={
+        quiz.coverImage && isMediaUrl(quiz.coverImage)
+          ? "relative mb-5 overflow-hidden rounded-2xl border border-ink/10"
+          : "relative mx-auto mb-3 size-11"
+      }
+    >
       {quiz.coverImage && isMediaUrl(quiz.coverImage) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -56,10 +62,8 @@ export function QuizCover({
           className="max-h-48 w-full object-cover"
           referrerPolicy="no-referrer"
         />
-      ) : (
-        <div className="h-16 bg-grape" />
-      )}
-      <div className="absolute bottom-2 left-3 flex size-11 items-center justify-center overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-pop">
+      ) : null}
+      <div className="absolute bottom-0 left-0 flex size-11 items-center justify-center overflow-hidden rounded-xl border-2 border-ink bg-paper shadow-pop">
         {quiz.iconImage && isMediaUrl(quiz.iconImage) ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

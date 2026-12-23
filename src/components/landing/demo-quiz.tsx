@@ -86,7 +86,7 @@ export function DemoQuiz() {
                   picked !== null && i !== q.correct && "opacity-50",
                 )}
               >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-white/70 text-xs">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-paper text-xs">
                   {picked !== null && i === q.correct ? (
                     <Check className="size-4" />
                   ) : (

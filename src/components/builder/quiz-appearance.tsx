@@ -32,7 +32,7 @@ export function QuizAppearance({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 p-3 text-left transition hover:border-grape hover:bg-white"
+        className="mb-4 flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-ink/20 p-3 text-left transition hover:border-grape hover:bg-paper"
       >
         <Palette className="size-5 text-grape" />
         <span className="flex-1">

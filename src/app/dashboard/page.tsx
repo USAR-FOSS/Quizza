@@ -95,7 +95,7 @@ async function Inner() {
         ].map(({ icon: Icon, value, label }) => (
           <div
             key={label}
-            className="rounded-2xl border border-ink/10 bg-white/70 p-4 sm:p-5"
+            className="rounded-2xl border border-ink/10 bg-paper p-4 sm:p-5"
           >
             <Icon className="size-5 text-grape" />
             <p className="mt-3 font-display text-3xl font-extrabold tabular-nums">
@@ -128,7 +128,7 @@ async function Inner() {
           <p className="mt-1 text-sm text-ink-soft">
             Pick up an active room, revisit the results, or download your data.
           </p>
-          <div className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/15 bg-white/70">
+          <div className="mt-5 divide-y divide-ink/10 overflow-hidden rounded-2xl border border-ink/15 bg-paper">
             {recentSessions.map((s) => (
               <div
                 key={s.id}

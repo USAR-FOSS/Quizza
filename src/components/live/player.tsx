@@ -522,7 +522,7 @@ function JoinCard({
       className="mx-auto w-full max-w-md rounded-3xl border-2 border-ink bg-paper p-7 shadow-pop-lg"
     >
       {session && <QuizCover quiz={session.quiz} />}
-      <p className="mb-2 text-xs font-bold uppercase tracking-widest text-grape">
+      <p className="mb-2 text-xs font-bold text-grape">
         Scheduled · play at your pace
       </p>
       <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink">
@@ -964,7 +964,7 @@ function Done({
           setRefreshError("");
           void onRefresh().catch(() => setRefreshError("Couldn’t load results."));
         }}
-          className="mt-5 min-h-11 rounded-xl border-2 border-ink bg-white px-4 font-display font-bold shadow-pop transition-transform hover:-translate-y-0.5">
+          className="mt-5 min-h-11 rounded-xl border-2 border-ink bg-paper px-4 font-display font-bold shadow-pop transition-transform hover:-translate-y-0.5">
           Check for final results
         </button>
       )}

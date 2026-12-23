@@ -45,12 +45,12 @@ export default function Stage3D({ scene, label }: { scene: Scene; label: string 
 
     const world = new ThreeScene();
     const camera = new OrthographicCamera(-1, 1, 1, -1, 1, 200);
-    camera.position.set(0, 26, 50);
+    camera.position.set(0, 34, 46);
     camera.lookAt(0, FLOOR.height / 3, 0);
     const sun = new DirectionalLight(0xffffff, 2.2);
-    sun.position.set(-8, 20, 14);
-    world.add(new AmbientLight(0xffffff, 1.3), sun);
-    const mesh = new InstancedMesh(new BoxGeometry(0.9, 0.9, 0.9), new MeshLambertMaterial(), CAPACITY);
+    sun.position.set(-18, 22, 10);
+    world.add(new AmbientLight(0xffffff, 0.95), sun);
+    const mesh = new InstancedMesh(new BoxGeometry(0.86, 0.86, 0.86), new MeshLambertMaterial(), CAPACITY);
     mesh.frustumCulled = false;
     mesh.count = 0;
     world.add(mesh);

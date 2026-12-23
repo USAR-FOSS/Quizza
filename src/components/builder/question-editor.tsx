@@ -559,7 +559,7 @@ function Stepper({
         <button
           type="button"
           onClick={() => onChange(clamp(value - step))}
-          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-white disabled:opacity-30"
+          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-paper disabled:opacity-30"
           disabled={value <= min}
           aria-label={`Decrease ${label}`}
         >
@@ -572,7 +572,7 @@ function Stepper({
         <button
           type="button"
           onClick={() => onChange(clamp(value + step))}
-          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-white disabled:opacity-30"
+          className="flex size-6 items-center justify-center rounded-lg bg-paper text-ink transition-colors hover:bg-paper disabled:opacity-30"
           disabled={value >= max}
           aria-label={`Increase ${label}`}
         >
