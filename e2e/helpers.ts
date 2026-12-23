@@ -21,10 +21,14 @@ export async function both(page: Page, name: string) {
   await shot(page, `${name}-1440`);
 }
 
+// Not faults: without WebGL the flat stage shows, and Firefox and WebKit report requests
+// that leaving a page cut off.
+const EXPECTED = /WebGL|Navigated away from page|Error in input stream|Importing a module script failed|due to access control checks|^(TypeError: )?Load failed$/;
+
 export function watch(page: Page, problems: string[], who = "page") {
-  page.on("pageerror", (e) => problems.push(`${who}: ${e.message}`));
-  // Not faults: no WebGL means the flat stage; Firefox and WebKit also report requests cut off by leaving the page.
-  page.on("console", (m) => m.type() === "error" && !/WebGL|Navigated away from page|Error in input stream|Importing a module script failed|due to access control checks/.test(m.text()) && problems.push(`${who}: ${m.text()}`));
+  const note = (text: string) => EXPECTED.test(text) || problems.push(`${who}: ${text}`);
+  page.on("pageerror", (e) => note(e.message));
+  page.on("console", (m) => m.type() === "error" && note(m.text()));
 }
 
 /** A browser of its own, with its own address so sign-up rate limits do not add up across specs. */
