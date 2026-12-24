@@ -703,7 +703,7 @@ tokens are not built.
 
 ## Owner API with a token
 
-Create a token under Dashboard, API tokens and webhooks.
+Create a token under Dashboard, Account, API tokens and webhooks.
 
 ```bash
 curl -H "authorization: Bearer $QUIZZA_TOKEN" https://quizza.example/api/v1/quizzes/$QUIZ_ID/export > quiz.json

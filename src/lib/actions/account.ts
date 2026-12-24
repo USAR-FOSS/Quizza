@@ -1,11 +1,11 @@
 "use server";
 
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { users } from "@/lib/db/schema";
-import { createSessionCookie, getCurrentUser, hashPassword, verifyPassword } from "@/lib/auth";
+import { participants, quizzes, uploads, users } from "@/lib/db/schema";
+import { clearSessionCookie, createSessionCookie, getCurrentUser, hashPassword, signedInRecently, verifyPassword } from "@/lib/auth";
 import { issueAccountToken, redeemAccountToken } from "@/lib/account-tokens";
 import { ipFromHeaders } from "@/lib/client-ip";
 import { mailEnabled, sendMail } from "@/lib/mail";
@@ -61,6 +61,34 @@ export async function verifyEmail(token: string): Promise<boolean> {
   if (!userId) return false;
   await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, userId));
   return true;
+}
+
+/**
+ * Deletes the account, its quizzes and everything played in them. In rooms other people ran, the score
+ * stays for their records but no longer says whose it was.
+ */
+export async function deleteAccount(proof: unknown): Promise<Result> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Sign in first." };
+  if (!(await rateLimit(`delete:${user.id}`, 5, 60_000)).ok) return { error: "Too many attempts. Wait a minute." };
+  if (user.passwordHash) {
+    if (typeof proof !== "string" || !(await verifyPassword(proof, user.passwordHash))) return { error: "Wrong password." };
+  } else {
+    if (proof !== "delete") return { error: "Type delete to confirm." };
+    if (!(await signedInRecently())) return { error: "Log out, sign in again, then delete within ten minutes." };
+  }
+  await db.transaction(async (tx) => {
+    const played = tx.select({ id: participants.id }).from(participants).where(eq(participants.userId, user.id));
+    await tx.delete(uploads).where(inArray(uploads.participantId, played));
+    await tx.update(participants)
+      .set({ nickname: "Deleted player", avatarUrl: null, rosterEmail: null, deviceId: null })
+      .where(eq(participants.userId, user.id));
+    // The key only clears the owner, which would leave quizzes nobody can delete.
+    await tx.delete(quizzes).where(eq(quizzes.ownerId, user.id));
+    await tx.delete(users).where(eq(users.id, user.id));
+  });
+  await clearSessionCookie();
+  return { ok: true };
 }
 
 /** Removes the FOSSClub link. Needs the password, which is then the only way in. */
