@@ -459,6 +459,45 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     signedIn.user = null;
   });
 
+  it("a live answer counts once, scores once, and is refused when the round is over", async () => {
+    const { submitAnswer } = await import("@/lib/sessions");
+    const room = await seed();
+    const q = room.qs[0].id;
+    const [right] = await db.insert(s.options).values([{ questionId: q, label: "A", isCorrect: true }, { questionId: q, label: "B" }]).returning();
+    const answer = () => submitAnswer(room.code, { questionId: q, clientToken: room.player.clientToken, optionId: right.id });
+    const set = (values: Record<string, unknown>) => db.update(s.sessions).set(values).where(eq(s.sessions.id, room.session.id));
+    const saved = () => db.select().from(s.answers).where(eq(s.answers.sessionId, room.session.id));
+
+    await set({ currentQuestionId: q, questionStartedAt: new Date(Date.now() - 60_000) });
+    await expect(answer()).rejects.toMatchObject({ code: "question_expired" });
+    // Inside the second of grace the first check allows, but past the deadline the database enforces.
+    await set({ questionStartedAt: new Date(Date.now() - 20_300) });
+    await expect(answer()).rejects.toMatchObject({ code: "question_expired" });
+    expect(await saved()).toEqual([]);
+
+    // The host reveals while the answer is on its way: it waits for the lock, then finds the round closed.
+    await set({ questionStartedAt: new Date() });
+    let late: Promise<unknown> | undefined;
+    await db.transaction(async (tx) => {
+      await tx.update(s.sessions).set({ revealed: true }).where(eq(s.sessions.id, room.session.id));
+      late = answer().catch((e) => e);
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    expect(await late).toMatchObject({ code: "question_expired" });
+    expect(await saved()).toEqual([]);
+
+    await set({ revealed: false });
+    const tries = await Promise.allSettled(Array.from({ length: 5 }, answer));
+    expect(tries.filter((t) => t.status === "fulfilled")).toHaveLength(1);
+    for (const t of tries) if (t.status === "rejected") expect(t.reason).toMatchObject({ code: "already_answered" });
+    const rows = await saved();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ optionId: right.id, isCorrect: true, late: false });
+    expect(rows[0].points).toBeGreaterThan(0);
+    const [player] = await db.select().from(s.participants).where(eq(s.participants.id, room.player.id));
+    expect(player.score).toBe(rows[0].points);
+  });
+
   it("the upload cleanup deletes only old files that nothing points at", async () => {
     const { execFileSync } = await import("node:child_process");
     const room = await seed();

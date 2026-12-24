@@ -6,6 +6,7 @@ import { resolveSession, getParticipantByToken } from "@/lib/sessions";
 import { onRedisSubscriberReconnect, usesRedisRealtime } from "@/lib/redis/client";
 import { scheduleRoster, scheduleRosterBatch } from "@/lib/realtime/notifications";
 import { refreshPresence } from "@/lib/realtime/presence";
+import { flushRoster, queueRoster } from "@/lib/realtime/roster-batch";
 import { playerFrame } from "@/lib/realtime/tailor";
 import { acquireStreamLease } from "@/lib/realtime/stream-limit";
 import { HttpError } from "@/lib/api/http";
@@ -74,14 +75,15 @@ export async function GET(req: NextRequest, { params }: Ctx) {
   const stream = new ReadableStream({
     async start(controller) {
       controller.enqueue(encoder.encode("retry: 1500\n\n"));
-      const write = (json: string) => {
+      const push = (bytes: Uint8Array) => {
         if (closed) return;
         try {
-          controller.enqueue(encoder.encode(`data: ${json}\n\n`));
+          controller.enqueue(bytes);
         } catch {
           cleanup();
         }
       };
+      const write = (json: string) => push(encoder.encode(`data: ${json}\n\n`));
 
       const send = (obj: unknown) => write(JSON.stringify(obj));
       const sendState = (state: unknown) =>
@@ -106,6 +108,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
       };
       unsubscribe = await subscribe(session.id, role, (event, eventId) => {
         if (event.kind === "state") {
+          flushRoster(session.id);
           const state = role === "host" ? event.host : event.player;
           playerPhase = state.phase;
           latestTick = undefined;
@@ -129,7 +132,7 @@ export async function GET(req: NextRequest, { params }: Ctx) {
             eventId,
           };
           if (initializing) pendingRoster.push(rosterEvent);
-          else send({ participantChanged: event.participant, joined: event.joined, eventId });
+          else queueRoster(session.id, eventId, () => ({ participantChanged: event.participant, joined: event.joined, eventId }), push);
         }
       });
 

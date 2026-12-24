@@ -1067,8 +1067,31 @@ export async function submitAnswer(
   });
   const points = applyPowerup(baseScore, q.points, isCorrect, input.powerup);
 
+  const late = s.dueAt != null && Date.now() > s.dueAt.getTime();
+  const expired = () =>
+    new HttpError(409, "question_expired", "Time is up. The room is revealing this round.");
   try {
-    await db.transaction(async (tx) => {
+    // A whole room answers at once: one statement holds a connection for one round trip instead of five.
+    // Same rules as the transaction below, including the lock a reveal waits for.
+    if (s.mode === "live" && !input.powerup) {
+      const [{ saved }] = await db.execute<{ saved: number }>(sql`
+        with live as (
+          select id from sessions
+          where id = ${s.id} and status = 'active' and not revealed and paused_at is null
+            and current_question_id = ${q.id}
+            and question_started_at + make_interval(secs => ${q.timeLimitSec}::int + extension_sec) > ${new Date().toISOString()}::timestamptz
+          for share
+        ), saved as (
+          insert into answers (session_id, question_id, participant_id, option_id, text_value, number_value, is_correct, response_ms, points, late)
+          select id, ${q.id}::uuid, ${participant.id}::uuid, ${optionId}::uuid, ${textValue}::text, ${numberValue}::int, ${isCorrect}::boolean, ${responseMs}::int, ${points}::int, ${late}::boolean
+          from live returning participant_id, points
+        ), scored as (
+          update participants set score = score + saved.points from saved
+          where participants.id = saved.participant_id and saved.points > 0
+        )
+        select count(*)::int as saved from saved`);
+      if (!saved) throw expired();
+    } else await db.transaction(async (tx) => {
       if (s.mode === "live") {
         const [current] = await tx
           .select()
@@ -1086,11 +1109,7 @@ export async function submitAnswer(
             current.questionStartedAt.getTime() +
               (q.timeLimitSec + current.extensionSec) * 1000
         ) {
-          throw new HttpError(
-            409,
-            "question_expired",
-            "Time is up. The room is revealing this round.",
-          );
+          throw expired();
         }
       }
       if (input.powerup) {
@@ -1125,7 +1144,7 @@ export async function submitAnswer(
         isCorrect,
         responseMs,
         points,
-        late: s.dueAt != null && Date.now() > s.dueAt.getTime(),
+        late,
         powerup: input.powerup,
         powerupTargetId: input.powerupTargetId,
       });
