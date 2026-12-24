@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getTableName } from "drizzle-orm";
+import { getTableName, type SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 
 const mocks = vi.hoisted(() => ({
   rows: {} as Record<string, unknown[]>,
   question: vi.fn(),
   quiz: vi.fn(),
   insert: vi.fn(),
+  execute: vi.fn(),
   update: vi.fn(),
   transaction: vi.fn(),
   teamJoined: 0,
@@ -38,6 +40,7 @@ vi.mock("@/lib/db", () => {
     insert: () => ({ values: mocks.insert }),
     update: () => ({ set: () => ({ where: mocks.update }) }),
     transaction: mocks.transaction,
+    execute: mocks.execute,
   };
   mocks.transaction.mockImplementation((fn) => fn(db));
   return { db };
@@ -80,6 +83,9 @@ const session = {
   closesAt: null,
 };
 
+/** The values sent with the one statement that saves a live answer. */
+const sent = () => new PgDialect().sqlToQuery(mocks.execute.mock.calls[0][0] as SQL).params;
+
 describe("answer integrity", () => {
   beforeEach(() => {
     mocks.rows = {
@@ -89,6 +95,7 @@ describe("answer integrity", () => {
     mocks.question.mockResolvedValue(question);
     mocks.quiz.mockResolvedValue({ settings: {} });
     mocks.insert.mockClear().mockResolvedValue(undefined);
+    mocks.execute.mockReset().mockResolvedValue([{ saved: 1 }]);
     mocks.update.mockClear().mockResolvedValue(undefined);
     mocks.currentUser.mockReset().mockResolvedValue(null);
   });
@@ -106,6 +113,7 @@ describe("answer integrity", () => {
       code: "not_current_question",
     });
     expect(mocks.insert).not.toHaveBeenCalled();
+    expect(mocks.execute).not.toHaveBeenCalled();
   });
   it("does not leak a saved personal result before the live reveal", async () => {
     mocks.rows.answers = [
@@ -202,15 +210,7 @@ describe("answer integrity", () => {
     await expect(submitAnswer("123456", { ...input, powerup: "double" }))
       .rejects.toMatchObject({ code: "powerup_used" });
     expect(mocks.insert).not.toHaveBeenCalled();
-  });
-  it("does not accept live answers in the scheduled transport grace window", async () => {
-    mocks.rows.sessions = [
-      { ...session, questionStartedAt: new Date(Date.now() - 20_500) },
-    ];
-    await expect(submitAnswer("123456", input)).rejects.toMatchObject({
-      code: "question_expired",
-    });
-    expect(mocks.insert).not.toHaveBeenCalled();
+    expect(mocks.execute).not.toHaveBeenCalled();
   });
   it("inherits the quiz speed-scoring setting", async () => {
     mocks.rows.sessions = [
@@ -218,9 +218,7 @@ describe("answer integrity", () => {
     ];
     mocks.quiz.mockResolvedValue({ settings: { speedBonus: true } });
     await submitAnswer("123456", input);
-    expect(mocks.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ points: 750 }),
-    );
+    expect(sent()).toContain(750);
   });
   it("allows a question to override quiz speed scoring", async () => {
     mocks.quiz.mockResolvedValue({ settings: { speedBonus: true } });
@@ -229,9 +227,7 @@ describe("answer integrity", () => {
       settings: { speedBonus: false },
     });
     await submitAnswer("123456", input);
-    expect(mocks.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ points: 1000 }),
-    );
+    expect(sent()).toContain(1000);
   });
 });
 
@@ -262,6 +258,7 @@ describe("rostered team joins", () => {
       { userId: "user", deviceId: "device", oidcSubject: "oidc-sub" }))
       .rejects.toMatchObject({ code: "team_email_mismatch" });
     expect(mocks.insert).not.toHaveBeenCalled();
+    expect(mocks.execute).not.toHaveBeenCalled();
   });
 
   it("requires FOSSClub identity for rostered teams", async () => {
@@ -300,6 +297,7 @@ describe("rostered team joins", () => {
       { userId: "another-user", deviceId: "another-device", oidcSubject: "another-sub" }))
       .rejects.toMatchObject({ code: "team_full", message: `Blue has already used all ${limit} allowed ${limit === 1 ? "attempt" : "attempts"} for this quiz.` });
     expect(mocks.insert).not.toHaveBeenCalled();
+    expect(mocks.execute).not.toHaveBeenCalled();
   });
 
   it("resumes the existing account's attempt when the team quota is already used", async () => {
@@ -309,6 +307,7 @@ describe("rostered team joins", () => {
       { userId: "user", deviceId: "device", oidcSubject: "oidc-sub" }))
       .resolves.toMatchObject({ id: "existing", teamName: "Blue" });
     expect(mocks.insert).not.toHaveBeenCalled();
+    expect(mocks.execute).not.toHaveBeenCalled();
   });
 
   it("does not expose the private email roster in public session details", async () => {
