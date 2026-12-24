@@ -21,6 +21,21 @@ test("host pages: dashboard, import, builder, preview, settings", async ({ brows
   expect(problems).toEqual([]);
 });
 
+test("a host can delete their account", async ({ browser }) => {
+  const page = await visitor(browser);
+  await register(page);
+  await page.goto("/account/integrations");
+  const password = page.getByLabel("Password for this account");
+  await password.fill("not the password");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page.getByText("Wrong password.")).toBeVisible();
+  await password.fill("correct horse battery");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  await page.goto("/dashboard");
+  await page.waitForURL("**/login**");
+});
+
 test("a host can create a quiz and open a room with the keyboard alone", async ({ browser, browserName }) => {
   test.skip(browserName === "webkit", "Safari only tabs to links when the system setting is on");
   const page = await visitor(browser);

@@ -423,6 +423,42 @@ describe.skipIf(!process.env.DB_TESTS)("backend against Postgres", () => {
     vi.useRealTimers();
   });
 
+  it("deleting an account needs proof, takes its quizzes, and leaves only an unnamed score elsewhere", async () => {
+    const { deleteAccount } = await import("@/lib/actions/account");
+    const { hashPassword, createSessionCookie } = await import("@/lib/auth");
+    const user = await person("leaving");
+    await db.update(s.users).set({ passwordHash: await hashPassword("right-password") }).where(eq(s.users.id, user.id));
+    const [own] = await db.insert(s.quizzes).values({ ownerId: user.id, title: "Mine" }).returning();
+    const room = await seed();
+    await db.update(s.participants).set({ userId: user.id, rosterEmail: user.email, avatarUrl: "/x.png", score: 70 }).where(eq(s.participants.id, room.player.id));
+    await db.insert(s.uploads).values({ participantId: room.player.id, contentType: "image/png", data: "eA==" });
+    const other = await seed();
+
+    signedIn.user = await me(user.id);
+    await expect(deleteAccount("wrong-password")).resolves.toEqual({ error: "Wrong password." });
+    await expect(deleteAccount("delete")).resolves.toEqual({ error: "Wrong password." });
+    expect(await me(user.id)).toBeTruthy();
+    await expect(deleteAccount("right-password")).resolves.toEqual({ ok: true });
+
+    expect(await me(user.id)).toBeUndefined();
+    expect(await db.select().from(s.quizzes).where(eq(s.quizzes.id, own.id))).toEqual([]);
+    expect(await db.select().from(s.uploads).where(eq(s.uploads.participantId, room.player.id))).toEqual([]);
+    const player = async (id: string) => (await db.select().from(s.participants).where(eq(s.participants.id, id)))[0];
+    expect(await player(room.player.id)).toMatchObject({ nickname: "Deleted player", userId: null, rosterEmail: null, avatarUrl: null, score: 70 });
+    expect((await player(other.player.id)).nickname).toBe("P");
+
+    // Without a password: the word, and a fresh sign-in.
+    const oidc = await person("leaving-oidc");
+    signedIn.user = await me(oidc.id);
+    jar.clear();
+    await expect(deleteAccount("delete")).resolves.toHaveProperty("error");
+    await createSessionCookie(oidc.id);
+    await expect(deleteAccount("")).resolves.toHaveProperty("error");
+    await expect(deleteAccount("delete")).resolves.toEqual({ ok: true });
+    expect(await me(oidc.id)).toBeUndefined();
+    signedIn.user = null;
+  });
+
   it("the upload cleanup deletes only old files that nothing points at", async () => {
     const { execFileSync } = await import("node:child_process");
     const room = await seed();

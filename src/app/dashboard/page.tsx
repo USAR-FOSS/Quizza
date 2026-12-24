@@ -63,7 +63,7 @@ async function Inner() {
       </header>
       <nav aria-label="Your account" className="mt-6 flex flex-wrap gap-2 text-sm font-semibold [&>a]:rounded-full [&>a]:bg-paper-2 [&>a]:px-4 [&>a]:py-2 [&>a]:transition-colors [&>a:hover]:bg-line">
         <Link href="/classes" >Classes and assignments</Link>
-        <a href="/account/integrations" >API tokens and webhooks</a>
+        <a href="/account/integrations" >Account, API tokens and webhooks</a>
         {isUserAdmin(user) && <Link href="/admin" >Admin</Link>}
         {oidcEnabled() && !user.subject && (
           <a href="/api/v1/auth/oidc/start?link=1" >Link your FOSSClub sign-in</a>
